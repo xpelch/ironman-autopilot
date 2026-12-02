@@ -10,13 +10,13 @@ public final class AutopilotRequest {
     private final String routeId;
     private final AccountState accountState;
     private final Optional<String> focusedTaskId;
-    private final int manualStepOffset;
+    private final Optional<TaskStepCursor> stepCursor;
 
     private AutopilotRequest(Builder builder) {
         routeId = builder.routeId;
         accountState = builder.accountState;
         focusedTaskId = builder.focusedTaskId;
-        manualStepOffset = builder.manualStepOffset;
+        stepCursor = builder.stepCursor;
     }
 
     public static Builder builder(String routeId, AccountState accountState) {
@@ -27,7 +27,7 @@ public final class AutopilotRequest {
         private final String routeId;
         private final AccountState accountState;
         private Optional<String> focusedTaskId = Optional.empty();
-        private int manualStepOffset;
+        private Optional<TaskStepCursor> stepCursor = Optional.empty();
 
         private Builder(String routeId, AccountState accountState) {
             this.routeId = Objects.requireNonNull(routeId, "routeId");
@@ -39,12 +39,9 @@ public final class AutopilotRequest {
             return this;
         }
 
-        public Builder manualStepOffset(int manualStepOffset) {
-            if (manualStepOffset < 0) {
-                throw new IllegalArgumentException("Manual step offset must be non-negative");
-            }
-
-            this.manualStepOffset = manualStepOffset;
+        /** An empty cursor starts scanning the active task from its first step. */
+        public Builder stepCursor(Optional<TaskStepCursor> stepCursor) {
+            this.stepCursor = Objects.requireNonNull(stepCursor, "stepCursor");
             return this;
         }
 

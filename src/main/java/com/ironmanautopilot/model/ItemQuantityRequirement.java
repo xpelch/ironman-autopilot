@@ -3,14 +3,14 @@ package com.ironmanautopilot.model;
 import java.util.Objects;
 import lombok.Getter;
 
-@Getter
 public final class ItemQuantityRequirement implements Requirement {
+    @Getter
     private final RequirementType type;
-    private final int itemId;
-    private final int quantity;
+    private final ItemRequirement item;
 
     public ItemQuantityRequirement(RequirementType type, int itemId, int quantity) {
         Objects.requireNonNull(type, "type");
+
         switch (type) {
             case ITEM_INVENTORY:
             case ITEM_BANK:
@@ -21,7 +21,14 @@ public final class ItemQuantityRequirement implements Requirement {
         }
 
         this.type = type;
-        this.itemId = itemId;
-        this.quantity = quantity;
+        this.item = new ItemRequirement(itemId, quantity);
+    }
+
+    public int getItemId() {
+        return item.getItemId();
+    }
+
+    public int getQuantity() {
+        return item.getQuantity();
     }
 }

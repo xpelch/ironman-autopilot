@@ -21,6 +21,9 @@ public final class AutopilotSnapshot {
     private final boolean usingFocusedTask;
     private final Optional<StepDefinition> activeStep;
     private final int activeStepIndex;
+
+    /** Feed this cursor into the next request. The task's step count marks the end. */
+    private final Optional<TaskStepCursor> nextStepCursor;
     private final List<MissingItem> missingItems;
 
     private AutopilotSnapshot(Builder builder) {
@@ -31,8 +34,11 @@ public final class AutopilotSnapshot {
         activeTask = builder.activeTask;
         usingFocusedTask = builder.usingFocusedTask;
         activeStepIndex = builder.activeStepIndex;
-        activeStep = activeStepIndex == NO_ACTIVE_STEP ? Optional.empty()
-                                                       : activeTask.map(task -> task.getSteps().get(activeStepIndex));
+        activeStep = activeTask.filter(task -> activeStepIndex != NO_ACTIVE_STEP)
+            .map(task -> task.getSteps().get(activeStepIndex));
+        nextStepCursor = activeTask.map(task -> new TaskStepCursor(
+            task.getId(),
+            activeStepIndex == NO_ACTIVE_STEP ? task.getSteps().size() : activeStepIndex));
         missingItems = List.copyOf(builder.missingItems);
     }
 

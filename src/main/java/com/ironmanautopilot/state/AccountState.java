@@ -45,7 +45,6 @@ public final class AccountState {
         return new Builder();
     }
 
-    /** Returns level 1 for any skill absent from the snapshot. */
     public int getSkillLevel(Skill skill) {
         return skillLevels.getOrDefault(skill, 1);
     }
@@ -78,8 +77,28 @@ public final class AccountState {
         return bankItems.getOrDefault(itemId, 0);
     }
 
+    public long getOnPersonQuantity(int itemId) {
+        return (long) getInventoryQuantity(itemId) + getEquipmentQuantity(itemId);
+    }
+
     public long getOwnedQuantity(int itemId) {
-        return (long) getInventoryQuantity(itemId) + getEquipmentQuantity(itemId) + getBankQuantity(itemId);
+        return getOnPersonQuantity(itemId) + getBankQuantity(itemId);
+    }
+
+    public boolean hasInventoryQuantity(int itemId, int quantity) {
+        return getInventoryQuantity(itemId) >= quantity;
+    }
+
+    public boolean hasBankQuantity(int itemId, int quantity) {
+        return getBankQuantity(itemId) >= quantity;
+    }
+
+    public boolean hasOnPersonQuantity(int itemId, int quantity) {
+        return getOnPersonQuantity(itemId) >= quantity;
+    }
+
+    public boolean hasOwnedQuantity(int itemId, int quantity) {
+        return getOwnedQuantity(itemId) >= quantity;
     }
 
     public boolean hasBankSnapshot() {

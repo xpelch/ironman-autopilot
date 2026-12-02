@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.MalformedJsonException;
 import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
 import com.ironmanautopilot.model.ChapterDefinition;
@@ -70,6 +71,7 @@ public final class GuideJsonCodec {
     Manifest readManifest(Reader input) {
         return read(input, value -> {
             GuideJsonObject fields = new GuideJsonObject(value);
+
             return new Manifest(
                 fields.requiredArray("taskFiles", GuideJsonObject::string),
                 fields.requiredArray("routeFiles", GuideJsonObject::string));
@@ -82,9 +84,8 @@ public final class GuideJsonCodec {
 
         try {
             JsonElement root = gson.getAdapter(JsonElement.class).read(reader);
-            if (reader.peek() != JsonToken.END_DOCUMENT) {
-                throw new JsonParseException("Unexpected trailing data");
-            }
+
+            requireEndOfDocument(reader);
 
             return decode.apply(root);
         } catch (IOException | JsonParseException | IllegalArgumentException | IllegalStateException exception) {
@@ -92,9 +93,22 @@ public final class GuideJsonCodec {
         }
     }
 
+    private static void requireEndOfDocument(JsonReader reader) throws IOException {
+        try {
+            if (reader.peek() != JsonToken.END_DOCUMENT) {
+                throw new JsonParseException("Unexpected trailing data after root document");
+            }
+        } catch (MalformedJsonException exception) {
+            throw new JsonParseException(
+                "Unexpected trailing data after root document: " + exception.getMessage(),
+                exception);
+        }
+    }
+
     private TaskDefinition readTask(JsonElement value) {
         GuideJsonObject fields = new GuideJsonObject(value);
-        TaskCategory category = fields.required("category",
+        TaskCategory category = fields.required(
+            "category",
             entry -> GuideJsonObject.enumValue(entry, TaskCategory::valueOf));
         TaskDefinition.Builder builder = TaskDefinition.builder(
             fields.requiredString("id"),
@@ -117,7 +131,9 @@ public final class GuideJsonCodec {
     private static RouteDefinition readRouteDefinition(JsonElement value) {
         GuideJsonObject fields = new GuideJsonObject(value);
 
-        return RouteDefinition.builder(fields.requiredString("id"), fields.requiredString("name"),
+        return RouteDefinition.builder(
+                fields.requiredString("id"),
+                fields.requiredString("name"),
                 fields.requiredString("source"))
             .chapters(fields.requiredArray("chapters", GuideJsonCodec::readChapter))
             .build();
@@ -125,6 +141,7 @@ public final class GuideJsonCodec {
 
     private static ChapterDefinition readChapter(JsonElement value) {
         GuideJsonObject fields = new GuideJsonObject(value);
+
         return new ChapterDefinition(
             fields.requiredString("id"),
             fields.requiredString("title"),
@@ -133,14 +150,18 @@ public final class GuideJsonCodec {
 
     private static Requirement readRequirement(JsonElement value, JsonDeserializationContext context) {
         GuideJsonObject fields = new GuideJsonObject(value);
-        RequirementType type = fields.required("type", entry -> GuideJsonObject.enumValue(entry, RequirementType::valueOf));
+        RequirementType type = fields.required(
+            "type",
+            entry -> GuideJsonObject.enumValue(entry, RequirementType::valueOf));
 
         switch (type) {
             case SKILL:
-                return new SkillRequirement(fields.required("skill", entry -> context.deserialize(entry, Skill.class)),
+                return new SkillRequirement(
+                    fields.required("skill", entry -> context.deserialize(entry, Skill.class)),
                     fields.requiredInt("level"));
             case QUEST:
-                return new QuestRequirement(fields.required("quest", entry -> context.deserialize(entry, Quest.class)),
+                return new QuestRequirement(
+                    fields.required("quest", entry -> context.deserialize(entry, Quest.class)),
                     fields.required("state", entry -> context.deserialize(entry, QuestState.class)));
             case VARBIT:
                 return new VarbitRequirement(fields.requiredInt("varbitId"), fields.requiredInt("minValue"));
@@ -153,10 +174,12 @@ public final class GuideJsonCodec {
             case TASK_COMPLETED:
                 return new TaskCompletedRequirement(fields.requiredString("taskId"));
             case ALL_OF:
-                return new AllOfRequirement(fields.requiredArray("conditions",
+                return new AllOfRequirement(fields.requiredArray(
+                    "conditions",
                     entry -> context.deserialize(entry, Requirement.class)));
             case ANY_OF:
-                return new AnyOfRequirement(fields.requiredArray("conditions",
+                return new AnyOfRequirement(fields.requiredArray(
+                    "conditions",
                     entry -> context.deserialize(entry, Requirement.class)));
             case MANUAL:
                 return new ManualRequirement();
@@ -189,6 +212,7 @@ public final class GuideJsonCodec {
 
     private static WorldLocation readLocation(JsonElement value) {
         GuideJsonObject fields = new GuideJsonObject(value);
+
         return new WorldLocation(fields.requiredInt("x"), fields.requiredInt("y"), fields.requiredInt("plane"));
     }
 

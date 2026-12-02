@@ -1,10 +1,13 @@
 package com.ironmanautopilot.engine;
 
-import static com.ironmanautopilot.engine.EngineFixtures.route;
-import static com.ironmanautopilot.engine.EngineFixtures.task;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static com.ironmanautopilot.TestFixtures.route;
+import static com.ironmanautopilot.TestFixtures.task;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.ironmanautopilot.TestFixtures;
+import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
@@ -23,7 +26,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 public final class SuggestionEngineTest {
     private static final AccountState EMPTY_STATE = AccountState.builder().build();
@@ -32,7 +37,7 @@ public final class SuggestionEngineTest {
     private static final Requirement FISHING_PREREQUISITE = new SkillRequirement(Skill.FISHING, 10);
 
     @Test
-    public void suggest_defaultFilter_returnsOnlyReadyTasks() {
+    void suggest_defaultFilter_returnsOnlyReadyTasks() {
         TaskDefinition ready = task("ready").build();
         TaskDefinition almostReady = task("almost").prerequisites(MINING_PREREQUISITE).build();
         SuggestionEngine engine = engine(List.of(almostReady, ready));
@@ -45,7 +50,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_includeAlmostReady_reportsClosestAlternativeAfterReadyTasks() {
+    void suggest_includeAlmostReady_reportsClosestAlternativeAfterReadyTasks() {
         TaskDefinition ready = task("ready").build();
         Requirement closest = new SkillRequirement(Skill.COOKING, 2);
         Requirement alternatives = new AnyOfRequirement(
@@ -62,7 +67,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_completedSkippedOrMultipleMissingPrerequisites_excludesTasks() {
+    void suggest_completedSkippedOrMultipleMissingPrerequisites_excludesTasks() {
         TaskDefinition manual = task("manually-completed").build();
         TaskDefinition auto = task("auto-completed").completion(MINING_PREREQUISITE).build();
         TaskDefinition skipped = task("skipped").build();
@@ -85,7 +90,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_requiredTags_keepsTasksWithEverySelectedTag() {
+    void suggest_requiredTags_keepsTasksWithEverySelectedTag() {
         Set<TaskTag> selectedTags = Set.of(TaskTag.AFK, TaskTag.QUICK_WIN);
         TaskDefinition matching =
             task("matching").tags(Set.of(TaskTag.AFK, TaskTag.QUICK_WIN, TaskTag.MILESTONE)).build();
@@ -100,7 +105,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_categories_keepsTasksWithAnySelectedCategory() {
+    void suggest_categories_keepsTasksWithAnySelectedCategory() {
         TaskDefinition skill = task("skill", TaskCategory.SKILL).build();
         TaskDefinition quest = task("quest", TaskCategory.QUEST).build();
         TaskDefinition shop = task("shop", TaskCategory.SHOP).build();
@@ -113,32 +118,21 @@ public final class SuggestionEngineTest {
         assertEquals(List.of("quest", "skill"), taskIds(suggestions));
     }
 
-    @Test
-    public void suggest_durationLimit_keepsTaskAtLimit() {
-        TaskDefinition withinLimit = task("quick").estimatedMinutes(15).build();
-        TaskDefinition overLimit = task("slow").estimatedMinutes(16).build();
+    @ParameterizedTest(name = "{0}-minute limit keeps {1}-minute task and excludes {2}-minute task")
+    @CsvSource({"15, 15, 16", "0, 0, 1"})
+    void suggest_durationLimit_keepsTaskAtLimit(int limit, int includedMinutes, int excludedMinutes) {
+        TaskDefinition withinLimit = task("quick").estimatedMinutes(includedMinutes).build();
+        TaskDefinition overLimit = task("slow").estimatedMinutes(excludedMinutes).build();
         SuggestionEngine engine = engine(List.of(overLimit, withinLimit));
-        SuggestionFilter filter = SuggestionFilter.builder().maxEstimatedMinutes(15).build();
+        SuggestionFilter filter = SuggestionFilter.builder().maxEstimatedMinutes(limit).build();
 
         List<ScoredSuggestion> suggestions = engine.suggest(EMPTY_STATE, filter);
 
-        assertEquals(List.of("quick"), taskIds(suggestions));
+        assertEquals(List.of(withinLimit.getId()), taskIds(suggestions));
     }
 
     @Test
-    public void suggest_zeroDurationLimit_keepsZeroMinuteTasks() {
-        TaskDefinition instant = task("instant").estimatedMinutes(0).build();
-        TaskDefinition minute = task("minute").estimatedMinutes(1).build();
-        SuggestionEngine engine = engine(List.of(minute, instant));
-        SuggestionFilter filter = SuggestionFilter.builder().maxEstimatedMinutes(0).build();
-
-        List<ScoredSuggestion> suggestions = engine.suggest(EMPTY_STATE, filter);
-
-        assertEquals(List.of("instant"), taskIds(suggestions));
-    }
-
-    @Test
-    public void suggest_taskUnlocksTwoOthersAndOwnsItems_exposesScoreBreakdown() {
+    void suggest_taskUnlocksTwoOthersAndOwnsItems_exposesScoreBreakdown() {
         ItemRequirement axes = new ItemRequirement(ItemID.BRONZE_AXE, 3);
         TaskDefinition gather = task("gather").impactWeight(25).recommendedItems(List.of(axes)).build();
         TaskDefinition training = task("training").prerequisites(new TaskCompletedRequirement(gather.getId())).build();
@@ -164,7 +158,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_missingOrEmptyRecommendedItems_givesNeitherTaskBankBonus() {
+    void suggest_missingOrEmptyRecommendedItems_givesNeitherTaskBankBonus() {
         TaskDefinition empty = task("empty").build();
         TaskDefinition missing = task("missing")
                                      .recommendedItems(List.of(new ItemRequirement(ItemID.COINS, 5),
@@ -181,13 +175,13 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_routeWithFinishedAndSkippedTasks_distributesBonusByRemainingPosition() {
+    void suggest_routeWithFinishedAndSkippedTasks_distributesBonusByRemainingPosition() {
         List<String> remainingIds = List.of("first", "second", "third", "fourth", "fifth", "sixth", "seventh");
         RouteDefinition route =
             route("route", "completed", "skipped", "first", "second", "third", "fourth", "fifth", "sixth", "seventh");
         List<TaskDefinition> tasks = route.getOrderedTaskIds()
                                          .stream()
-                                         .map(EngineFixtures::task)
+                                         .map(TestFixtures::task)
                                          .map(TaskDefinition.Builder::build)
                                          .collect(Collectors.toList());
         SuggestionEngine engine = engine(tasks, route);
@@ -207,7 +201,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_taskOutsideActiveRoute_givesNoProximityBonus() {
+    void suggest_taskOutsideActiveRoute_givesNoProximityBonus() {
         RouteDefinition route = route("route", "in-route");
         SuggestionEngine engine = engine(List.of(task("in-route").build(), task("outside").build()), route);
         SuggestionFilter filter = SuggestionFilter.builder().activeRouteId(route.getId()).build();
@@ -220,7 +214,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_unknownActiveRoute_givesNoProximityBonus() {
+    void suggest_unknownActiveRoute_givesNoProximityBonus() {
         SuggestionEngine engine = engine(List.of(task("task").build()), route("route", "task"));
         SuggestionFilter filter = SuggestionFilter.builder().activeRouteId("unknown").build();
 
@@ -230,7 +224,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_equalReadiness_ranksByDescendingScoreThenDurationAndId() {
+    void suggest_equalReadiness_ranksByDescendingScoreThenDurationAndId() {
         TaskDefinition highestScore = task("highest").impactWeight(10).estimatedMinutes(30).build();
         TaskDefinition longer = task("longer").impactWeight(5).estimatedMinutes(20).build();
         TaskDefinition earlierId = task("earlier-id").impactWeight(5).estimatedMinutes(10).build();
@@ -243,7 +237,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_scoreExceedsIntRange_capsTotalAtMaximum() {
+    void suggest_scoreExceedsIntRange_capsTotalAtMaximum() {
         TaskDefinition task = task("task").impactWeight(Integer.MAX_VALUE).build();
         RouteDefinition route = route("route", task.getId());
         SuggestionEngine engine = engine(List.of(task), route);
@@ -255,7 +249,7 @@ public final class SuggestionEngineTest {
     }
 
     @Test
-    public void suggest_limitBelowEligibleCount_returnsHighestRankedTasks() {
+    void suggest_limitBelowEligibleCount_returnsHighestRankedTasks() {
         TaskDefinition lower = task("lower").impactWeight(1).build();
         TaskDefinition higher = task("higher").impactWeight(2).build();
         SuggestionEngine engine = engine(List.of(lower, higher));
@@ -266,23 +260,23 @@ public final class SuggestionEngineTest {
         assertEquals(List.of("higher"), taskIds(suggestions));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void maxResults_zeroValue_rejectsLimit() {
+    @Test
+    void maxResults_zeroValue_rejectsLimit() {
         SuggestionFilter.Builder builder = SuggestionFilter.builder();
 
-        builder.maxResults(0);
+        assertThrows(IllegalArgumentException.class, () -> builder.maxResults(0));
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void maxEstimatedMinutes_negativeValue_rejectsLimit() {
+    @Test
+    void maxEstimatedMinutes_negativeValue_rejectsLimit() {
         SuggestionFilter.Builder builder = SuggestionFilter.builder();
 
-        builder.maxEstimatedMinutes(-1);
+        assertThrows(IllegalArgumentException.class, () -> builder.maxEstimatedMinutes(-1));
     }
 
     private static SuggestionEngine engine(List<TaskDefinition> tasks, RouteDefinition... routes) {
-        GuideRepository repository = GuideRepository.of(tasks, List.of(routes));
-        return new SuggestionEngine(repository, new RequirementEvaluator(repository));
+        GuideCatalog catalog = GuideRepository.of(tasks, List.of(routes));
+        return new SuggestionEngine(catalog, new RequirementEvaluator(catalog));
     }
 
     private static List<String> taskIds(List<ScoredSuggestion> suggestions) {

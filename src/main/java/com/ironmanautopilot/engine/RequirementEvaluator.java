@@ -1,6 +1,6 @@
 package com.ironmanautopilot.engine;
 
-import com.ironmanautopilot.data.GuideRepository;
+import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.QuestRequirement;
 import com.ironmanautopilot.model.Requirement;
@@ -20,10 +20,10 @@ import java.util.Set;
 import net.runelite.api.QuestState;
 
 public final class RequirementEvaluator {
-    private final GuideRepository repository;
+    private final GuideCatalog catalog;
 
-    public RequirementEvaluator(GuideRepository repository) {
-        this.repository = Objects.requireNonNull(repository, "repository");
+    public RequirementEvaluator(GuideCatalog catalog) {
+        this.catalog = Objects.requireNonNull(catalog, "catalog");
     }
 
     public boolean isSatisfied(Requirement requirement, AccountState state) {
@@ -43,17 +43,17 @@ public final class RequirementEvaluator {
     }
 
     Evaluation forState(AccountState state) {
-        return new Evaluation(repository, Objects.requireNonNull(state, "state"));
+        return new Evaluation(catalog, Objects.requireNonNull(state, "state"));
     }
 
     static final class Evaluation {
-        private final GuideRepository repository;
+        private final GuideCatalog catalog;
         private final AccountState state;
         private final Map<String, Boolean> completionByTaskId = new HashMap<>();
         private final Set<String> visitingTaskIds = new HashSet<>();
 
-        private Evaluation(GuideRepository repository, AccountState state) {
-            this.repository = repository;
+        private Evaluation(GuideCatalog catalog, AccountState state) {
+            this.catalog = catalog;
             this.state = state;
         }
 
@@ -73,6 +73,7 @@ public final class RequirementEvaluator {
             Objects.requireNonNull(task, "task");
             String taskId = task.getId();
             Boolean completed = completionByTaskId.get(taskId);
+
             if (completed != null) {
                 return completed;
             }
@@ -91,8 +92,9 @@ public final class RequirementEvaluator {
 
         private boolean isTaskCompleted(String taskId) {
             Objects.requireNonNull(taskId, "taskId");
+
             return state.isManuallyCompleted(taskId)
-                || repository.findTask(taskId).map(this::isTaskCompleted).orElse(false);
+                || catalog.findTask(taskId).map(this::isTaskCompleted).orElse(false);
         }
 
         private List<Requirement> findMissing(Requirement requirement) {
@@ -109,22 +111,26 @@ public final class RequirementEvaluator {
                 case VARBIT:
                     VarbitRequirement varbit = (VarbitRequirement) requirement;
                     return missingUnlessSatisfied(
-                        varbit, state.getVarbit(varbit.getVarbitId()) >= varbit.getMinValue());
+                        varbit,
+                        state.getVarbit(varbit.getVarbitId()) >= varbit.getMinValue());
                 case VARP:
                     VarpRequirement varp = (VarpRequirement) requirement;
                     return missingUnlessSatisfied(varp, state.getVarp(varp.getVarpId()) >= varp.getMinValue());
                 case ITEM_INVENTORY:
                     ItemQuantityRequirement inventoryItem = (ItemQuantityRequirement) requirement;
-                    return missingUnlessSatisfied(inventoryItem,
-                        state.getInventoryQuantity(inventoryItem.getItemId()) >= inventoryItem.getQuantity());
+                    return missingUnlessSatisfied(
+                        inventoryItem,
+                        state.hasInventoryQuantity(inventoryItem.getItemId(), inventoryItem.getQuantity()));
                 case ITEM_BANK:
                     ItemQuantityRequirement bankItem = (ItemQuantityRequirement) requirement;
                     return missingUnlessSatisfied(
-                        bankItem, state.getBankQuantity(bankItem.getItemId()) >= bankItem.getQuantity());
+                        bankItem,
+                        state.hasBankQuantity(bankItem.getItemId(), bankItem.getQuantity()));
                 case ITEM_OWNED:
                     ItemQuantityRequirement ownedItem = (ItemQuantityRequirement) requirement;
                     return missingUnlessSatisfied(
-                        ownedItem, state.getOwnedQuantity(ownedItem.getItemId()) >= ownedItem.getQuantity());
+                        ownedItem,
+                        state.hasOwnedQuantity(ownedItem.getItemId(), ownedItem.getQuantity()));
                 case TASK_COMPLETED:
                     TaskCompletedRequirement task = (TaskCompletedRequirement) requirement;
                     return missingUnlessSatisfied(task, isTaskCompleted(task.getTaskId()));
@@ -137,16 +143,20 @@ public final class RequirementEvaluator {
 
         private List<Requirement> findMissingFromAll(List<Requirement> conditions) {
             List<Requirement> missing = new ArrayList<>();
+
             for (Requirement condition : conditions) {
                 missing.addAll(findMissing(condition));
             }
+
             return missing;
         }
 
         private List<Requirement> findMissingFromClosest(Requirement requirement) {
             List<Requirement> closest = null;
+
             for (Requirement condition : requirement.getConditions()) {
                 List<Requirement> missing = findMissing(condition);
+
                 if (missing.isEmpty()) {
                     return missing;
                 }
@@ -154,6 +164,7 @@ public final class RequirementEvaluator {
                     closest = missing;
                 }
             }
+
             return closest == null ? List.of(requirement) : closest;
         }
 
@@ -164,6 +175,7 @@ public final class RequirementEvaluator {
         private boolean isQuestSatisfied(QuestRequirement requirement) {
             QuestState actual = state.getQuestState(requirement.getQuest());
             QuestState required = requirement.getState();
+
             return actual == required || (required == QuestState.IN_PROGRESS && actual == QuestState.FINISHED);
         }
     }

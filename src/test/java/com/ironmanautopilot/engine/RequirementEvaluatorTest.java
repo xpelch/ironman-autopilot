@@ -1,9 +1,9 @@
 package com.ironmanautopilot.engine;
 
-import static com.ironmanautopilot.engine.EngineFixtures.task;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.ironmanautopilot.TestFixtures.task;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.model.AllOfRequirement;
@@ -19,18 +19,18 @@ import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.VarpRequirement;
 import com.ironmanautopilot.state.AccountState;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 public final class RequirementEvaluatorTest {
     private static final Quest QUEST = Quest.WATERFALL_QUEST;
@@ -38,7 +38,7 @@ public final class RequirementEvaluatorTest {
     private final RequirementEvaluator evaluator = evaluator();
 
     @Test
-    public void evaluate_skillAtThreshold_isSatisfied() {
+    void evaluate_skillAtThreshold_isSatisfied() {
         Requirement skill = new SkillRequirement(Skill.MINING, 30);
         AccountState state = AccountState.builder().skillLevels(Map.of(Skill.MINING, 30)).build();
 
@@ -48,35 +48,29 @@ public final class RequirementEvaluatorTest {
         assertEquals(0, result.getMissingCount());
     }
 
-    @Test
-    public void evaluate_requireFinished_matchesOnlyFinishedQuest() {
-        QuestRequirement requirement = new QuestRequirement(QUEST, QuestState.FINISHED);
+    @ParameterizedTest(name = "{0} satisfies required quest state {1}: {2}")
+    @CsvSource({
+        "NOT_STARTED, NOT_STARTED, true",
+        "NOT_STARTED, IN_PROGRESS, false",
+        "NOT_STARTED, FINISHED, false",
+        "IN_PROGRESS, NOT_STARTED, false",
+        "IN_PROGRESS, IN_PROGRESS, true",
+        "IN_PROGRESS, FINISHED, false",
+        "FINISHED, NOT_STARTED, false",
+        "FINISHED, IN_PROGRESS, true",
+        "FINISHED, FINISHED, true"
+    })
+    void isSatisfied_questState_matchesExpectedState(QuestState actual, QuestState required, boolean expected) {
+        QuestRequirement requirement = new QuestRequirement(QUEST, required);
+        AccountState state = AccountState.builder().questStates(Map.of(QUEST, actual)).build();
 
-        Set<QuestState> matchingStates = matchingQuestStates(requirement);
+        boolean satisfied = evaluator.isSatisfied(requirement, state);
 
-        assertEquals(Set.of(QuestState.FINISHED), matchingStates);
+        assertEquals(expected, satisfied);
     }
 
     @Test
-    public void evaluate_requireInProgress_matchesInProgressAndFinishedQuest() {
-        QuestRequirement requirement = new QuestRequirement(QUEST, QuestState.IN_PROGRESS);
-
-        Set<QuestState> matchingStates = matchingQuestStates(requirement);
-
-        assertEquals(Set.of(QuestState.IN_PROGRESS, QuestState.FINISHED), matchingStates);
-    }
-
-    @Test
-    public void evaluate_requireNotStarted_matchesOnlyNotStartedQuest() {
-        QuestRequirement requirement = new QuestRequirement(QUEST, QuestState.NOT_STARTED);
-
-        Set<QuestState> matchingStates = matchingQuestStates(requirement);
-
-        assertEquals(Set.of(QuestState.NOT_STARTED), matchingStates);
-    }
-
-    @Test
-    public void evaluate_varbitAndVarpThresholds_useTheirOwnValues() {
+    void evaluate_varbitAndVarpThresholds_useTheirOwnValues() {
         int varbitId = VarbitID.STAMINA_ACTIVE;
         int varpId = VarPlayerID.MCANNON;
         Requirement missingVarp = new VarpRequirement(varpId, 6);
@@ -90,7 +84,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_itemRequirements_useTheirRespectiveContainers() {
+    void evaluate_itemRequirements_useTheirRespectiveContainers() {
         int itemId = ItemID.COINS;
         Requirement missingInventory = new ItemQuantityRequirement(RequirementType.ITEM_INVENTORY, itemId, 3);
         Requirement missingBank = new ItemQuantityRequirement(RequirementType.ITEM_BANK, itemId, 6);
@@ -114,7 +108,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_manualRequirement_returnsMissingEvenWithManualCompletionIds() {
+    void evaluate_manualRequirement_returnsMissingEvenWithManualCompletionIds() {
         Requirement requirement = new ManualRequirement();
         AccountState state = AccountState.builder().manualCompletedTaskIds(Set.of("checklist")).build();
 
@@ -126,7 +120,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void isTaskCompleted_manualTaskCheckedOff_returnsTrue() {
+    void isTaskCompleted_manualTaskCheckedOff_returnsTrue() {
         TaskDefinition manual = task("manual").build();
         RequirementEvaluator evaluator = evaluator(manual);
         AccountState state = AccountState.builder().manualCompletedTaskIds(Set.of(manual.getId())).build();
@@ -137,7 +131,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void isTaskCompleted_completionReferencesAnotherTask_usesAutomaticCompletion() {
+    void isTaskCompleted_completionReferencesAnotherTask_usesAutomaticCompletion() {
         TaskDefinition training = task("training").completion(new SkillRequirement(Skill.MINING, 15)).build();
         TaskDefinition unlock = task("unlock").completion(new TaskCompletedRequirement(training.getId())).build();
         RequirementEvaluator evaluator = evaluator(training, unlock);
@@ -149,7 +143,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_taskCompletedReferencesManualTask_usesManualCompletion() {
+    void isSatisfied_taskCompletedReferencesManualTask_usesManualCompletion() {
         TaskDefinition task = task("manual").build();
         RequirementEvaluator evaluator = evaluator(task);
         Requirement requirement = new TaskCompletedRequirement(task.getId());
@@ -161,7 +155,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_taskCompletedReferencesSkippedTask_returnsMissingTaskRequirement() {
+    void evaluate_taskCompletedReferencesSkippedTask_returnsMissingTaskRequirement() {
         TaskDefinition training = task("training").completion(new SkillRequirement(Skill.MINING, 15)).build();
         RequirementEvaluator evaluator = evaluator(training);
         Requirement requirement = new TaskCompletedRequirement(training.getId());
@@ -173,7 +167,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_taskCompletedReferencesUnknownTask_returnsMissingTaskRequirement() {
+    void evaluate_taskCompletedReferencesUnknownTask_returnsMissingTaskRequirement() {
         Requirement requirement = new TaskCompletedRequirement("unknown");
 
         RequirementEvaluation result = evaluator.evaluate(requirement, EMPTY_STATE);
@@ -182,7 +176,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void isTaskCompleted_externalTaskIntroducesRecursiveDependency_returnsFalse() {
+    void isTaskCompleted_externalTaskIntroducesRecursiveDependency_returnsFalse() {
         TaskDefinition manual = task("manual").build();
         TaskDefinition dependent = task("dependent").completion(new TaskCompletedRequirement(manual.getId())).build();
         RequirementEvaluator evaluator = evaluator(manual, dependent);
@@ -195,20 +189,22 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_sameTaskAcrossAccountStates_recomputesCompletion() {
-        TaskDefinition task = task("manual").build();
-        RequirementEvaluator evaluator = evaluator(task);
-        Requirement requirement = new TaskCompletedRequirement(task.getId());
-        AccountState checkedOff = AccountState.builder().manualCompletedTaskIds(Set.of(task.getId())).build();
+    void isTaskCompleted_skillThresholdReachedAcrossSnapshots_recomputesAutomaticCompletion() {
+        int targetLevel = 15;
+        TaskDefinition training = task("training").completion(new SkillRequirement(Skill.MINING, targetLevel)).build();
+        RequirementEvaluator evaluator = evaluator(training);
+        AccountState belowTarget = AccountState.builder().skillLevels(Map.of(Skill.MINING, targetLevel - 1)).build();
+        AccountState atTarget = AccountState.builder().skillLevels(Map.of(Skill.MINING, targetLevel)).build();
 
-        List<Boolean> results =
-            List.of(evaluator.isSatisfied(requirement, EMPTY_STATE), evaluator.isSatisfied(requirement, checkedOff));
+        boolean completedBelowTarget = evaluator.isTaskCompleted(training.getId(), belowTarget);
+        boolean completedAtTarget = evaluator.isTaskCompleted(training.getId(), atTarget);
 
-        assertEquals(List.of(false, true), results);
+        assertFalse(completedBelowTarget);
+        assertTrue(completedAtTarget);
     }
 
     @Test
-    public void evaluate_emptyAllOf_isSatisfied() {
+    void evaluate_emptyAllOf_isSatisfied() {
         Requirement requirement = new AllOfRequirement(List.of());
 
         RequirementEvaluation result = evaluator.evaluate(requirement, EMPTY_STATE);
@@ -217,7 +213,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_emptyAnyOf_returnsMissingGroup() {
+    void evaluate_emptyAnyOf_returnsMissingGroup() {
         Requirement requirement = new AnyOfRequirement(List.of());
 
         RequirementEvaluation result = evaluator.evaluate(requirement, EMPTY_STATE);
@@ -226,7 +222,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_anyOfHasSatisfiedBranch_isSatisfied() {
+    void evaluate_anyOfHasSatisfiedBranch_isSatisfied() {
         Requirement requirement = new AnyOfRequirement(
             List.of(new SkillRequirement(Skill.MINING, 2), new SkillRequirement(Skill.FISHING, 1)));
 
@@ -236,7 +232,7 @@ public final class RequirementEvaluatorTest {
     }
 
     @Test
-    public void evaluate_nestedAllOfAndAnyOf_returnsClosestBranchLeavesInOrder() {
+    void evaluate_nestedAllOfAndAnyOf_returnsClosestBranchLeavesInOrder() {
         Requirement mining = new SkillRequirement(Skill.MINING, 2);
         Requirement fishing = new SkillRequirement(Skill.FISHING, 2);
         Requirement crafting = new SkillRequirement(Skill.CRAFTING, 2);
@@ -249,14 +245,6 @@ public final class RequirementEvaluatorTest {
 
         assertEquals(List.of(crafting, fishing), result.getMissingRequirements());
         assertEquals(2, result.getMissingCount());
-    }
-
-    private Set<QuestState> matchingQuestStates(QuestRequirement requirement) {
-        return Arrays.stream(QuestState.values())
-            .filter(actual
-                -> evaluator.isSatisfied(
-                    requirement, AccountState.builder().questStates(Map.of(QUEST, actual)).build()))
-            .collect(Collectors.toSet());
     }
 
     private static RequirementEvaluator evaluator(TaskDefinition... tasks) {

@@ -1,11 +1,14 @@
 package com.ironmanautopilot.engine;
 
-import static com.ironmanautopilot.engine.EngineFixtures.route;
-import static com.ironmanautopilot.engine.EngineFixtures.task;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.ironmanautopilot.TestFixtures.route;
+import static com.ironmanautopilot.TestFixtures.task;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.GsonBuilder;
+import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.model.ChapterDefinition;
 import com.ironmanautopilot.model.ItemRequirement;
@@ -22,22 +25,29 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
-import org.junit.Test;
+import net.runelite.api.gameval.VarbitID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 public final class AutopilotEngineTest {
     private static final String ROUTE_ID = "test-route";
+    private static final String TASK_ID = "task";
     private static final AccountState EMPTY_STATE = AccountState.builder().build();
     private static final WorldLocation DESTINATION = new WorldLocation(3200, 3200, 0);
     private static final StepDefinition NOTE = StepDefinition.builder(StepType.NOTE, "Check off the task").build();
 
     @Test
-    public void evaluate_routeWithCompletedAndSkippedTasks_selectsFirstPendingTask() {
+    void evaluate_routeWithCompletedAndSkippedTasks_selectsFirstPendingTask() {
         TaskDefinition completed = task("mining").completion(new SkillRequirement(Skill.MINING, 20)).build();
         TaskDefinition skipped = task("skipped").build();
         TaskDefinition active = task("active").build();
@@ -58,7 +68,10 @@ public final class AutopilotEngineTest {
         assertEquals(route, snapshot.getRoute());
         assertEquals(
             List.of(
-                RouteTaskStatus.COMPLETED, RouteTaskStatus.SKIPPED, RouteTaskStatus.ACTIVE, RouteTaskStatus.UPCOMING),
+                RouteTaskStatus.COMPLETED,
+                RouteTaskStatus.SKIPPED,
+                RouteTaskStatus.ACTIVE,
+                RouteTaskStatus.UPCOMING),
             statuses(snapshot));
         assertEquals("finish", snapshot.getRouteEntries().get(2).getChapterId());
         assertEquals("Finish", snapshot.getRouteEntries().get(2).getChapterTitle());
@@ -71,7 +84,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_allRouteTasksFinishedOrSkipped_completesRoute() {
+    void evaluate_allRouteTasksFinishedOrSkipped_completesRoute() {
         TaskDefinition completed = task("completed").build();
         TaskDefinition skipped = task("skipped").build();
         AutopilotEngine engine = engine(route(ROUTE_ID, completed.getId(), skipped.getId()), completed, skipped);
@@ -85,12 +98,13 @@ public final class AutopilotEngineTest {
         assertTrue(snapshot.isRouteCompleted());
         assertEquals(Optional.empty(), snapshot.getActiveTask());
         assertEquals(Optional.empty(), snapshot.getActiveStep());
+        assertEquals(Optional.empty(), snapshot.getNextStepCursor());
         assertEquals(-1, snapshot.getActiveStepIndex());
         assertTrue(snapshot.getMissingItems().isEmpty());
     }
 
     @Test
-    public void evaluate_focusedTaskLaterInRoute_setsItsEntryActive() {
+    void evaluate_focusedTaskLaterInRoute_setsItsEntryActive() {
         TaskDefinition first = task("first").build();
         TaskDefinition focused = task("focused").steps(List.of(NOTE)).build();
         AutopilotEngine engine = engine(route(ROUTE_ID, first.getId(), focused.getId()), first, focused);
@@ -106,7 +120,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_focusedTaskOutsideCompletedRoute_routeRemainsCompleted() {
+    void evaluate_focusedTaskOutsideCompletedRoute_routeRemainsCompleted() {
         TaskDefinition routeTask = task("route-task").build();
         TaskDefinition focused = task("focused").build();
         AutopilotEngine engine = engine(route(ROUTE_ID, routeTask.getId()), routeTask, focused);
@@ -122,21 +136,28 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_focusedTaskCompleted_fallsBackToRouteCursor() {
-        TaskDefinition routeTask = task("route-task").build();
-        TaskDefinition focused = task("focused").build();
+    void evaluate_focusedTaskCompleted_ignoresItsCursorForReplacementTask() {
+        StepDefinition first = travelStep(0);
+        TaskDefinition routeTask = task("route-task").steps(List.of(first, NOTE)).build();
+        TaskDefinition focused = task("focused").steps(List.of(first, NOTE)).build();
         AutopilotEngine engine = engine(route(ROUTE_ID, routeTask.getId()), routeTask, focused);
         AccountState state = AccountState.builder().manualCompletedTaskIds(Set.of(focused.getId())).build();
-        AutopilotRequest request = AutopilotRequest.builder(ROUTE_ID, state).focusedTaskId(focused.getId()).build();
+        AutopilotRequest request = AutopilotRequest.builder(ROUTE_ID, state)
+            .focusedTaskId(focused.getId())
+            .stepCursor(Optional.of(new TaskStepCursor(focused.getId(), 1)))
+            .build();
 
         AutopilotSnapshot snapshot = engine.evaluate(request);
 
         assertEquals(Optional.of(routeTask), snapshot.getActiveTask());
+        assertEquals(Optional.of(first), snapshot.getActiveStep());
+        assertEquals(0, snapshot.getActiveStepIndex());
+        assertEquals(Optional.of(new TaskStepCursor(routeTask.getId(), 0)), snapshot.getNextStepCursor());
         assertFalse(snapshot.isUsingFocusedTask());
     }
 
     @Test
-    public void evaluate_focusedTaskUnknown_fallsBackToRouteCursor() {
+    void evaluate_focusedTaskUnknown_fallsBackToRouteCursor() {
         TaskDefinition routeTask = task("route-task").build();
         AutopilotEngine engine = engine(route(ROUTE_ID, routeTask.getId()), routeTask);
         AutopilotRequest request = AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE).focusedTaskId("unknown").build();
@@ -148,7 +169,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_focusedTaskSkipped_guidesTaskAndPreservesSkippedRouteEntry() {
+    void evaluate_focusedTaskSkipped_guidesTaskAndPreservesSkippedRouteEntry() {
         TaskDefinition skipped = task("skipped").build();
         TaskDefinition pending = task("pending").build();
         AutopilotEngine engine = engine(route(ROUTE_ID, skipped.getId(), pending.getId()), skipped, pending);
@@ -162,16 +183,16 @@ public final class AutopilotEngineTest {
         assertEquals(List.of(RouteTaskStatus.SKIPPED, RouteTaskStatus.UPCOMING), statuses(snapshot));
     }
 
-    @Test(expected = NoSuchElementException.class)
-    public void evaluate_unknownRoute_rejectsRequest() {
+    @Test
+    void evaluate_unknownRoute_rejectsRequest() {
         AutopilotEngine engine = engineWithSteps(NOTE);
         AutopilotRequest request = AutopilotRequest.builder("unknown", EMPTY_STATE).build();
 
-        engine.evaluate(request);
+        assertThrows(NoSuchElementException.class, () -> engine.evaluate(request));
     }
 
     @Test
-    public void evaluate_taskWithoutSteps_keepsTaskActiveWithoutStep() {
+    void evaluate_taskWithoutSteps_keepsTaskActiveWithoutStep() {
         TaskDefinition task = task("no-steps").build();
         AutopilotEngine engine = engine(route(ROUTE_ID, task.getId()), task);
 
@@ -183,7 +204,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_withdrawItemsOnPerson_advancesToNextStep() {
+    void evaluate_withdrawItemsOnPerson_advancesToNextStep() {
         StepDefinition withdraw = StepDefinition.builder(StepType.WITHDRAW_BANK, "Withdraw axes")
                                       .items(List.of(new ItemRequirement(ItemID.BRONZE_AXE, 2)))
                                       .build();
@@ -200,7 +221,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_withdrawStepMissingItem_reportsShortageOnPersonAndBankQuantity() {
+    void evaluate_withdrawStepMissingItem_reportsShortageOnPersonAndBankQuantity() {
         ItemRequirement coins = new ItemRequirement(ItemID.COINS, 100, "Coins");
         ItemRequirement axe = new ItemRequirement(ItemID.BRONZE_AXE, 1);
         StepDefinition withdraw =
@@ -228,7 +249,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_nonWithdrawStep_usesRecommendedItems() {
+    void evaluate_nonWithdrawStep_usesRecommendedItems() {
         ItemRequirement axes = new ItemRequirement(ItemID.BRONZE_AXE, 3);
         TaskDefinition task = task("gather")
                                   .recommendedItems(List.of(new ItemRequirement(ItemID.COINS, 5), axes))
@@ -251,7 +272,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_shopItemsAlreadyInBank_advancesToNextStep() {
+    void evaluate_shopItemsAlreadyInBank_advancesToNextStep() {
         StepDefinition shop = StepDefinition.builder(StepType.BUY_SHOP, "Buy a bronze axe")
                                   .items(List.of(new ItemRequirement(ItemID.BRONZE_AXE, 1)))
                                   .npcIds(List.of(NpcID.BOB))
@@ -265,7 +286,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_oneShopItemStillMissing_keepsShopStepActive() {
+    void evaluate_oneShopItemStillMissing_keepsShopStepActive() {
         StepDefinition shop =
             StepDefinition.builder(StepType.BUY_SHOP, "Buy an axe and a tinderbox")
                 .items(List.of(new ItemRequirement(ItemID.BRONZE_AXE, 1), new ItemRequirement(ItemID.TINDERBOX, 1)))
@@ -280,7 +301,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_questFinished_advancesToNextStep() {
+    void evaluate_questFinished_advancesToNextStep() {
         Quest quest = Quest.WATERFALL_QUEST;
         StepDefinition questStep =
             StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest").quest(quest).build();
@@ -293,7 +314,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_questInProgress_keepsQuestStepActive() {
+    void evaluate_questInProgress_keepsQuestStepActive() {
         Quest quest = Quest.WATERFALL_QUEST;
         StepDefinition questStep =
             StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest").quest(quest).build();
@@ -306,7 +327,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_skillAtTarget_advancesToNextStep() {
+    void evaluate_skillAtTarget_advancesToNextStep() {
         StepDefinition training =
             StepDefinition.builder(StepType.SKILL_UNTIL, "Train Mining").skill(Skill.MINING).targetLevel(10).build();
         AutopilotEngine engine = engineWithSteps(training, NOTE);
@@ -318,7 +339,22 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_destinationAtRadiusOnSamePlane_advancesToNextStep() {
+    void evaluate_skillOneLevelBelowTarget_keepsTrainingStepActive() {
+        StepDefinition training = StepDefinition.builder(StepType.SKILL_UNTIL, "Train Mining")
+            .skill(Skill.MINING)
+            .targetLevel(10)
+            .build();
+        AutopilotEngine engine = engineWithSteps(training, NOTE);
+        AccountState state = AccountState.builder().skillLevels(Map.of(Skill.MINING, 9)).build();
+
+        AutopilotSnapshot snapshot = evaluate(engine, state);
+
+        assertEquals(Optional.of(training), snapshot.getActiveStep());
+        assertEquals(0, snapshot.getActiveStepIndex());
+    }
+
+    @Test
+    void evaluate_destinationAtRadiusOnSamePlane_advancesToNextStep() {
         AutopilotEngine engine = engineWithSteps(travelStep(2), NOTE);
         AccountState state = AccountState.builder().playerLocation(new WorldLocation(3202, 3202, 0)).build();
 
@@ -329,7 +365,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_destinationOutsideRadius_keepsNavigationTarget() {
+    void evaluate_destinationOutsideRadius_keepsNavigationTarget() {
         StepDefinition travel = travelStep(2);
         AutopilotEngine engine = engineWithSteps(travel, NOTE);
         AccountState state = AccountState.builder().playerLocation(new WorldLocation(3203, 3200, 0)).build();
@@ -340,37 +376,70 @@ public final class AutopilotEngineTest {
         assertEquals(Optional.of(DESTINATION), snapshot.getNavigationTarget());
     }
 
-    @Test
-    public void evaluate_destinationOnDifferentPlane_keepsTravelStep() {
+    @ParameterizedTest(name = "{0} keeps the travel step active")
+    @MethodSource("locationsThatCannotCompleteTravel")
+    void evaluate_destinationUnconfirmed_keepsTravelStep(String scenario, AccountState state) {
         StepDefinition travel = travelStep(Integer.MAX_VALUE);
         AutopilotEngine engine = engineWithSteps(travel, NOTE);
-        AccountState state = AccountState.builder().playerLocation(new WorldLocation(3200, 3200, 1)).build();
 
         AutopilotSnapshot snapshot = evaluate(engine, state);
 
         assertEquals(Optional.of(travel), snapshot.getActiveStep());
     }
 
-    @Test
-    public void evaluate_playerLocationUnknown_keepsTravelStep() {
-        StepDefinition travel = travelStep(2);
-        AutopilotEngine engine = engineWithSteps(travel, NOTE);
-
-        AutopilotSnapshot snapshot = evaluate(engine, EMPTY_STATE);
-
-        assertEquals(Optional.of(travel), snapshot.getActiveStep());
+    private static Stream<Arguments> locationsThatCannotCompleteTravel() {
+        return Stream.of(
+            Arguments.of("same tile on a different plane", at(new WorldLocation(3200, 3200, 1))),
+            Arguments.of("unknown player location", EMPTY_STATE));
     }
 
     @Test
-    public void evaluate_manualOffsetReachesTalkStep_keepsStepAndExposesNpcTarget() {
+    void evaluate_consecutiveTravelSteps_carriesForwardEachDestination() {
+        WorldLocation secondDestination = new WorldLocation(3210, 3200, 0);
+        StepDefinition first = travelStep(0);
+        StepDefinition second = StepDefinition.builder(StepType.GO_TO, "Go to the second destination")
+            .worldPoint(secondDestination)
+            .build();
+        AutopilotEngine engine = engineWithSteps(first, second, NOTE);
+
+        AutopilotSnapshot start = evaluate(engine, EMPTY_STATE);
+        AutopilotSnapshot reachedFirst = evaluate(engine, at(DESTINATION), start.getNextStepCursor());
+        AutopilotSnapshot reachedSecond = evaluate(engine, at(secondDestination), reachedFirst.getNextStepCursor());
+
+        assertEquals(Optional.of(first), start.getActiveStep());
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 0)), start.getNextStepCursor());
+        assertEquals(Optional.of(second), reachedFirst.getActiveStep());
+        assertEquals(1, reachedFirst.getActiveStepIndex());
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 1)), reachedFirst.getNextStepCursor());
+        assertEquals(Optional.of(NOTE), reachedSecond.getActiveStep());
+        assertEquals(2, reachedSecond.getActiveStepIndex());
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 2)), reachedSecond.getNextStepCursor());
+    }
+
+    @Test
+    void evaluate_clearedCursor_rewindsToFirstIncompleteStep() {
+        StepDefinition first = travelStep(0);
+        AutopilotEngine engine = engineWithSteps(first, NOTE);
+        AutopilotSnapshot arrived = evaluate(engine, at(DESTINATION));
+        AccountState movedAway = at(new WorldLocation(3210, 3200, 0));
+
+        AutopilotSnapshot rewind = evaluate(engine, movedAway, Optional.empty());
+
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 1)), arrived.getNextStepCursor());
+        assertEquals(Optional.of(first), rewind.getActiveStep());
+        assertEquals(0, rewind.getActiveStepIndex());
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 0)), rewind.getNextStepCursor());
+    }
+
+    @Test
+    void evaluate_cursorPointsToTalkStep_keepsStepAndExposesNpcTarget() {
         StepDefinition talk = StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to Hans")
                                   .npcIds(List.of(NpcID.HANS))
                                   .worldPoint(DESTINATION)
                                   .build();
         AutopilotEngine engine = engineWithSteps(NOTE, talk, NOTE);
-        AutopilotRequest request = AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE).manualStepOffset(1).build();
 
-        AutopilotSnapshot snapshot = engine.evaluate(request);
+        AutopilotSnapshot snapshot = evaluate(engine, EMPTY_STATE, Optional.of(new TaskStepCursor(TASK_ID, 1)));
 
         assertEquals(1, snapshot.getActiveStepIndex());
         assertEquals(Optional.of(talk), snapshot.getActiveStep());
@@ -380,14 +449,13 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_manualOffsetPastFinalStep_clampsToInteractionAndExposesObjectTarget() {
+    void evaluate_cursorPointsToInteraction_exposesObjectTarget() {
         StepDefinition interact = StepDefinition.builder(StepType.INTERACT_OBJECT, "Inspect the well")
                                       .objectIds(List.of(ObjectID.WELL))
                                       .build();
         AutopilotEngine engine = engineWithSteps(NOTE, interact);
-        AutopilotRequest request = AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE).manualStepOffset(10).build();
 
-        AutopilotSnapshot snapshot = engine.evaluate(request);
+        AutopilotSnapshot snapshot = evaluate(engine, EMPTY_STATE, Optional.of(new TaskStepCursor(TASK_ID, 1)));
 
         assertEquals(1, snapshot.getActiveStepIndex());
         assertEquals(Optional.of(interact), snapshot.getActiveStep());
@@ -396,7 +464,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_noteWithoutManualOffset_staysActive() {
+    void evaluate_noteWithoutCursor_staysActive() {
         AutopilotEngine engine = engineWithSteps(NOTE, travelStep(0));
 
         AutopilotSnapshot snapshot = evaluate(engine, EMPTY_STATE);
@@ -406,7 +474,7 @@ public final class AutopilotEngineTest {
     }
 
     @Test
-    public void evaluate_allStepsAutoCompleted_clearsStepGuidanceWhileTaskRemainsActive() {
+    void evaluate_allStepsAutoCompleted_clearsStepGuidanceWhileTaskRemainsActive() {
         StepDefinition withdraw = StepDefinition.builder(StepType.WITHDRAW_BANK, "Withdraw coins")
                                       .items(List.of(new ItemRequirement(ItemID.COINS, 5)))
                                       .build();
@@ -422,17 +490,58 @@ public final class AutopilotEngineTest {
         assertTrue(snapshot.getActiveTask().isPresent());
         assertEquals(Optional.empty(), snapshot.getActiveStep());
         assertEquals(-1, snapshot.getActiveStepIndex());
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 2)), snapshot.getNextStepCursor());
         assertEquals(Optional.empty(), snapshot.getNavigationTarget());
         assertTrue(snapshot.getHighlightNpcIds().isEmpty());
         assertTrue(snapshot.getHighlightObjectIds().isEmpty());
         assertTrue(snapshot.getMissingItems().isEmpty());
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void manualStepOffset_negativeValue_rejectsOffset() {
-        AutopilotRequest.Builder builder = AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE);
+    @Test
+    void evaluate_endCursor_preservesAutoCompletedStepsAfterLeavingDestination() {
+        AutopilotEngine engine = engineWithSteps(travelStep(0));
+        AutopilotSnapshot arrived = evaluate(engine, at(DESTINATION));
+        AccountState movedAway = at(new WorldLocation(3210, 3200, 0));
 
-        builder.manualStepOffset(-1);
+        AutopilotSnapshot snapshot = evaluate(engine, movedAway, arrived.getNextStepCursor());
+
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 1)), arrived.getNextStepCursor());
+        assertEquals(arrived.getActiveTask(), snapshot.getActiveTask());
+        assertEquals(Optional.empty(), snapshot.getActiveStep());
+        assertEquals(-1, snapshot.getActiveStepIndex());
+        assertEquals(arrived.getNextStepCursor(), snapshot.getNextStepCursor());
+    }
+
+    @ParameterizedTest(name = "Ardougne Easy reward {0} selects {1}")
+    @CsvSource({"0, unlock_ardougne_cloak_1, ACTIVE", "1, unlock_fairy_rings, COMPLETED"})
+    void evaluate_ardougneDiaryDone_advancesOnlyAfterRewardClaim(
+        int rewardValue,
+        String expectedTaskId,
+        RouteTaskStatus expectedCloakStatus) {
+        String cloakTaskId = "unlock_ardougne_cloak_1";
+        GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
+        AutopilotEngine engine = new AutopilotEngine(catalog, new RequirementEvaluator(catalog));
+        AccountState state = AccountState.builder()
+            .questStates(Map.of(Quest.WATERFALL_QUEST, QuestState.FINISHED))
+            .varbits(Map.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, 1, VarbitID.ARDOUGNE_EASY_REWARD, rewardValue))
+            .build();
+        AutopilotRequest request = AutopilotRequest.builder("bruhsailer-ch1", state)
+            .stepCursor(Optional.of(new TaskStepCursor(cloakTaskId, 2)))
+            .build();
+
+        AutopilotSnapshot snapshot = engine.evaluate(request);
+
+        assertEquals(expectedTaskId, snapshot.getActiveTask().orElseThrow().getId());
+        assertEquals(expectedCloakStatus, snapshot.getRouteEntries().get(1).getStatus());
+        assertEquals(
+            rewardValue == 0 ? List.of(NpcID.ARDY_TWOPINTS_DIARY) : List.of(),
+            snapshot.getHighlightNpcIds());
+        assertEquals(rewardValue == 0 ? 2 : 0, snapshot.getActiveStepIndex());
+    }
+
+    @Test
+    void constructor_negativeStepIndex_rejectsCursor() {
+        assertThrows(IllegalArgumentException.class, () -> new TaskStepCursor("task", -1));
     }
 
     private static List<RouteTaskStatus> statuses(AutopilotSnapshot snapshot) {
@@ -440,17 +549,28 @@ public final class AutopilotEngineTest {
     }
 
     private static AutopilotSnapshot evaluate(AutopilotEngine engine, AccountState state) {
-        return engine.evaluate(AutopilotRequest.builder(ROUTE_ID, state).build());
+        return evaluate(engine, state, Optional.empty());
+    }
+
+    private static AutopilotSnapshot evaluate(
+        AutopilotEngine engine,
+        AccountState state,
+        Optional<TaskStepCursor> cursor) {
+        return engine.evaluate(AutopilotRequest.builder(ROUTE_ID, state).stepCursor(cursor).build());
+    }
+
+    private static AccountState at(WorldLocation location) {
+        return AccountState.builder().playerLocation(location).build();
     }
 
     private static AutopilotEngine engineWithSteps(StepDefinition... steps) {
-        TaskDefinition task = task("task").steps(List.of(steps)).build();
+        TaskDefinition task = task(TASK_ID).steps(List.of(steps)).build();
         return engine(route(ROUTE_ID, task.getId()), task);
     }
 
     private static AutopilotEngine engine(RouteDefinition route, TaskDefinition... tasks) {
-        GuideRepository repository = GuideRepository.of(List.of(tasks), List.of(route));
-        return new AutopilotEngine(repository, new RequirementEvaluator(repository));
+        GuideCatalog catalog = GuideRepository.of(List.of(tasks), List.of(route));
+        return new AutopilotEngine(catalog, new RequirementEvaluator(catalog));
     }
 
     private static StepDefinition travelStep(int radius) {

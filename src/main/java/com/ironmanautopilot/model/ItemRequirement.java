@@ -21,8 +21,11 @@ public final class ItemRequirement {
     }
 
     private ItemRequirement(int itemId, int quantity, Optional<String> label) {
-        if (itemId <= 0 || quantity <= 0) {
-            throw new IllegalArgumentException("Item ID and quantity must be positive");
+        if (itemId < 0) {
+            throw new IllegalArgumentException("Field 'itemId' must be non-negative");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Field 'quantity' must be positive");
         }
 
         this.itemId = itemId;

@@ -1,8 +1,9 @@
 package com.ironmanautopilot.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static com.ironmanautopilot.TestFixtures.task;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
@@ -10,6 +11,7 @@ import com.ironmanautopilot.model.ChapterDefinition;
 import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.ManualRequirement;
+import com.ironmanautopilot.model.Requirement;
 import com.ironmanautopilot.model.RequirementType;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.SkillRequirement;
@@ -23,15 +25,23 @@ import com.ironmanautopilot.model.VarpRequirement;
 import com.ironmanautopilot.model.WorldLocation;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import net.runelite.api.Quest;
 import net.runelite.api.Skill;
-import org.junit.Test;
+import net.runelite.api.gameval.ItemID;
+import net.runelite.api.gameval.NpcID;
+import net.runelite.api.gameval.ObjectID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public final class GuideValidatorTest {
     @Test
-    public void validate_validGuide_acceptsAllStepTypes() {
+    void validate_validGuide_acceptsAllStepTypes() {
         WorldLocation location = new WorldLocation(3200, 3200, 0);
-        ItemRequirement item = new ItemRequirement(995, 1);
+        ItemRequirement item = new ItemRequirement(ItemID.COINS, 1);
         TaskDefinition firstTask = task("first").build();
         TaskDefinition secondTask = task("second")
             .prerequisites(new TaskCompletedRequirement("first"))
@@ -49,11 +59,11 @@ public final class GuideValidatorTest {
 
         GuideValidationResult result = GuideValidator.validate(List.of(firstTask, secondTask), List.of(route));
 
-        assertTrue(result.getErrors().toString(), result.isValid());
+        assertTrue(result.isValid(), () -> result.getErrors().toString());
     }
 
     @Test
-    public void validate_duplicateAndBlankTaskIds_reportsInvalidTasks() {
+    void validate_duplicateAndBlankTaskIds_reportsInvalidTasks() {
         TaskDefinition firstTask = task("first").build();
         TaskDefinition blankTask = TaskDefinition.builder(" ", " ", TaskCategory.UNLOCK)
             .completion(new ManualRequirement())
@@ -65,7 +75,7 @@ public final class GuideValidatorTest {
     }
 
     @Test
-    public void validate_outOfRangeValues_reportsInvalidRequirementsAndSteps() {
+    void validate_outOfRangeValues_reportsInvalidRequirementsAndSteps() {
         TaskDefinition task = task("first")
             .estimatedMinutes(-1)
             .impactWeight(-1)
@@ -73,22 +83,97 @@ public final class GuideValidatorTest {
                 new SkillRequirement(Skill.THIEVING, 100),
                 new VarpRequirement(-1, 0),
                 new VarbitRequirement(-1, 0))))
-            .completion(new ItemQuantityRequirement(RequirementType.ITEM_OWNED, 0, 0))
-            .steps(List.of(step(StepType.TALK_TO_NPC).npcIds(List.of(0)).radius(-1).build(),
-                step(StepType.INTERACT_OBJECT).objectIds(List.of(-1)).build(),
+            .steps(List.of(
+                step(StepType.TALK_TO_NPC).npcIds(List.of(NpcID.HANS)).radius(-1).build(),
                 step(StepType.SKILL_UNTIL).skill(Skill.THIEVING).targetLevel(100).build()))
             .build();
 
         GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
 
-        assertErrorsContain(result, "estimatedMinutes must be non-negative", "impactWeight must be non-negative",
-            "level must be between 1 and 99", "varpId must be non-negative", "varbitId must be non-negative",
-            "itemId must be positive", "quantity must be positive", "npcIds must be positive",
-            "radius must be non-negative", "objectIds must be positive", "targetLevel must be between 1 and 99");
+        assertErrorsContain(
+            result,
+            "estimatedMinutes must be non-negative",
+            "impactWeight must be non-negative",
+            "level must be between 1 and 99",
+            "varpId must be non-negative",
+            "varbitId must be non-negative",
+            "radius must be non-negative",
+            "targetLevel must be between 1 and 99");
     }
 
     @Test
-    public void validate_stepsMissingRequiredFields_reportsEachMissingField() {
+    void validate_zeroGameIds_acceptsItemNpcAndObjectIds() {
+        ItemRequirement item = new ItemRequirement(ItemID.MCANNONREMAINS, 1);
+        TaskDefinition task = task("first")
+            .completion(new ItemQuantityRequirement(RequirementType.ITEM_OWNED, ItemID.MCANNONREMAINS, 1))
+            .recommendedItems(List.of(item))
+            .steps(List.of(
+                step(StepType.TALK_TO_NPC).npcIds(List.of(NpcID.FARMING_TOOLS_LEPRECHAUN)).build(),
+                step(StepType.INTERACT_OBJECT).objectIds(List.of(ObjectID.MCANNONREMAINS_MULTILOC)).build()))
+            .build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertTrue(result.isValid(), () -> result.getErrors().toString());
+    }
+
+    @Test
+    void validate_negativeGameIds_rejectsNpcAndObjectIds() {
+        TaskDefinition task = task("first")
+            .steps(List.of(
+                step(StepType.TALK_TO_NPC).npcIds(List.of(-1)).build(),
+                step(StepType.INTERACT_OBJECT).objectIds(List.of(-1)).build()))
+            .build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertEquals(
+            List.of(
+                "Task 'first': step 1: npcIds must be non-negative",
+                "Task 'first': step 2: objectIds must be non-negative"),
+            result.getErrors());
+    }
+
+    @ParameterizedTest(name = "empty ANY_OF {0} is invalid")
+    @MethodSource("emptyAlternativeGroups")
+    void validate_emptyAnyOf_rejectsGroupAtAnyDepth(String placement, Requirement requirement) {
+        TaskDefinition task = task("first").prerequisites(requirement).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertEquals(List.of("Task 'first': prerequisites: ANY_OF requires at least one condition"), result.getErrors());
+    }
+
+    private static Stream<Arguments> emptyAlternativeGroups() {
+        Requirement emptyGroup = new AnyOfRequirement(List.of());
+
+        return Stream.of(
+            Arguments.of("at the top level", emptyGroup),
+            Arguments.of("nested inside ALL_OF", new AllOfRequirement(List.of(emptyGroup))),
+            Arguments.of("nested inside ALL_OF and ANY_OF",
+                new AllOfRequirement(List.of(new AnyOfRequirement(List.of(emptyGroup))))));
+    }
+
+    @Test
+    void validate_skillLevelZero_reportsPrerequisiteContext() {
+        TaskDefinition task = task("first").prerequisites(new SkillRequirement(Skill.THIEVING, 0)).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertEquals(List.of("Task 'first': prerequisites: level must be between 1 and 99"), result.getErrors());
+    }
+
+    @Test
+    void validate_skillLevelOne_acceptsMinimum() {
+        TaskDefinition task = task("first").prerequisites(new SkillRequirement(Skill.THIEVING, 1)).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertTrue(result.isValid(), () -> result.getErrors().toString());
+    }
+
+    @Test
+    void validate_stepsMissingRequiredFields_reportsEachMissingField() {
         TaskDefinition task = task("first").steps(List.of(
             step(StepType.GO_TO).build(),
             step(StepType.TALK_TO_NPC).build(),
@@ -108,7 +193,7 @@ public final class GuideValidatorTest {
     }
 
     @Test
-    public void validate_invalidRouteStructure_reportsBlankDuplicateAndUnknownIds() {
+    void validate_invalidRouteStructure_reportsBlankDuplicateAndUnknownIds() {
         ChapterDefinition chapter = new ChapterDefinition("chapter", "Chapter", List.of("missing", " "));
         RouteDefinition invalid = route("route", chapter, chapter, new ChapterDefinition(" ", "Empty", List.of()));
 
@@ -119,8 +204,31 @@ public final class GuideValidatorTest {
             "unknown task ID 'missing'", "unknown task ID ' '");
     }
 
+    @ParameterizedTest(name = "route name [{0}] is blank")
+    @ValueSource(strings = {"", " \t"})
+    void validate_blankRouteName_reportsRouteContext(String name) {
+        TaskDefinition task = task("first").build();
+        ChapterDefinition chapter = new ChapterDefinition("start", "Start", List.of(task.getId()));
+        RouteDefinition route = RouteDefinition.builder("route", name, "Test data").chapters(List.of(chapter)).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of(route));
+
+        assertEquals(List.of("Route 'route': name must not be blank"), result.getErrors());
+    }
+
+    @ParameterizedTest(name = "chapter title [{0}] is blank")
+    @ValueSource(strings = {"", " \t"})
+    void validate_blankChapterTitle_reportsChapterContext(String title) {
+        TaskDefinition task = task("first").build();
+        RouteDefinition route = route("route", new ChapterDefinition("start", title, List.of(task.getId())));
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of(route));
+
+        assertEquals(List.of("Route 'route', chapter 'start': title must not be blank"), result.getErrors());
+    }
+
     @Test
-    public void validate_taskRepeatedInSameRoute_rejectsDuplicatesAcrossChapters() {
+    void validate_taskRepeatedInSameRoute_rejectsDuplicatesAcrossChapters() {
         TaskDefinition task = task("first").build();
         ChapterDefinition start = new ChapterDefinition("start", "Start", List.of("first", "first"));
         ChapterDefinition finish = new ChapterDefinition("finish", "Finish", List.of("first"));
@@ -135,7 +243,7 @@ public final class GuideValidatorTest {
     }
 
     @Test
-    public void validate_nestedMissingTaskReferences_reportsPrerequisiteAndCompletionReferences() {
+    void validate_nestedMissingTaskReferences_reportsPrerequisiteAndCompletionReferences() {
         TaskDefinition task = task("first")
             .prerequisites(new AnyOfRequirement(List.of(new TaskCompletedRequirement("missing-prerequisite"))))
             .completion(new AllOfRequirement(List.of(new TaskCompletedRequirement("missing-completion"))))
@@ -147,7 +255,7 @@ public final class GuideValidatorTest {
     }
 
     @Test
-    public void validate_selfDependency_reportsDirectCycle() {
+    void validate_selfDependency_reportsDirectCycle() {
         TaskDefinition task = task("first").prerequisites(new TaskCompletedRequirement("first")).build();
 
         GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
@@ -156,7 +264,7 @@ public final class GuideValidatorTest {
     }
 
     @Test
-    public void validate_nestedPrerequisiteAndCompletionDependencies_reportsTransitiveCycle() {
+    void validate_nestedPrerequisiteAndCompletionDependencies_reportsTransitiveCycle() {
         TaskDefinition first = task("first").prerequisites(new TaskCompletedRequirement("second")).build();
         TaskDefinition second = task("second").completion(new TaskCompletedRequirement("third")).build();
         TaskDefinition third = task("third")
@@ -169,18 +277,13 @@ public final class GuideValidatorTest {
     }
 
     @Test
-    public void getErrors_sourceListChanges_preservesValidationResult() {
+    void getErrors_sourceListChanges_preservesValidationResult() {
         List<String> errors = new ArrayList<>(List.of("Missing task"));
         GuideValidationResult result = new GuideValidationResult(errors);
 
         errors.clear();
 
         assertEquals(List.of("Missing task"), result.getErrors());
-    }
-
-    private static TaskDefinition.Builder task(String taskId) {
-        return TaskDefinition.builder(taskId, "Task " + taskId, TaskCategory.UNLOCK)
-            .completion(new ManualRequirement());
     }
 
     private static RouteDefinition route(String routeId, ChapterDefinition... chapters) {
@@ -194,8 +297,9 @@ public final class GuideValidatorTest {
     private static void assertErrorsContain(GuideValidationResult result, String... expectedErrors) {
         assertFalse(result.isValid());
         for (String message : expectedErrors) {
-            assertTrue("Missing '" + message + "' in " + result.getErrors(),
-                result.getErrors().stream().anyMatch(error -> error.contains(message)));
+            assertTrue(
+                result.getErrors().stream().anyMatch(error -> error.contains(message)),
+                () -> "Missing '" + message + "' in " + result.getErrors());
         }
     }
 }

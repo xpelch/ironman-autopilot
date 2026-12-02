@@ -1,8 +1,9 @@
 package com.ironmanautopilot.state;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ironmanautopilot.model.WorldLocation;
 import java.util.HashMap;
@@ -14,13 +15,13 @@ import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public final class AccountStateTest {
     private static final int COINS = ItemID.COINS;
 
     @Test
-    public void build_emptyBuilder_usesSnapshotDefaults() {
+    void build_emptyBuilder_usesSnapshotDefaults() {
         AccountState.Builder builder = AccountState.builder();
 
         AccountState state = builder.build();
@@ -42,7 +43,7 @@ public final class AccountStateTest {
     }
 
     @Test
-    public void build_populatedBuilder_exposesSnapshotValues() {
+    void build_populatedBuilder_exposesSnapshotValues() {
         WorldLocation location = new WorldLocation(3200, 3200, 1);
         AccountState.Builder builder = AccountState.builder()
             .skillLevels(Map.of(Skill.MINING, 30))
@@ -77,7 +78,7 @@ public final class AccountStateTest {
     }
 
     @Test
-    public void build_sourceCollectionsChange_preservesSnapshot() {
+    void build_sourceCollectionsChange_preservesSnapshot() {
         Map<Integer, Integer> inventory = new HashMap<>(Map.of(COINS, 5));
         Set<String> skippedTasks = new HashSet<>(Set.of("waterfall"));
         AccountState state = AccountState.builder()
@@ -93,7 +94,7 @@ public final class AccountStateTest {
     }
 
     @Test
-    public void hasBankSnapshot_syncedEmptyBank_returnsTrue() {
+    void hasBankSnapshot_syncedEmptyBank_returnsTrue() {
         AccountState state = AccountState.builder().lastBankSyncEpochMs(1).build();
 
         boolean hasBankSnapshot = state.hasBankSnapshot();
@@ -102,7 +103,7 @@ public final class AccountStateTest {
     }
 
     @Test
-    public void getOwnedQuantity_multipleMaximumStacks_returnsFullQuantity() {
+    void getOwnedQuantity_multipleMaximumStacks_returnsFullQuantity() {
         AccountState state = AccountState.builder()
             .inventoryItems(Map.of(COINS, Integer.MAX_VALUE))
             .bankItems(Map.of(COINS, Integer.MAX_VALUE))
@@ -113,10 +114,23 @@ public final class AccountStateTest {
         assertEquals(2L * Integer.MAX_VALUE, quantity);
     }
 
-    @Test(expected = IllegalArgumentException.class)
-    public void lastBankSyncEpochMs_negativeTimestamp_rejectsValue() {
+    @Test
+    void getOnPersonQuantity_maximumInventoryAndEquipmentStacks_returnsFullQuantityWithoutBank() {
+        AccountState state = AccountState.builder()
+            .inventoryItems(Map.of(COINS, Integer.MAX_VALUE))
+            .equipmentItems(Map.of(COINS, Integer.MAX_VALUE))
+            .bankItems(Map.of(COINS, 1))
+            .build();
+
+        long quantity = state.getOnPersonQuantity(COINS);
+
+        assertEquals(2L * Integer.MAX_VALUE, quantity);
+    }
+
+    @Test
+    void lastBankSyncEpochMs_negativeTimestamp_rejectsValue() {
         AccountState.Builder builder = AccountState.builder();
 
-        builder.lastBankSyncEpochMs(-1);
+        assertThrows(IllegalArgumentException.class, () -> builder.lastBankSyncEpochMs(-1));
     }
 }

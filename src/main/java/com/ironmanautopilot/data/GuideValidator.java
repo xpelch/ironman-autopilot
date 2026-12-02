@@ -1,7 +1,6 @@
 package com.ironmanautopilot.data;
 
 import com.ironmanautopilot.model.ChapterDefinition;
-import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.Requirement;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.SkillRequirement;
@@ -41,6 +40,7 @@ public final class GuideValidator {
 
         for (TaskDefinition task : tasks) {
             check(!task.getId().isBlank(), "Task ID must not be blank", errors);
+
             TaskDefinition existing = tasksById.putIfAbsent(task.getId(), task);
             check(existing == null, "Duplicate task ID: " + task.getId(), errors);
 
@@ -52,6 +52,7 @@ public final class GuideValidator {
 
     private static void validateTask(TaskDefinition task, List<String> errors) {
         String context = "Task '" + task.getId() + "': ";
+
         check(!task.getTitle().isBlank(), context + "title must not be blank", errors);
         check(task.getEstimatedMinutes() >= 0, context + "estimatedMinutes must be non-negative", errors);
         check(task.getImpactWeight() >= 0, context + "impactWeight must be non-negative", errors);
@@ -60,6 +61,7 @@ public final class GuideValidator {
         validateRequirement(task.getCompletion(), context + "completion: ", errors);
 
         List<StepDefinition> steps = task.getSteps();
+
         for (int index = 0; index < steps.size(); index++) {
             validateStep(steps.get(index), context + "step " + (index + 1) + ": ", errors);
         }
@@ -78,32 +80,44 @@ public final class GuideValidator {
                 checkSkillLevel(level, context + "level", errors);
                 break;
             case VARBIT:
-                check(((VarbitRequirement) requirement).getVarbitId() >= 0, context + "varbitId must be non-negative", errors);
+                check(
+                    ((VarbitRequirement) requirement).getVarbitId() >= 0,
+                    context + "varbitId must be non-negative",
+                    errors);
                 break;
             case VARP:
-                check(((VarpRequirement) requirement).getVarpId() >= 0, context + "varpId must be non-negative", errors);
+                check(
+                    ((VarpRequirement) requirement).getVarpId() >= 0,
+                    context + "varpId must be non-negative",
+                    errors);
+                break;
+            case ANY_OF:
+                check(
+                    !requirement.getConditions().isEmpty(),
+                    context + "ANY_OF requires at least one condition",
+                    errors);
                 break;
             case ITEM_INVENTORY:
             case ITEM_BANK:
             case ITEM_OWNED:
-                ItemQuantityRequirement item = (ItemQuantityRequirement) requirement;
-                check(item.getItemId() > 0, context + "itemId must be positive", errors);
-                check(item.getQuantity() > 0, context + "quantity must be positive", errors);
-                break;
             case QUEST:
             case TASK_COMPLETED:
             case ALL_OF:
-            case ANY_OF:
             case MANUAL:
                 break;
+            default:
+                errors.add(context + "Unsupported requirement type '" + requirement.getType() + "'");
         }
     }
 
     private static void validateStep(StepDefinition step, String context, List<String> errors) {
         check(!step.getDescription().isBlank(), context + "description must not be blank", errors);
         check(step.getRadius() >= 0, context + "radius must be non-negative", errors);
-        check(step.getNpcIds().stream().allMatch(npcId -> npcId > 0), context + "npcIds must be positive", errors);
-        check(step.getObjectIds().stream().allMatch(objectId -> objectId > 0), context + "objectIds must be positive", errors);
+        check(step.getNpcIds().stream().allMatch(npcId -> npcId >= 0), context + "npcIds must be non-negative", errors);
+        check(
+            step.getObjectIds().stream().allMatch(objectId -> objectId >= 0),
+            context + "objectIds must be non-negative",
+            errors);
 
         switch (step.getType()) {
             case GO_TO:
@@ -131,12 +145,16 @@ public final class GuideValidator {
                 break;
             case NOTE:
                 break;
+            default:
+                errors.add(context + "Unsupported step type '" + step.getType() + "'");
         }
     }
 
     private static void checkSkillLevel(int level, String context, List<String> errors) {
-        check(level >= MIN_SKILL_LEVEL && level <= MAX_SKILL_LEVEL,
-            context + " must be between " + MIN_SKILL_LEVEL + " and " + MAX_SKILL_LEVEL, errors);
+        check(
+            level >= MIN_SKILL_LEVEL && level <= MAX_SKILL_LEVEL,
+            context + " must be between " + MIN_SKILL_LEVEL + " and " + MAX_SKILL_LEVEL,
+            errors);
     }
 
     private static void validateRoutes(List<RouteDefinition> routes, Set<String> taskIds, List<String> errors) {
@@ -144,6 +162,7 @@ public final class GuideValidator {
 
         for (RouteDefinition route : routes) {
             String context = "Route '" + route.getId() + "': ";
+
             check(!route.getId().isBlank(), "Route ID must not be blank", errors);
             check(routeIds.add(route.getId()), "Duplicate route ID: " + route.getId(), errors);
             check(!route.getName().isBlank(), context + "name must not be blank", errors);
@@ -159,13 +178,17 @@ public final class GuideValidator {
 
         for (ChapterDefinition chapter : route.getChapters()) {
             String context = "Route '" + route.getId() + "', chapter '" + chapter.getId() + "': ";
+
             check(!chapter.getId().isBlank(), context + "chapter ID must not be blank", errors);
             check(chapterIds.add(chapter.getId()), context + "duplicate chapter ID", errors);
             check(!chapter.getTitle().isBlank(), context + "title must not be blank", errors);
             check(!chapter.getTaskIds().isEmpty(), context + "requires at least one task", errors);
 
             for (String taskId : chapter.getTaskIds()) {
-                check(!taskId.isBlank() && taskIds.contains(taskId), context + "unknown task ID '" + taskId + "'", errors);
+                check(
+                    !taskId.isBlank() && taskIds.contains(taskId),
+                    context + "unknown task ID '" + taskId + "'",
+                    errors);
                 check(routeTaskIds.add(taskId), context + "duplicate task ID '" + taskId + "'", errors);
             }
         }
@@ -173,7 +196,9 @@ public final class GuideValidator {
 
     private static void validateDependencies(Map<String, TaskDefinition> tasksById, List<String> errors) {
         Map<String, Set<String>> dependenciesByTask = new LinkedHashMap<>();
-        tasksById.forEach((taskId, task) -> dependenciesByTask.put(taskId,
+
+        tasksById.forEach((taskId, task) -> dependenciesByTask.put(
+            taskId,
             validateTaskDependencies(task, tasksById.keySet(), errors)));
 
         validateAcyclic(dependenciesByTask, errors);
@@ -189,6 +214,7 @@ public final class GuideValidator {
                 errors.add("Task '" + task.getId() + "' requires unknown task ID '" + dependency + "'");
                 continue;
             }
+
             knownDependencies.add(dependency);
         }
 
@@ -213,14 +239,17 @@ public final class GuideValidator {
 
             for (String dependent : dependentsByTask.get(taskId)) {
                 int pending = remainingDependencies.compute(dependent, (key, count) -> count - 1);
+
                 if (pending == 0) {
                     ready.add(dependent);
                 }
             }
         }
 
-        check(remainingDependencies.isEmpty(),
-            "Task dependency cycle blocks: " + String.join(", ", remainingDependencies.keySet()), errors);
+        check(
+            remainingDependencies.isEmpty(),
+            "Task dependency cycle blocks: " + String.join(", ", remainingDependencies.keySet()),
+            errors);
     }
 
     private static void check(boolean valid, String error, List<String> errors) {

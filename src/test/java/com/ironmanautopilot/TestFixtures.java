@@ -1,4 +1,4 @@
-package com.ironmanautopilot.engine;
+package com.ironmanautopilot;
 
 import com.ironmanautopilot.model.ChapterDefinition;
 import com.ironmanautopilot.model.ManualRequirement;
@@ -7,19 +7,19 @@ import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskDefinition;
 import java.util.List;
 
-final class EngineFixtures {
-    private EngineFixtures() {
+public final class TestFixtures {
+    private TestFixtures() {
     }
 
-    static TaskDefinition.Builder task(String taskId) {
+    public static TaskDefinition.Builder task(String taskId) {
         return task(taskId, TaskCategory.UNLOCK);
     }
 
-    static TaskDefinition.Builder task(String taskId, TaskCategory category) {
+    public static TaskDefinition.Builder task(String taskId, TaskCategory category) {
         return TaskDefinition.builder(taskId, "Task " + taskId, category).completion(new ManualRequirement());
     }
 
-    static RouteDefinition route(String routeId, String... taskIds) {
+    public static RouteDefinition route(String routeId, String... taskIds) {
         return RouteDefinition.builder(routeId, "Test route", "Test data")
             .chapters(List.of(new ChapterDefinition("start", "Start", List.of(taskIds))))
             .build();

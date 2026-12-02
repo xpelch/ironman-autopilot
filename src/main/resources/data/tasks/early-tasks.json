@@ -31,7 +31,7 @@
         { "type": "SKILL", "skill": "THIEVING", "level": 5 }
       ]
     },
-    "completion": { "type": "VARBIT", "varbitId": 4458, "minValue": 1 },
+    "completion": { "type": "VARBIT", "varbitId": 4499, "minValue": 1 },
     "recommendedItems": [{ "itemId": 995, "quantity": 500, "label": "Coins" }],
     "steps": [
       {
