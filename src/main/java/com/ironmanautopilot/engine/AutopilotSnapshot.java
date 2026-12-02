@@ -7,6 +7,7 @@ import com.ironmanautopilot.model.WorldLocation;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import lombok.AccessLevel;
 import lombok.Getter;
 
 @Getter
@@ -26,6 +27,9 @@ public final class AutopilotSnapshot {
     private final Optional<TaskStepCursor> nextStepCursor;
     private final List<MissingItem> missingItems;
 
+    @Getter(AccessLevel.NONE)
+    private final MissingItemIndex missingItemIndex;
+
     private AutopilotSnapshot(Builder builder) {
         route = builder.route;
         routeEntries = List.copyOf(builder.routeEntries);
@@ -40,10 +44,15 @@ public final class AutopilotSnapshot {
             task.getId(),
             activeStepIndex == NO_ACTIVE_STEP ? task.getSteps().size() : activeStepIndex));
         missingItems = List.copyOf(builder.missingItems);
+        missingItemIndex = new MissingItemIndex(missingItems);
     }
 
     public int getTotalCount() {
         return routeEntries.size();
+    }
+
+    public Optional<MissingItem> findMissingItem(int itemId) {
+        return missingItemIndex.find(itemId);
     }
 
     public boolean isRouteCompleted() {

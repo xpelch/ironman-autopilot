@@ -4,8 +4,10 @@ import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 
-@ConfigGroup("ironman-autopilot")
+@ConfigGroup(IronmanAutopilotConfig.CONFIG_GROUP)
 public interface IronmanAutopilotConfig extends Config {
+    String CONFIG_GROUP = "ironman-autopilot";
+
     @ConfigItem(
         keyName = "activeRouteId",
         name = "Active route",

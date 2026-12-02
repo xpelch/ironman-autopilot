@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.gameval.NpcID;
+import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.jupiter.api.Test;
 
@@ -114,6 +115,58 @@ public final class GuideRepositoryTest {
 
         assertEquals(Set.of(10, 11), catalog.getReferencedVarbitIds());
         assertEquals(Set.of(20, 21), catalog.getReferencedVarpIds());
+    }
+
+    @Test
+    void getReferencedQuests_requirementsAndQuestSteps_indexesDistinctQuests() {
+        Quest prerequisiteQuest = Quest.COOKS_ASSISTANT;
+        Quest completionQuest = Quest.DORICS_QUEST;
+        Quest stepQuest = Quest.WATERFALL_QUEST;
+        TaskDefinition task = task("quest-index")
+            .prerequisites(new AllOfRequirement(List.of(new QuestRequirement(prerequisiteQuest, QuestState.FINISHED))))
+            .completion(new AnyOfRequirement(List.of(new QuestRequirement(completionQuest, QuestState.FINISHED))))
+            .steps(List.of(
+                StepDefinition.builder(StepType.DO_QUEST, "Do the quest").quest(stepQuest).build(),
+                StepDefinition.builder(StepType.DO_QUEST, "Finish the quest").quest(completionQuest).build()))
+            .build();
+
+        GuideCatalog catalog = GuideRepository.of(List.of(task), List.of());
+
+        assertEquals(Set.of(prerequisiteQuest, completionQuest, stepQuest), catalog.getReferencedQuests());
+        assertThrows(UnsupportedOperationException.class, () -> catalog.getReferencedQuests().clear());
+    }
+
+    @Test
+    void getReferencedNpcIds_multipleTasks_indexesDistinctStepNpcIds() {
+        TaskDefinition first = task("first").steps(List.of(
+            StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to Hans")
+                .npcIds(List.of(NpcID.HANS))
+                .build())).build();
+        TaskDefinition next = task("next").steps(List.of(
+            StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to a guide")
+                .npcIds(List.of(NpcID.HANS, NpcID.ARDY_TWOPINTS_DIARY))
+                .build())).build();
+
+        GuideCatalog catalog = GuideRepository.of(List.of(first, next), List.of());
+
+        assertEquals(Set.of(NpcID.HANS, NpcID.ARDY_TWOPINTS_DIARY), catalog.getReferencedNpcIds());
+        assertThrows(UnsupportedOperationException.class, () -> catalog.getReferencedNpcIds().clear());
+    }
+
+    @Test
+    void getReferencedObjectIds_multipleSteps_indexesDistinctStepObjectIds() {
+        TaskDefinition task = task("object-index").steps(List.of(
+            StepDefinition.builder(StepType.INTERACT_OBJECT, "Open the bank")
+                .objectIds(List.of(ObjectID.BANKBOOTH))
+                .build(),
+            StepDefinition.builder(StepType.INTERACT_OBJECT, "Deposit an item")
+                .objectIds(List.of(ObjectID.BANKBOOTH, ObjectID.BANK_DEPOSIT_BOX))
+                .build())).build();
+
+        GuideCatalog catalog = GuideRepository.of(List.of(task), List.of());
+
+        assertEquals(Set.of(ObjectID.BANKBOOTH, ObjectID.BANK_DEPOSIT_BOX), catalog.getReferencedObjectIds());
+        assertThrows(UnsupportedOperationException.class, () -> catalog.getReferencedObjectIds().clear());
     }
 
     @Test

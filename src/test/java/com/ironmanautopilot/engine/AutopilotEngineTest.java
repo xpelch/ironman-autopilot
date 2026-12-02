@@ -250,6 +250,24 @@ public final class AutopilotEngineTest {
     }
 
     @Test
+    void findMissingItem_duplicateIdsAndAbsentId_returnsFirstMatchOnly() {
+        ItemRequirement coins = new ItemRequirement(ItemID.COINS, 40);
+        ItemRequirement moreCoins = new ItemRequirement(ItemID.COINS, 100);
+        ItemRequirement axe = new ItemRequirement(ItemID.BRONZE_AXE, 1);
+        TaskDefinition task =
+                task(TASK_ID).recommendedItems(List.of(coins, moreCoins, axe)).build();
+        AutopilotEngine engine = engine(route(ROUTE_ID, TASK_ID), task);
+        AutopilotSnapshot snapshot = evaluate(engine, EMPTY_STATE);
+
+        Optional<MissingItem> foundCoins = snapshot.findMissingItem(ItemID.COINS);
+
+        assertEquals(coins, foundCoins.orElseThrow().getRequirement());
+        assertEquals(
+                axe, snapshot.findMissingItem(ItemID.BRONZE_AXE).orElseThrow().getRequirement());
+        assertTrue(snapshot.findMissingItem(ItemID.SHARK).isEmpty());
+    }
+
+    @Test
     void evaluate_nonWithdrawStep_usesRecommendedItems() {
         ItemRequirement axes = new ItemRequirement(ItemID.BRONZE_AXE, 3);
         TaskDefinition task = task("gather")

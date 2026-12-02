@@ -1,0 +1,389 @@
+package com.ironmanautopilot.state;
+
+import static com.ironmanautopilot.TestFixtures.route;
+import static com.ironmanautopilot.TestFixtures.task;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.ironmanautopilot.data.GuideCatalog;
+import com.ironmanautopilot.engine.AutopilotEngine;
+import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.RequirementEvaluator;
+import com.ironmanautopilot.model.StepDefinition;
+import com.ironmanautopilot.model.StepType;
+import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.WorldLocation;
+import com.ironmanautopilot.overlay.ShortestPathBridge;
+
+import net.runelite.api.Quest;
+import net.runelite.api.QuestState;
+import net.runelite.api.Skill;
+import net.runelite.api.coords.WorldPoint;
+import net.runelite.client.events.PluginMessage;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+public final class AutopilotSessionTest {
+    private static final String PRIMARY_ROUTE = "first";
+    private static final String SECONDARY_ROUTE = "second";
+    private static final String PRIMARY_TASK = "primary";
+    private static final String SECONDARY_TASK = "secondary";
+    private static final String SUGGESTED_TASK = "suggested";
+    private static final WorldLocation DESTINATION = new WorldLocation(3200, 3200, 0);
+    private static final StepDefinition GO_TO =
+            StepDefinition.builder(StepType.GO_TO, "Walk to the target")
+                    .worldPoint(DESTINATION)
+                    .build();
+    private static final StepDefinition NOTE =
+            StepDefinition.builder(StepType.NOTE, "Check the supplies").build();
+    private static final Clock CLOCK = Clock.fixed(Instant.ofEpochSecond(10), ZoneOffset.UTC);
+
+    private final FakeClientStateReader client = new FakeClientStateReader();
+    private final List<PluginMessage> messages = new ArrayList<>();
+    private final Gson gson = new GsonBuilder().create();
+    private final InMemoryProfileStorage storage = new InMemoryProfileStorage();
+    private final TaskOverrideStore overrides = new TaskOverrideStore(storage, gson);
+    private final AutopilotSession session = createSession(catalog());
+
+    @Test
+    void onGameTick_afterLogin_publishesSnapshotAndPath() {
+        session.configure(PRIMARY_ROUTE, true);
+        session.onLoggedIn();
+        assertTrue(session.getLatestSnapshot().isEmpty());
+
+        session.onGameTick();
+
+        assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
+        assertEquals(List.of("path"), messageNames());
+        assertEquals(Map.of("target", new WorldPoint(3200, 3200, 0)), messages.get(0).getData());
+    }
+
+    @Test
+    void configure_beforeInitialAccountSync_leavesSnapshotEmpty() {
+        client.loggedIn = false;
+        session.onLoggedIn();
+        session.onGameTick();
+
+        session.configure(PRIMARY_ROUTE, true);
+
+        assertTrue(session.getLatestSnapshot().isEmpty());
+        assertTrue(messages.isEmpty());
+    }
+
+    @Test
+    void onGameTick_accountUnchanged_reusesPublishedSnapshot() {
+        loginAndSync();
+        AutopilotSnapshot before = snapshot(session);
+
+        session.onGameTick();
+
+        assertSame(before, snapshot(session));
+        assertEquals(List.of("path"), messageNames());
+    }
+
+    @Test
+    void onGameTick_afterLeavingCompletedDestination_keepsAdvancedCursor() {
+        loginAndSync();
+        client.location = Optional.of(DESTINATION);
+        session.onGameTick();
+        client.location = Optional.empty();
+
+        session.onGameTick();
+
+        assertEquals(Optional.of(NOTE), snapshot(session).getActiveStep());
+        assertEquals(List.of("path", "clear"), messageNames());
+    }
+
+    @Test
+    void onLoggedIn_afterRegionLoading_preservesCursorAndFocus() {
+        loginAndSync();
+        session.focusTask(SUGGESTED_TASK);
+        session.advanceStep();
+
+        session.onLoggedIn();
+
+        assertTrue(snapshot(session).isUsingFocusedTask());
+        assertTrue(snapshot(session).getActiveStep().isEmpty());
+    }
+
+    @Test
+    void focusTask_unknownTask_returnsToRoute() {
+        loginAndSync();
+        session.focusTask(SUGGESTED_TASK);
+
+        session.focusTask("unknown");
+
+        assertEquals(PRIMARY_TASK, activeTaskId());
+        assertFalse(snapshot(session).isUsingFocusedTask());
+    }
+
+    @Test
+    void clearFocusedTask_duringSuggestion_returnsToRoute() {
+        loginAndSync();
+        session.focusTask(SUGGESTED_TASK);
+
+        session.clearFocusedTask();
+
+        assertEquals(PRIMARY_TASK, activeTaskId());
+        assertFalse(snapshot(session).isUsingFocusedTask());
+    }
+
+    @Test
+    void markTaskCompleted_focusedSuggestion_clearsFocusPermanently() {
+        loginAndSync();
+        session.focusTask(SUGGESTED_TASK);
+
+        session.markTaskCompleted(SUGGESTED_TASK);
+
+        assertEquals(PRIMARY_TASK, activeTaskId());
+        assertFalse(snapshot(session).isUsingFocusedTask());
+        assertTrue(session.getCurrentAccountState().isManuallyCompleted(SUGGESTED_TASK));
+        session.unmarkTaskCompleted(SUGGESTED_TASK);
+        assertEquals(PRIMARY_TASK, activeTaskId());
+    }
+
+    @Test
+    void skipTask_alreadySkippedFocusedSuggestion_returnsToRouteImmediately() {
+        loginAndSync();
+        session.skipTask(SUGGESTED_TASK);
+        session.focusTask(SUGGESTED_TASK);
+        assertTrue(snapshot(session).isUsingFocusedTask());
+
+        session.skipTask(SUGGESTED_TASK);
+
+        assertEquals(PRIMARY_TASK, activeTaskId());
+        assertFalse(snapshot(session).isUsingFocusedTask());
+    }
+
+    @Test
+    void configure_unknownRoute_usesFirstCatalogRoute() {
+        loginAndSync();
+        session.configure(SECONDARY_ROUTE, true);
+
+        session.configure("unknown", true);
+
+        assertEquals(PRIMARY_ROUTE, snapshot(session).getRoute().getId());
+    }
+
+    @Test
+    void onGameTick_noCatalogRoutes_keepsSnapshotEmpty() {
+        AutopilotSession emptySession = createSession(GuideCatalog.of(List.of(), List.of()));
+        emptySession.configure("unknown", true);
+        emptySession.onLoggedIn();
+
+        emptySession.onGameTick();
+
+        assertTrue(emptySession.getLatestSnapshot().isEmpty());
+        assertTrue(messages.isEmpty());
+    }
+
+    @Test
+    void configure_routeChangesWithSameTask_resetsStepCursor() {
+        loginAndSync();
+        session.advanceStep();
+
+        session.configure(SECONDARY_ROUTE, true);
+
+        assertEquals(SECONDARY_ROUTE, snapshot(session).getRoute().getId());
+        assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
+    }
+
+    @Test
+    void configure_disablesShortestPath_clearsImmediately() {
+        loginAndSync();
+
+        session.configure(PRIMARY_ROUTE, false);
+
+        assertEquals(List.of("path", "clear"), messageNames());
+        assertEquals(Optional.of(DESTINATION), snapshot(session).getNavigationTarget());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3})
+    void advanceStep_activeTask_clampsAtEnd(int advances) {
+        loginAndSync();
+
+        for (int index = 0; index < advances; index++) {
+            session.advanceStep();
+        }
+
+        assertEquals(
+                advances == 1 ? Optional.of(NOTE) : Optional.empty(),
+                snapshot(session).getActiveStep());
+        assertEquals(
+                Math.min(advances, 2),
+                snapshot(session).getNextStepCursor().orElseThrow().getStepIndex());
+    }
+
+    @Test
+    void rewindStepCursor_afterManualAdvance_rescansFromFirstStep() {
+        loginAndSync();
+        session.advanceStep();
+
+        session.rewindStepCursor();
+
+        assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
+        assertEquals(List.of("path", "clear", "path"), messageNames());
+    }
+
+    @ParameterizedTest
+    @MethodSource("taskOverrides")
+    void taskOverride_primaryTask_updatesSnapshotImmediately(
+            Consumer<AutopilotSession> before,
+            Consumer<AutopilotSession> change,
+            String expectedTaskId) {
+        loginAndSync();
+        before.accept(session);
+
+        change.accept(session);
+
+        assertEquals(expectedTaskId, activeTaskId());
+    }
+
+    @ParameterizedTest
+    @MethodSource("sessionStops")
+    void stopSession_activePath_clearsSnapshotAccountAndPath(Consumer<AutopilotSession> stop) {
+        client.location = Optional.of(new WorldLocation(3210, 3210, 0));
+        loginAndSync();
+
+        stop.accept(session);
+
+        assertTrue(session.getLatestSnapshot().isEmpty());
+        assertTrue(session.getCurrentAccountState().getPlayerLocation().isEmpty());
+        assertEquals(List.of("path", "clear"), messageNames());
+    }
+
+    private void loginAndSync() {
+        session.configure(PRIMARY_ROUTE, true);
+        session.onLoggedIn();
+        session.onGameTick();
+    }
+
+    private String activeTaskId() {
+        return snapshot(session).getActiveTask().orElseThrow().getId();
+    }
+
+    private List<String> messageNames() {
+        return messages.stream().map(PluginMessage::getName).collect(Collectors.toList());
+    }
+
+    private AutopilotSession createSession(GuideCatalog catalog) {
+        AccountStateTracker tracker =
+                new AccountStateTracker(
+                        catalog,
+                        client,
+                        new AccountStateTracker.ProfileDependencies(
+                                new BankCacheStore(storage, gson), overrides, CLOCK));
+        return new AutopilotSession(
+                catalog,
+                new AutopilotEngine(catalog, new RequirementEvaluator(catalog)),
+                new AutopilotSession.RuntimeCollaborators(
+                        tracker, new ShortestPathBridge(messages::add)));
+    }
+
+    private static AutopilotSnapshot snapshot(AutopilotSession session) {
+        return session.getLatestSnapshot().orElseThrow();
+    }
+
+    private static GuideCatalog catalog() {
+        TaskDefinition primary = task(PRIMARY_TASK).steps(List.of(GO_TO, NOTE)).build();
+        TaskDefinition secondary = task(SECONDARY_TASK).steps(List.of(NOTE)).build();
+        TaskDefinition suggestion = task(SUGGESTED_TASK).steps(List.of(NOTE)).build();
+        return GuideCatalog.of(
+                List.of(primary, secondary, suggestion),
+                List.of(
+                        route(PRIMARY_ROUTE, PRIMARY_TASK, SECONDARY_TASK),
+                        route(SECONDARY_ROUTE, PRIMARY_TASK)));
+    }
+
+    private static Stream<Arguments> taskOverrides() {
+        Consumer<AutopilotSession> noSetup = session -> {};
+        Consumer<AutopilotSession> skip = session -> session.skipTask(PRIMARY_TASK);
+        Consumer<AutopilotSession> complete = session -> session.markTaskCompleted(PRIMARY_TASK);
+        return Stream.of(
+                overrideChange(noSetup, skip, SECONDARY_TASK),
+                overrideChange(noSetup, complete, SECONDARY_TASK),
+                overrideChange(skip, session -> session.unskipTask(PRIMARY_TASK), PRIMARY_TASK),
+                overrideChange(
+                        complete,
+                        session -> session.unmarkTaskCompleted(PRIMARY_TASK),
+                        PRIMARY_TASK),
+                overrideChange(skip, AutopilotSession::resetSkippedTasks, PRIMARY_TASK));
+    }
+
+    private static Arguments overrideChange(
+            Consumer<AutopilotSession> before,
+            Consumer<AutopilotSession> change,
+            String expectedTaskId) {
+        return Arguments.of(before, change, expectedTaskId);
+    }
+
+    private static Stream<Consumer<AutopilotSession>> sessionStops() {
+        return Stream.of(AutopilotSession::onLoggedOut, AutopilotSession::shutDown);
+    }
+
+    private static final class FakeClientStateReader implements ClientStateReader {
+        private Optional<WorldLocation> location = Optional.empty();
+        private boolean loggedIn = true;
+
+        @Override
+        public boolean isLoggedIn() {
+            return loggedIn;
+        }
+
+        @Override
+        public int getRealSkillLevel(Skill skill) {
+            return 1;
+        }
+
+        @Override
+        public int getSkillExperience(Skill skill) {
+            return 0;
+        }
+
+        @Override
+        public QuestState getQuestState(Quest quest) {
+            return QuestState.NOT_STARTED;
+        }
+
+        @Override
+        public int getVarbitValue(int varbitId) {
+            return 0;
+        }
+
+        @Override
+        public int getVarpValue(int varpId) {
+            return 0;
+        }
+
+        @Override
+        public Optional<Map<Integer, Integer>> readItemContainer(int inventoryId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<WorldLocation> getPlayerLocation() {
+            return location;
+        }
+    }
+}

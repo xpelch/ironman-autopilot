@@ -1,7 +1,10 @@
 package com.ironmanautopilot.data;
 
+import com.ironmanautopilot.model.QuestRequirement;
 import com.ironmanautopilot.model.Requirement;
 import com.ironmanautopilot.model.RouteDefinition;
+import com.ironmanautopilot.model.StepDefinition;
+import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.VarpRequirement;
@@ -18,6 +21,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.Getter;
+import net.runelite.api.Quest;
 
 public final class GuideCatalog {
     private final Map<String, TaskDefinition> tasksById;
@@ -30,6 +34,12 @@ public final class GuideCatalog {
     private final Set<Integer> referencedVarbitIds;
     @Getter
     private final Set<Integer> referencedVarpIds;
+    @Getter
+    private final Set<Quest> referencedQuests;
+    @Getter
+    private final Set<Integer> referencedNpcIds;
+    @Getter
+    private final Set<Integer> referencedObjectIds;
     private final Map<String, Integer> downstreamUnlockCounts;
 
     private GuideCatalog(List<TaskDefinition> tasks, List<RouteDefinition> routes) {
@@ -49,6 +59,13 @@ public final class GuideCatalog {
             .filter(VarpRequirement.class::isInstance)
             .map(VarpRequirement.class::cast)
             .map(VarpRequirement::getVarpId)
+            .collect(Collectors.toUnmodifiableSet());
+        referencedQuests = indexReferencedQuests();
+        referencedNpcIds = allSteps()
+            .flatMap(step -> step.getNpcIds().stream())
+            .collect(Collectors.toUnmodifiableSet());
+        referencedObjectIds = allSteps()
+            .flatMap(step -> step.getObjectIds().stream())
             .collect(Collectors.toUnmodifiableSet());
         downstreamUnlockCounts = countDownstreamUnlocks();
     }
@@ -86,6 +103,22 @@ public final class GuideCatalog {
         return allTasks.stream()
             .flatMap(task -> Stream.of(task.getPrerequisites(), task.getCompletion()))
             .flatMap(root -> GuideRequirements.flatten(root).stream());
+    }
+
+    private Stream<StepDefinition> allSteps() {
+        return allTasks.stream().flatMap(task -> task.getSteps().stream());
+    }
+
+    private Set<Quest> indexReferencedQuests() {
+        Stream<Quest> requirementQuests = allRequirements()
+            .filter(QuestRequirement.class::isInstance)
+            .map(QuestRequirement.class::cast)
+            .map(QuestRequirement::getQuest);
+        Stream<Quest> stepQuests = allSteps()
+            .filter(step -> step.getType() == StepType.DO_QUEST)
+            .flatMap(step -> step.getQuest().stream());
+
+        return Stream.concat(requirementQuests, stepQuests).collect(Collectors.toUnmodifiableSet());
     }
 
     private Map<String, Integer> countDownstreamUnlocks() {
