@@ -201,6 +201,7 @@ public final class AutopilotEngineTest {
         assertEquals(Optional.of(task), snapshot.getActiveTask());
         assertEquals(Optional.empty(), snapshot.getActiveStep());
         assertEquals(-1, snapshot.getActiveStepIndex());
+        assertEquals(Optional.of(new TaskStepCursor("no-steps", 0)), snapshot.getNextStepCursor());
     }
 
     @Test
@@ -540,8 +541,35 @@ public final class AutopilotEngineTest {
     }
 
     @Test
+    void evaluate_cursorBeyondStepCount_resumesAtLastStep() {
+        StepDefinition claim = StepDefinition.builder(StepType.TALK_TO_NPC, "Claim cloak")
+            .npcIds(List.of(NpcID.ARDY_TWOPINTS_DIARY))
+            .build();
+        AutopilotEngine engine = engineWithSteps(NOTE, NOTE, claim);
+
+        AutopilotSnapshot snapshot = evaluate(engine, EMPTY_STATE, Optional.of(new TaskStepCursor(TASK_ID, 10)));
+
+        assertEquals(Optional.of(claim), snapshot.getActiveStep());
+        assertEquals(2, snapshot.getActiveStepIndex());
+        assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 2)), snapshot.getNextStepCursor());
+        assertEquals(List.of(NpcID.ARDY_TWOPINTS_DIARY), snapshot.getHighlightNpcIds());
+    }
+
+    @Test
     void constructor_negativeStepIndex_rejectsCursor() {
         assertThrows(IllegalArgumentException.class, () -> new TaskStepCursor("task", -1));
+    }
+
+    @Test
+    void constructor_nullTaskId_rejectsCursor() {
+        assertThrows(NullPointerException.class, () -> new TaskStepCursor(null, 0));
+    }
+
+    @Test
+    void stepCursor_nullOptional_rejectsRequest() {
+        AutopilotRequest.Builder builder = AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE);
+
+        assertThrows(NullPointerException.class, () -> builder.stepCursor(null));
     }
 
     private static List<RouteTaskStatus> statuses(AutopilotSnapshot snapshot) {

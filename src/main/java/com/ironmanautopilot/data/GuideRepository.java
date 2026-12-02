@@ -20,15 +20,7 @@ public final class GuideRepository {
     }
 
     public static GuideCatalog of(List<TaskDefinition> tasks, List<RouteDefinition> routes) {
-        List<TaskDefinition> taskSnapshot = List.copyOf(tasks);
-        List<RouteDefinition> routeSnapshot = List.copyOf(routes);
-        GuideValidationResult validation = GuideValidator.validate(taskSnapshot, routeSnapshot);
-
-        if (!validation.isValid()) {
-            throw new GuideDataException("Invalid guide data:\n" + String.join("\n", validation.getErrors()));
-        }
-
-        return new GuideCatalog(taskSnapshot, routeSnapshot);
+        return GuideCatalog.of(tasks, routes);
     }
 
     public static GuideCatalog loadFromClasspath(Gson baseGson) {

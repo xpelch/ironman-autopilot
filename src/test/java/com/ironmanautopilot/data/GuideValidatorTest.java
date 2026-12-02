@@ -101,20 +101,38 @@ public final class GuideValidatorTest {
             "targetLevel must be between 1 and 99");
     }
 
-    @Test
-    void validate_zeroGameIds_acceptsItemNpcAndObjectIds() {
-        ItemRequirement item = new ItemRequirement(ItemID.MCANNONREMAINS, 1);
-        TaskDefinition task = task("first")
-            .completion(new ItemQuantityRequirement(RequirementType.ITEM_OWNED, ItemID.MCANNONREMAINS, 1))
-            .recommendedItems(List.of(item))
-            .steps(List.of(
-                step(StepType.TALK_TO_NPC).npcIds(List.of(NpcID.FARMING_TOOLS_LEPRECHAUN)).build(),
-                step(StepType.INTERACT_OBJECT).objectIds(List.of(ObjectID.MCANNONREMAINS_MULTILOC)).build()))
-            .build();
-
+    @ParameterizedTest(name = "zero {0} ID is accepted")
+    @MethodSource("zeroGameIdTasks")
+    void validate_zeroGameId_acceptsBoundaryValue(String gameIdKind, TaskDefinition task) {
         GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
 
         assertTrue(result.isValid(), () -> result.getErrors().toString());
+    }
+
+    private static Stream<Arguments> zeroGameIdTasks() {
+        ItemRequirement zeroItem = new ItemRequirement(ItemID.MCANNONREMAINS, 1);
+
+        return Stream.of(
+            Arguments.of(
+                "item",
+                task("zero-item")
+                    .completion(new ItemQuantityRequirement(RequirementType.ITEM_OWNED, ItemID.MCANNONREMAINS, 1))
+                    .recommendedItems(List.of(zeroItem))
+                    .build()),
+            Arguments.of(
+                "NPC",
+                task("zero-npc")
+                    .steps(List.of(step(StepType.TALK_TO_NPC)
+                        .npcIds(List.of(NpcID.FARMING_TOOLS_LEPRECHAUN))
+                        .build()))
+                    .build()),
+            Arguments.of(
+                "object",
+                task("zero-object")
+                    .steps(List.of(step(StepType.INTERACT_OBJECT)
+                        .objectIds(List.of(ObjectID.MCANNONREMAINS_MULTILOC))
+                        .build()))
+                    .build()));
     }
 
     @Test
@@ -142,6 +160,16 @@ public final class GuideValidatorTest {
         GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
 
         assertEquals(List.of("Task 'first': prerequisites: ANY_OF requires at least one condition"), result.getErrors());
+    }
+
+    @Test
+    void validate_emptyAnyOfInCompletion_reportsCompletionContext() {
+        Requirement nestedEmpty = new AllOfRequirement(List.of(new AnyOfRequirement(List.of())));
+        TaskDefinition task = task("first").completion(nestedEmpty).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertEquals(List.of("Task 'first': completion: ANY_OF requires at least one condition"), result.getErrors());
     }
 
     private static Stream<Arguments> emptyAlternativeGroups() {

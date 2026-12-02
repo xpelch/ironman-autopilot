@@ -32,7 +32,7 @@ public final class GuideCatalog {
     private final Set<Integer> referencedVarpIds;
     private final Map<String, Integer> downstreamUnlockCounts;
 
-    GuideCatalog(List<TaskDefinition> tasks, List<RouteDefinition> routes) {
+    private GuideCatalog(List<TaskDefinition> tasks, List<RouteDefinition> routes) {
         allTasks = List.copyOf(tasks);
         allRoutes = List.copyOf(routes);
         tasksById = allTasks.stream()
@@ -51,6 +51,18 @@ public final class GuideCatalog {
             .map(VarpRequirement::getVarpId)
             .collect(Collectors.toUnmodifiableSet());
         downstreamUnlockCounts = countDownstreamUnlocks();
+    }
+
+    public static GuideCatalog of(List<TaskDefinition> tasks, List<RouteDefinition> routes) {
+        List<TaskDefinition> taskSnapshot = List.copyOf(tasks);
+        List<RouteDefinition> routeSnapshot = List.copyOf(routes);
+        GuideValidationResult validation = GuideValidator.validate(taskSnapshot, routeSnapshot);
+
+        if (!validation.isValid()) {
+            throw new GuideDataException("Invalid guide data:\n" + String.join("\n", validation.getErrors()));
+        }
+
+        return new GuideCatalog(taskSnapshot, routeSnapshot);
     }
 
     public Optional<TaskDefinition> findTask(String taskId) {

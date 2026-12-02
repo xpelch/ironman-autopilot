@@ -96,7 +96,13 @@ public final class AutopilotEngine {
     }
 
     private static int findActiveStepIndex(List<StepDefinition> steps, int startIndex, AccountState state) {
-        for (int index = startIndex; index < steps.size(); index++) {
+        if (steps.isEmpty() || startIndex == steps.size()) {
+            return AutopilotSnapshot.NO_ACTIVE_STEP;
+        }
+
+        int effectiveStartIndex = Math.min(startIndex, steps.size() - 1);
+
+        for (int index = effectiveStartIndex; index < steps.size(); index++) {
             if (!isStepCompleted(steps.get(index), state)) {
                 return index;
             }
@@ -157,11 +163,12 @@ public final class AutopilotEngine {
 
         for (ItemRequirement requirement : requirements) {
             int itemId = requirement.getItemId();
+            long onPersonQuantity = state.getOnPersonQuantity(itemId);
 
-            if (!state.hasOnPersonQuantity(itemId, requirement.getQuantity())) {
+            if (onPersonQuantity < requirement.getQuantity()) {
                 missing.add(new MissingItem(
                     requirement,
-                    (int) state.getOnPersonQuantity(itemId),
+                    (int) onPersonQuantity,
                     state.getBankQuantity(itemId)));
             }
         }
