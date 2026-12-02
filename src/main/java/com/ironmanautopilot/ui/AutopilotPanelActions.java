@@ -3,9 +3,9 @@ package com.ironmanautopilot.ui;
 public interface AutopilotPanelActions {
     void selectRoute(String routeId);
 
-    void advanceStep();
+    void advanceStep(String taskId, int expectedStepIndex);
 
-    void rewindSteps();
+    void rewindSteps(String taskId);
 
     void completeTask(String taskId);
 

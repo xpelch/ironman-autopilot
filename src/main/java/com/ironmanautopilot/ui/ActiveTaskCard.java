@@ -324,7 +324,8 @@ final class ActiveTaskCard extends JPanel {
         Runnable complete = () -> actions.complete(task.getTaskId(), task.getTitle());
 
         if (task.isCanAdvanceStep()) {
-            bar.add(button("Next step", Variant.GOLD, () -> actions.run(AutopilotPanelActions::advanceStep)));
+            bar.add(button("Next step", Variant.GOLD,
+                () -> actions.run(actions -> actions.advanceStep(task.getTaskId(), task.getActiveStepIndex()))));
             bar.add(Box.createHorizontalStrut(ROW_GAP));
             bar.add(button("Done", Variant.STONE, complete));
         } else {
@@ -334,7 +335,8 @@ final class ActiveTaskCard extends JPanel {
         bar.add(Box.createHorizontalGlue());
         bar.add(button("Skip", Variant.STONE, () -> actions.skip(task.getTaskId(), task.getTitle())));
         if (task.isCanRewindSteps()) {
-            JButton rewind = button("", Variant.STONE, () -> actions.run(AutopilotPanelActions::rewindSteps));
+            JButton rewind = button("", Variant.STONE,
+                () -> actions.run(actions -> actions.rewindSteps(task.getTaskId())));
             rewind.setIcon(OsrsIcons.rewind(OSRS_TEXT));
             rewind.setToolTipText("Rewind steps");
             rewind.getAccessibleContext().setAccessibleName("Rewind steps");

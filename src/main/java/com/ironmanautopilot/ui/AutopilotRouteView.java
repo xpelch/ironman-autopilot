@@ -94,6 +94,14 @@ final class AutopilotRouteView extends JPanel {
         }
     }
 
+    void resetSessionView() {
+        routeId = Optional.empty();
+        expandedChapters.clear();
+        activeTask.update(Optional.empty());
+        chapterModels = List.of();
+        renderChapters();
+    }
+
     private void onRouteSelected() {
         RouteChoice selected = (RouteChoice) routeSelector.getSelectedItem();
 

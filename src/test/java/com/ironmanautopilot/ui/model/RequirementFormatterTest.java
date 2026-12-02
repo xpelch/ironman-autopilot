@@ -80,6 +80,8 @@ final class RequirementFormatterTest {
             Arguments.of(new TaskCompletedRequirement("waterfall"), "Task waterfall"),
             Arguments.of(new TaskCompletedRequirement("unknown"), "unknown"),
             Arguments.of(new ManualRequirement(), "Manual completion"),
+            Arguments.of(new AllOfRequirement(List.of()), "No requirements"),
+            Arguments.of(new AnyOfRequirement(List.of()), "No alternatives"),
             Arguments.of(new AllOfRequirement(List.of(quest, skill)), "(Waterfall Quest and Thieving 5 (now 1))"),
             Arguments.of(new AnyOfRequirement(List.of(quest, skill)), "(Waterfall Quest or Thieving 5 (now 1))"));
     }

@@ -449,23 +449,20 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         @Override
         public void selectRoute(String routeId) {
-            dispatch(active, session -> {
-                configManager.setConfiguration(
-                    IronmanAutopilotConfig.CONFIG_GROUP,
-                    IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID,
-                    routeId);
-                session.configure(routeId, config.enableShortestPathInterop());
-            });
+            dispatch(active, session -> configManager.setConfiguration(
+                IronmanAutopilotConfig.CONFIG_GROUP,
+                IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID,
+                routeId));
         }
 
         @Override
-        public void advanceStep() {
-            dispatch(active, AutopilotSession::advanceStep);
+        public void advanceStep(String taskId, int expectedStepIndex) {
+            dispatch(active, session -> session.advanceStep(taskId, expectedStepIndex));
         }
 
         @Override
-        public void rewindSteps() {
-            dispatch(active, AutopilotSession::rewindStepCursor);
+        public void rewindSteps(String taskId) {
+            dispatch(active, session -> session.rewindStepCursor(taskId));
         }
 
         @Override

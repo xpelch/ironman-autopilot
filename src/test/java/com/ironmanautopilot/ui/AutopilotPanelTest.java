@@ -6,13 +6,16 @@ import static com.ironmanautopilot.testsupport.SwingTestComponents.find;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.hasLabel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import com.ironmanautopilot.data.GuideCatalog;
@@ -21,6 +24,7 @@ import com.ironmanautopilot.engine.AutopilotRequest;
 import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.engine.TaskStepCursor;
+import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.ChapterDefinition;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.RouteDefinition;
@@ -41,12 +45,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.swing.AbstractButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.LookAndFeel;
 import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
@@ -57,6 +65,9 @@ import net.runelite.api.gameval.ItemID;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.ui.laf.RuneLiteLAF;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 final class AutopilotPanelTest {
     private static final String MAIN_ROUTE = "main";
@@ -86,11 +97,49 @@ final class AutopilotPanelTest {
     }
 
     @Test
+    void constructor_usesOneScrollPaneWithHeaderAndTabsOutside() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = suggestionsPanel();
+            JScrollPane scroll = panel.getScrollPane();
+
+            assertSame(panel, panel.getWrappedPanel());
+            assertFalse(SwingUtilities.isDescendingFrom(button(panel, "Suggestions"), scroll));
+            assertFalse(SwingUtilities.isDescendingFrom(button(panel, "Autopilot"), scroll));
+            JLabel title = find(panel, JLabel.class, label -> "Ironman Autopilot".equals(label.getText()))
+                .orElseThrow();
+            assertFalse(SwingUtilities.isDescendingFrom(title, scroll));
+            assertTrue(SwingUtilities.isDescendingFrom(button(panel, "Quick"), scroll));
+        });
+    }
+
+    @Test
+    void updateState_loginOnSuggestions_showsSyncingUntilRealAccountArrives() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = panel();
+            panel.showSuggestionsTab();
+            panel.updateState(new SessionViewSnapshot(true, false, Optional.empty(), account().build()));
+
+            assertTrue(hasLabel(panel, "Syncing account..."));
+            assertTrue(find(panel, JLabel.class, label -> "Syncing".equals(label.getText())).isPresent());
+            assertFalse(hasButton(panel, "Start task"));
+            assertFalse(hasButton(panel, "Pin task"));
+
+            panel.updateState(view(MAIN_ROUTE, account().manualCompletedTaskIds(Set.of(QUICK_TASK)).build()));
+
+            assertFalse(hasLabel(panel, "Syncing"));
+            assertFalse(hasLabel(panel, "Task coins"));
+            assertTrue(hasLabel(panel, "Task afk"));
+            assertTrue(hasLabel(panel, "2 ready"));
+        });
+    }
+
+    @Test
     void updateState_bankSyncChanges_updatesTheWarningAndShowsTheActiveSteps() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
             panel.updateState(view(MAIN_ROUTE, account().build()));
             assertTrue(hasLabel(panel, "Task coins"));
+            assertTrue(hasLabel(panel, "0 / 2"));
             assertTrue(hasLabel(panel, "Collect coins"));
             assertTrue(hasLabel(panel, "Talk to the guide"));
             assertTrue(hasLabel(panel, "Open bank once to sync"));
@@ -172,6 +221,27 @@ final class AutopilotPanelTest {
     }
 
     @Test
+    void updateState_differentTask_resetsPrerequisiteAndItemDisclosures() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = panel();
+            AccountState owned = account().inventoryItems(Map.of(ItemID.COINS, 500)).build();
+            panel.updateState(view(MAIN_ROUTE, owned));
+            click(panel, "1/1 prerequisites met");
+            click(panel, "All items ready (1/1)");
+            assertTrue(hasLabel(panel, "Thieving 5"));
+            assertTrue(hasLabel(panel, "500/500"));
+
+            panel.updateState(view(AutopilotRequest.builder(MAIN_ROUTE, owned).focusedTaskId(QUEST_TASK).build()));
+
+            assertTrue(hasLabel(panel, "Task quest"));
+            assertTrue(hasButton(panel, "1/1 prerequisites met"));
+            assertTrue(hasButton(panel, "All items ready (1/1)"));
+            assertFalse(hasLabel(panel, "Thieving 5"));
+            assertFalse(hasLabel(panel, "500/500"));
+        });
+    }
+
+    @Test
     void clickSteps_moreThanFourSteps_togglesOnlyTheStepList() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
@@ -201,7 +271,20 @@ final class AutopilotPanelTest {
             find(panel, AbstractButton.class, button -> "Rewind steps".equals(button.getToolTipText()))
                 .orElseThrow().doClick(0);
 
-            verify(actions).rewindSteps();
+            verify(actions).rewindSteps(QUICK_TASK);
+        });
+    }
+
+    @Test
+    void clickNextStep_activeCard_dispatchesDisplayedTaskAndStep() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = panel();
+            panel.updateState(view(AutopilotRequest.builder(MAIN_ROUTE, account().build())
+                .stepCursor(Optional.of(new TaskStepCursor(QUICK_TASK, 1))).build()));
+
+            click(panel, "Next step");
+
+            verify(actions).advanceStep(QUICK_TASK, 1);
         });
     }
 
@@ -213,7 +296,7 @@ final class AutopilotPanelTest {
             click(panel, "Skip");
             assertTrue(hasButton(panel, "Undo"));
 
-            panel.updateState(new SessionViewSnapshot(false, Optional.empty(), account().build()));
+            panel.updateState(new SessionViewSnapshot(false, false, Optional.empty(), account().build()));
 
             assertFalse(hasButton(panel, "Undo"));
             assertTrue(hasLabel(panel, "Offline"));
@@ -221,24 +304,120 @@ final class AutopilotPanelTest {
     }
 
     @Test
-    void clickFilters_moodAndDrawerFilters_clearRestoresAllDefaultsAtSidebarWidth() throws Exception {
-        withRuneLiteLookAndFeel(() -> {
+    void updateState_routeChangeAfterSkip_clearsUndoBanner() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
             panel.updateState(view(MAIN_ROUTE, account().build()));
-            click(panel, "Suggestions");
+            click(panel, "Skip");
+            assertTrue(hasButton(panel, "Undo"));
+
+            panel.updateState(view(OTHER_ROUTE, account().build()));
+
+            assertFalse(hasButton(panel, "Undo"));
+            assertTrue(hasLabel(panel, "Task quest"));
+        });
+    }
+
+    @Test
+    void clickReset_skippedTasks_dispatchesResetAndClearsStrip() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = panel();
+            panel.updateState(view(MAIN_ROUTE, account().skippedTaskIds(Set.of(QUICK_TASK)).build()));
+            assertTrue(hasLabel(panel, "1 skipped"));
+            doAnswer(call -> {
+                panel.updateState(view(MAIN_ROUTE, account().build()));
+                return null;
+            }).when(actions).resetSkippedTasks();
+
+            click(panel, "Reset");
+
+            verify(actions).resetSkippedTasks();
+            assertFalse(hasLabel(panel, "1 skipped"));
+            assertFalse(hasButton(panel, "Reset"));
+        });
+    }
+
+    @Test
+    void clickQuick_defaultSuggestions_showsOnlyQuickTasks() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = suggestionsPanel();
             assertTrue(hasLabel(panel, "3 ready"));
             assertFalse(hasLabel(panel, "Duration"));
 
             click(panel, "Quick");
+
             assertTrue(hasLabel(panel, "Task coins"));
             assertFalse(hasLabel(panel, "Task afk"));
+        });
+    }
+
+    @Test
+    void selectCategory_noMatchingTasks_showsFilteredEmptyMessage() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = suggestionsPanel();
             click(panel, "Filters");
-            combo(panel, "Category").setSelectedIndex(2);
-            combo(panel, "Duration").setSelectedIndex(1);
-            click(panel, "Almost ready (1 away)");
+
+            combo(panel, "Category").setSelectedIndex(TaskCategory.SHOP.ordinal() + 1);
 
             assertTrue(hasLabel(panel, "No tasks match these filters."));
-            assertFitsMoodBar(panel);
+            assertFalse(hasLabel(panel, "All tasks completed!"));
+            assertTrue(hasButton(panel, "Clear filters"));
+        });
+    }
+
+    @Test
+    void updateState_unfilteredEmptyResults_distinguishesBlockedFromCompletedCatalog() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = suggestionsPanel();
+            AccountState blocked = account().skillLevels(Map.of(Skill.THIEVING, 5))
+                .manualCompletedTaskIds(Set.of(QUICK_TASK, AFK_TASK, QUEST_TASK)).build();
+            panel.updateState(view(MAIN_ROUTE, blocked));
+            assertTrue(hasLabel(panel, "No eligible suggestions"));
+            assertFalse(hasLabel(panel, "All tasks completed!"));
+            assertFalse(hasButton(panel, "Clear filters"));
+
+            AccountState completed = account()
+                .manualCompletedTaskIds(Set.of(QUICK_TASK, AFK_TASK, QUEST_TASK, ALMOST_TASK)).build();
+            panel.updateState(view(MAIN_ROUTE, completed));
+
+            assertTrue(hasLabel(panel, "All tasks completed!"));
+            assertFalse(hasLabel(panel, "No eligible suggestions"));
+        });
+    }
+
+    @Test
+    void selectDuration_shortLimit_showsOnlyShortTasks() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = suggestionsPanel();
+            click(panel, "Filters");
+
+            combo(panel, "Duration").setSelectedIndex(1);
+
+            assertTrue(hasLabel(panel, "Task coins"));
+            assertFalse(hasLabel(panel, "Task afk"));
+        });
+    }
+
+    @Test
+    void clickAlmostReady_enabledPreference_hidesAlmostReadyCardsAndPersistsSetting() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = suggestionsPanel();
+            click(panel, "Filters");
+            assertTrue(hasLabel(panel, "Task almost"));
+
+            click(panel, "Almost ready (1 away)");
+
+            assertFalse(hasLabel(panel, "Task almost"));
+            verify(actions).setIncludeAlmostReady(false);
+        });
+    }
+
+    @Test
+    void clickClearFilters_activeFilters_restoresAllDefaults() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = suggestionsPanel();
+            selectFilters(panel);
+
             click(panel, "Clear filters");
 
             assertEquals("All types", combo(panel, "Category").getSelectedItem().toString());
@@ -246,8 +425,17 @@ final class AutopilotPanelTest {
             assertTrue(button(panel, "Almost ready (1 away)").isSelected());
             assertFalse(button(panel, "Quick").isSelected());
             assertTrue(hasLabel(panel, "Task afk"));
-            verify(actions).setIncludeAlmostReady(false);
             verify(actions).setIncludeAlmostReady(true);
+        });
+    }
+
+    @Test
+    void layout_narrowSidebar_fitsAllMoodChipsInViewport() throws Exception {
+        withRuneLiteLookAndFeel(() -> {
+            AutopilotPanel panel = suggestionsPanel();
+            selectFilters(panel);
+
+            assertFitsMoodBar(panel);
         });
     }
 
@@ -283,6 +471,34 @@ final class AutopilotPanelTest {
     }
 
     @Test
+    void showSuggestionsTab_focusedTask_disablesActiveCardButton() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = panel();
+            panel.updateState(view(AutopilotRequest.builder(MAIN_ROUTE, account().build())
+                .focusedTaskId(AFK_TASK).build()));
+
+            panel.showSuggestionsTab();
+
+            assertFalse(button(suggestionCard(panel, "Task afk"), "Active").isEnabled());
+        });
+    }
+
+    @Test
+    void clickSkip_otherSuggestion_dispatchesItsTaskAndShowsMatchingUndo() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = panel();
+            panel.updateState(view(AutopilotRequest.builder(MAIN_ROUTE, account().build())
+                .focusedTaskId(AFK_TASK).build()));
+            panel.showSuggestionsTab();
+
+            button(suggestionCard(panel, "Task almost"), "Skip").doClick(0);
+
+            verify(actions).skipTask(ALMOST_TASK);
+            assertTrue(hasLabel(panel, "Skipped Task almost"));
+        });
+    }
+
+    @Test
     void clickReturn_focusedSnapshot_clearsFocus() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
@@ -314,29 +530,57 @@ final class AutopilotPanelTest {
         });
     }
 
-    @Test
-    void clickChapter_pendingTask_offersContextActionsWithUndo() throws Exception {
+    @ParameterizedTest
+    @MethodSource("chapterActions")
+    void clickChapter_taskStatus_offersOnlyItsContextActions(
+        AccountState state, List<String> expectedItems, String selectedItem,
+        Consumer<AutopilotPanelActions> expectedAction) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
-            panel.updateState(view(MAIN_ROUTE, account().build()));
+            panel.updateState(view(MAIN_ROUTE, state));
             assertTrue(find(panel, JLabel.class, label -> "Task almost".equals(label.getText())).isEmpty());
             find(panel, AbstractButton.class, button ->
                 "Starter chapter".equals(button.getAccessibleContext().getAccessibleName()))
                 .orElseThrow().doClick(0);
 
             JLabel task = find(panel, JLabel.class, label -> "Task almost".equals(label.getText())).orElseThrow();
-            JComponent row = (JComponent) task.getParent();
-            JMenuItem complete = Arrays.stream(row.getComponentPopupMenu().getComponents())
-                .filter(JMenuItem.class::isInstance)
-                .map(JMenuItem.class::cast)
-                .filter(item -> "Mark complete".equals(item.getText()))
-                .findFirst()
-                .orElseThrow();
-            complete.doClick(0);
+            JPopupMenu menu = ((JComponent) task.getParent()).getComponentPopupMenu();
+            List<JMenuItem> items = menu == null ? List.of() : Arrays.stream(menu.getComponents())
+                .map(JMenuItem.class::cast).collect(Collectors.toList());
+            assertEquals(expectedItems, items.stream().map(JMenuItem::getText).collect(Collectors.toList()));
 
-            verify(actions).completeTask(ALMOST_TASK);
-            assertTrue(hasLabel(panel, "Completed Task almost"));
+            if (selectedItem != null) {
+                items.get(expectedItems.indexOf(selectedItem)).doClick(0);
+                expectedAction.accept(verify(actions));
+                if ("Mark complete".equals(selectedItem)) {
+                    assertTrue(hasLabel(panel, "Completed Task almost"));
+                }
+            }
+            verifyNoMoreInteractions(actions);
         });
+    }
+
+    private static Stream<Arguments> chapterActions() {
+        AccountState upcoming = account().build();
+        AccountState skipped = account().skippedTaskIds(Set.of(ALMOST_TASK)).build();
+        AccountState manual = account().manualCompletedTaskIds(Set.of(ALMOST_TASK)).build();
+        AccountState automatic = account().skillLevels(Map.of(Skill.THIEVING, 20, Skill.AGILITY, 2)).build();
+        List<String> upcomingItems = List.of("Pin task", "Skip", "Mark complete");
+        List<String> skippedItems = List.of("Unskip", "Mark complete");
+        return Stream.of(
+            chapterAction(upcoming, upcomingItems, "Pin task", actions -> actions.focusTask(ALMOST_TASK)),
+            chapterAction(upcoming, upcomingItems, "Skip", actions -> actions.skipTask(ALMOST_TASK)),
+            chapterAction(upcoming, upcomingItems, "Mark complete", actions -> actions.completeTask(ALMOST_TASK)),
+            chapterAction(skipped, skippedItems, "Unskip", actions -> actions.unskipTask(ALMOST_TASK)),
+            chapterAction(skipped, skippedItems, "Mark complete", actions -> actions.completeTask(ALMOST_TASK)),
+            chapterAction(manual, List.of("Unmark complete"), "Unmark complete",
+                actions -> actions.unmarkTaskCompleted(ALMOST_TASK)),
+            Arguments.of(automatic, List.of(), null, null));
+    }
+
+    private static Arguments chapterAction(
+        AccountState state, List<String> items, String selected, Consumer<AutopilotPanelActions> expectedAction) {
+        return Arguments.of(state, items, selected, expectedAction);
     }
 
     @Test
@@ -408,6 +652,26 @@ final class AutopilotPanelTest {
         return panel(sprites());
     }
 
+    private AutopilotPanel suggestionsPanel() {
+        AutopilotPanel panel = panel();
+        panel.updateState(view(MAIN_ROUTE, account().build()));
+        panel.showSuggestionsTab();
+        return panel;
+    }
+
+    private static void selectFilters(AutopilotPanel panel) {
+        click(panel, "Quick");
+        click(panel, "Filters");
+        combo(panel, "Category").setSelectedIndex(TaskCategory.SKILL.ordinal() + 1);
+        combo(panel, "Duration").setSelectedIndex(1);
+        panel.setIncludeAlmostReady(false);
+    }
+
+    private static Container suggestionCard(AutopilotPanel panel, String title) {
+        JLabel label = find(panel, JLabel.class, candidate -> candidate.getText().contains(title)).orElseThrow();
+        return label.getParent().getParent();
+    }
+
     private AutopilotPanel panel(UiSpriteProvider sprites) {
         return new AutopilotPanel(catalog, new SuggestionEngine(catalog, evaluator),
             new AutopilotPanel.Controls(sprites, actions));
@@ -424,11 +688,11 @@ final class AutopilotPanelTest {
     }
 
     private SessionViewSnapshot view(AutopilotRequest request) {
-        return new SessionViewSnapshot(true, Optional.of(engine.evaluate(request)), request.getAccountState());
+        return new SessionViewSnapshot(true, true, Optional.of(engine.evaluate(request)), request.getAccountState());
     }
 
     private static AccountState.Builder account() {
-        return AccountState.builder().skillLevels(Map.of(Skill.THIEVING, 5));
+        return AccountState.builder().skillLevels(Map.of(Skill.THIEVING, 5, Skill.AGILITY, 2));
     }
 
     private static GuideCatalog catalog() {
@@ -446,11 +710,15 @@ final class AutopilotPanelTest {
                 note("Count the coins"),
                 note("Finish the task")))
             .build();
-        TaskDefinition afk = task(AFK_TASK, TaskCategory.SKILL).tags(Set.of(TaskTag.AFK)).build();
+        TaskDefinition afk = task(AFK_TASK, TaskCategory.SKILL).tags(Set.of(TaskTag.AFK)).estimatedMinutes(30).build();
         TaskDefinition almost = task(ALMOST_TASK, TaskCategory.SKILL)
-            .prerequisites(new SkillRequirement(Skill.THIEVING, 10))
+            .prerequisites(new AllOfRequirement(List.of(
+                new SkillRequirement(Skill.THIEVING, 10), new SkillRequirement(Skill.AGILITY, 2))))
+            .completion(new SkillRequirement(Skill.THIEVING, 20))
             .build();
         TaskDefinition quest = task(QUEST_TASK, TaskCategory.QUEST)
+            .prerequisites(new SkillRequirement(Skill.THIEVING, 5))
+            .recommendedItems(List.of(new ItemRequirement(ItemID.COINS, 500, "Coins")))
             .steps(List.of(StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest")
                 .quest(Quest.WATERFALL_QUEST).build()))
             .build();

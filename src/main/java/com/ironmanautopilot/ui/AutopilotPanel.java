@@ -56,6 +56,7 @@ public final class AutopilotPanel extends PluginPanel {
     private final AutopilotRouteView routeView;
     private final SuggestionsView suggestionsView;
     private final JPanel loggedOut = loggedOutCard();
+    private final JPanel syncing = syncingCard();
     private final OsrsShadowLabel headerBadge = small("", OSRS_TEXT);
     private final JToggleButton autopilotTab = new JToggleButton("Autopilot");
     private final JToggleButton suggestionsTab = new JToggleButton("Suggestions");
@@ -66,12 +67,12 @@ public final class AutopilotPanel extends PluginPanel {
     private final ScrollBody body = new ScrollBody();
     private final JScrollPane scroll = createScrollPane();
     private SessionViewSnapshot snapshot = new SessionViewSnapshot(
-        false, Optional.empty(), AccountState.builder().build());
-    private AutopilotPanelState state;
+        false, false, Optional.empty(), AccountState.builder().build());
     private Optional<UndoAction> undo = Optional.empty();
     private Tab selectedTab = Tab.AUTOPILOT;
 
     public AutopilotPanel(GuideCatalog catalog, SuggestionEngine suggestionEngine, Controls controls) {
+        super(false);
         requireEdt();
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.suggestionEngine = Objects.requireNonNull(suggestionEngine, "suggestionEngine");
@@ -96,18 +97,14 @@ public final class AutopilotPanel extends PluginPanel {
     public void updateState(SessionViewSnapshot snapshot) {
         requireEdt();
 
-        AutopilotPanelState nextState = AutopilotPanelState.from(catalog, evaluator, snapshot);
-        if (!nextState.isLoggedIn() || state != null && !state.getActiveRouteId().equals(nextState.getActiveRouteId())) {
+        if (!snapshot.isLoggedIn() || !this.snapshot.getActiveRouteId().equals(snapshot.getActiveRouteId())) {
             actions.clearUndo();
         }
 
-        this.snapshot = snapshot;
-        state = nextState;
-
-        if (!state.isLoggedIn()) {
-            routeView.update(state);
+        if (!snapshot.isLoggedIn() && this.snapshot.isLoggedIn()) {
+            routeView.resetSessionView();
         }
-
+        this.snapshot = snapshot;
         refreshBody();
     }
 
@@ -270,16 +267,30 @@ public final class AutopilotPanel extends PluginPanel {
         undoStrip.setVisible(nextUndo.isPresent());
     }
 
+    private static JPanel syncingCard() {
+        JPanel card = column();
+        stoneSurface(card);
+        card.add(label("Syncing account...", OSRS_TEXT));
+        return card;
+    }
+
     private void refreshBody() {
         boolean autopilot = selectedTab == Tab.AUTOPILOT;
-        bankSyncStrip.setVisible(state.isLoggedIn() && !state.isBankSynced());
-        pinnedStrip.setVisible(state.isLoggedIn() && autopilot && state.isUsingFocusedTask());
+        boolean synced = snapshot.isLoggedIn() && snapshot.isAccountSynced();
+        boolean showingFocusedTask = synced && autopilot && snapshot.isUsingFocusedTask();
+        bankSyncStrip.setVisible(synced && !snapshot.isBankSynced());
+        pinnedStrip.setVisible(showingFocusedTask);
 
-        if (!state.isLoggedIn()) {
-            headerBadge.setText(state.getHeaderBadgeText());
+        if (!snapshot.isLoggedIn()) {
+            headerBadge.setText("Offline");
             showBody(loggedOut);
+        } else if (!synced) {
+            headerBadge.setText("Syncing");
+            showBody(syncing);
         } else if (autopilot) {
-            headerBadge.setText(state.getHeaderBadgeText());
+            AutopilotPanelState state = AutopilotPanelState.from(catalog, evaluator, snapshot);
+            headerBadge.setText(showingFocusedTask ? "Focus" : state.getCompletedCount()
+                + " / " + state.getTotalCount());
             routeView.update(state);
             showBody(routeView);
         } else {
@@ -289,7 +300,7 @@ public final class AutopilotPanel extends PluginPanel {
     }
 
     private void refreshSuggestions() {
-        if (state == null || !state.isLoggedIn() || selectedTab != Tab.SUGGESTIONS) {
+        if (!snapshot.isLoggedIn() || !snapshot.isAccountSynced() || selectedTab != Tab.SUGGESTIONS) {
             return;
         }
 

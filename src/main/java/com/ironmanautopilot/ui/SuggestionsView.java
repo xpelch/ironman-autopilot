@@ -20,7 +20,6 @@ import java.awt.Component;
 import java.awt.GridLayout;
 import java.util.EnumMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -41,13 +40,13 @@ final class SuggestionsView extends JPanel {
     private final Map<TaskTag, OsrsStoneButton> moodButtons = new EnumMap<>(TaskTag.class);
     private final OsrsStoneButton filterToggle;
     private final JPanel drawer = column();
-    private final JComboBox<CategoryChoice> category = new JComboBox<>(CategoryChoice.values());
+    private final JComboBox<CategoryChoice> category = categoryCombo();
     private final JComboBox<DurationChoice> duration = new JComboBox<>(DurationChoice.values());
     private final OsrsStoneButton almostReady;
     private final JButton clearFilters;
     private final JPanel cards = column();
     private SuggestionsFilterState filters = DEFAULT_FILTERS;
-    private List<SuggestionCardViewModel> renderedCards = List.of();
+    private SuggestionsViewModel renderedModel;
     private boolean renderedFiltered;
     private boolean syncingFilters;
 
@@ -83,18 +82,18 @@ final class SuggestionsView extends JPanel {
 
     void update(SuggestionsViewModel model) {
         boolean filtered = hasFilters();
-        if (cards.getComponentCount() > 0 && renderedCards.equals(model.getCards()) && renderedFiltered == filtered) {
+        if (model.equals(renderedModel) && renderedFiltered == filtered) {
             return;
         }
 
-        renderedCards = model.getCards();
+        renderedModel = model;
         renderedFiltered = filtered;
         cards.removeAll();
 
-        if (renderedCards.isEmpty()) {
-            cards.add(emptyCard(filtered));
+        if (model.getCards().isEmpty()) {
+            cards.add(emptyCard(filtered, model.isAllCatalogTasksCompleted()));
         } else {
-            for (SuggestionCardViewModel suggestion : renderedCards) {
+            for (SuggestionCardViewModel suggestion : model.getCards()) {
                 cards.add(suggestionCard(suggestion));
                 cards.add(Box.createVerticalStrut(ROW_GAP));
             }
@@ -170,6 +169,15 @@ final class SuggestionsView extends JPanel {
         return column;
     }
 
+    private static JComboBox<CategoryChoice> categoryCombo() {
+        JComboBox<CategoryChoice> combo = new JComboBox<>();
+        combo.addItem(new CategoryChoice(Optional.empty()));
+        for (TaskCategory category : TaskCategory.values()) {
+            combo.addItem(new CategoryChoice(Optional.of(category)));
+        }
+        return combo;
+    }
+
     private void toggleMood(TaskTag tag) {
         Set<TaskTag> selected = new HashSet<>(filters.getSelectedTags());
         if (!selected.add(tag)) {
@@ -226,9 +234,11 @@ final class SuggestionsView extends JPanel {
 
         try {
             moodButtons.forEach((tag, button) -> button.setSelectedChip(filters.getSelectedTags().contains(tag)));
-            for (CategoryChoice choice : CategoryChoice.values()) {
+            for (int index = 0; index < category.getItemCount(); index++) {
+                CategoryChoice choice = category.getItemAt(index);
                 if (choice.category.equals(filters.getCategory())) {
                     category.setSelectedItem(choice);
+                    break;
                 }
             }
             for (DurationChoice choice : DurationChoice.values()) {
@@ -316,12 +326,14 @@ final class SuggestionsView extends JPanel {
         return row;
     }
 
-    private JPanel emptyCard(boolean filtered) {
+    private JPanel emptyCard(boolean filtered, boolean allCatalogTasksCompleted) {
         JPanel card = column();
         stoneSurface(card);
-        card.add(label(filtered ? "No tasks match these filters." : "All tasks completed!", OSRS_TEXT));
+        String message = allCatalogTasksCompleted ? "All tasks completed!"
+            : filtered ? "No tasks match these filters." : "No eligible suggestions right now.";
+        card.add(wrapped(message, label("", OSRS_TEXT), CARD_WIDTH));
 
-        if (filtered) {
+        if (filtered && !allCatalogTasksCompleted) {
             card.add(Box.createVerticalStrut(ROW_GAP));
             card.add(button("Clear filters", Variant.STONE, this::clearFilters));
         }
@@ -329,55 +341,55 @@ final class SuggestionsView extends JPanel {
         return card;
     }
 
-    private enum CategoryChoice {
-        ALL("All types"),
-        QUEST("Quest", TaskCategory.QUEST),
-        SKILL("Skill", TaskCategory.SKILL),
-        UNLOCK("Unlock", TaskCategory.UNLOCK),
-        GATHER("Gather", TaskCategory.GATHER),
-        SHOP("Shop", TaskCategory.SHOP);
-
-        private final String label;
+    private static final class CategoryChoice {
         private final Optional<TaskCategory> category;
 
-        CategoryChoice(String label) {
-            this.label = label;
-            category = Optional.empty();
+        private CategoryChoice(Optional<TaskCategory> category) {
+            this.category = category;
         }
 
-        CategoryChoice(String label, TaskCategory category) {
-            this.label = label;
-            this.category = Optional.of(category);
+        private static String labelFor(TaskCategory category) {
+            switch (category) {
+                case QUEST:
+                    return "Quest";
+                case SKILL:
+                    return "Skill";
+                case UNLOCK:
+                    return "Unlock";
+                case GATHER:
+                    return "Gather";
+                case SHOP:
+                    return "Shop";
+                default:
+                    throw new IllegalArgumentException("Unsupported task category: " + category);
+            }
         }
 
         @Override
         public String toString() {
-            return label;
+            return category.map(CategoryChoice::labelFor).orElse("All types");
         }
     }
 
     private enum DurationChoice {
-        ANY("Any time"),
-        SHORT("≤ 15m", 15),
-        HALF_HOUR("≤ 30m", 30),
-        HOUR("≤ 60m", 60);
+        ANY(),
+        SHORT(15),
+        HALF_HOUR(30),
+        HOUR(60);
 
-        private final String label;
         private final Optional<Integer> minutes;
 
-        DurationChoice(String label) {
-            this.label = label;
+        DurationChoice() {
             minutes = Optional.empty();
         }
 
-        DurationChoice(String label, int minutes) {
-            this.label = label;
+        DurationChoice(int minutes) {
             this.minutes = Optional.of(minutes);
         }
 
         @Override
         public String toString() {
-            return label;
+            return minutes.map(value -> "≤ " + value + "m").orElse("Any time");
         }
     }
 }

@@ -7,11 +7,10 @@ import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
 import java.util.Optional;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
 import net.runelite.api.Skill;
 import net.runelite.api.SpriteID;
 import net.runelite.client.game.ItemManager;
@@ -62,19 +61,12 @@ public final class RuneLiteUiSpriteProvider implements UiSpriteProvider {
     @Override
     @SuppressWarnings("deprecation")
     public void applyQuestIcon(JLabel label) {
-        label.addPropertyChangeListener("icon", new PropertyChangeListener() {
-            @Override
-            public void propertyChange(PropertyChangeEvent event) {
-                if (event.getNewValue() instanceof ImageIcon) {
-                    label.removePropertyChangeListener("icon", this);
-                    ImageIcon sprite = (ImageIcon) event.getNewValue();
-                    label.setIcon(new SpriteIcon(sprite.getImage(), SPRITE_SIZE, SPRITE_SIZE));
-                }
+        // RuneLite 1.13.9 exposes the quest tab sprite only in the legacy SpriteID.
+        spriteManager.getSpriteAsync(SpriteID.TAB_QUESTS, 0, image -> {
+            if (image != null) {
+                SwingUtilities.invokeLater(() -> label.setIcon(new SpriteIcon(image, SPRITE_SIZE, SPRITE_SIZE)));
             }
         });
-
-        // RuneLite 1.13.9 exposes the quest tab sprite only in the legacy SpriteID.
-        spriteManager.addSpriteTo(label, SpriteID.TAB_QUESTS, 0);
     }
 
     private static final class SpriteIcon extends ImageIcon {

@@ -61,15 +61,12 @@ final class AutopilotPanelStateTest {
         .build();
 
     @Test
-    void from_loggedOut_displaysOfflineWithNoTaskOrRoute() {
+    void from_loggedOut_hasNoTaskOrRoute() {
         GuideCatalog catalog = routeCatalog();
-        SessionViewSnapshot view = new SessionViewSnapshot(false, Optional.empty(), EMPTY_STATE);
+        SessionViewSnapshot view = new SessionViewSnapshot(false, false, Optional.empty(), EMPTY_STATE);
 
         AutopilotPanelState panel = AutopilotPanelState.from(catalog, new RequirementEvaluator(catalog), view);
 
-        assertFalse(panel.isLoggedIn());
-        assertFalse(panel.isBankSynced());
-        assertEquals("Offline", panel.getHeaderBadgeText());
         assertTrue(panel.getActiveRouteId().isEmpty());
         assertTrue(panel.getActiveTask().isEmpty());
         assertTrue(panel.getChapters().isEmpty());
@@ -147,7 +144,6 @@ final class AutopilotPanelStateTest {
         assertEquals(500, item.getRequiredQuantity());
         assertEquals(expectedStatus, item.getStatus());
         assertEquals(expectedSummary, item.getStatusSummary());
-        assertEquals(state.hasBankSnapshot(), panel.isBankSynced());
         assertEquals(state.hasBankSnapshot(), item.isBankSynced());
         assertEquals(expectedStatus == ItemChecklistStatus.ON_PERSON, active.isAllItemsReady());
     }
@@ -223,13 +219,11 @@ final class AutopilotPanelStateTest {
     }
 
     @Test
-    void from_focusedTaskOutsideRoute_showsFocusWithoutRoutePeekAhead() {
+    void from_focusedTaskOutsideRoute_omitsRoutePeekAhead() {
         AutopilotRequest.Builder request = AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE).focusedTaskId(FOCUSED_TASK);
 
         AutopilotPanelState panel = panel(routeCatalog(), request);
 
-        assertTrue(panel.isUsingFocusedTask());
-        assertEquals("Focus", panel.getHeaderBadgeText());
         ActiveTaskViewModel active = panel.getActiveTask().orElseThrow();
         assertEquals(FOCUSED_TASK, active.getTaskId());
         assertTrue(active.getUpNext().isEmpty());
@@ -245,7 +239,8 @@ final class AutopilotPanelStateTest {
         AutopilotPanelState panel = panel(routeCatalog(), AutopilotRequest.builder(ROUTE_ID, state));
 
         assertEquals(Optional.of(ROUTE_ID), panel.getActiveRouteId());
-        assertEquals("1 / 3", panel.getHeaderBadgeText());
+        assertEquals(1, panel.getCompletedCount());
+        assertEquals(3, panel.getTotalCount());
         assertEquals(33, panel.getProgressPercent());
         assertEquals(List.of("Start", "Finish"),
             panel.getChapters().stream().map(ChapterViewModel::getTitle).collect(Collectors.toList()));
@@ -302,7 +297,7 @@ final class AutopilotPanelStateTest {
         return AutopilotPanelState.from(
             catalog,
             evaluator,
-            new SessionViewSnapshot(true, Optional.of(snapshot), request.getAccountState()));
+            new SessionViewSnapshot(true, true, Optional.of(snapshot), request.getAccountState()));
     }
 
     private static Stream<Arguments> itemStates() {

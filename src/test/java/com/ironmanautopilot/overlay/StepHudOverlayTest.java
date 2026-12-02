@@ -75,7 +75,7 @@ final class StepHudOverlayTest {
             overlay.render(graphics.graphics());
         }
         fixture.syncBank(Map.of(ItemID.COINS, 300));
-        fixture.session.advanceStep();
+        fixture.session.advanceStep("supplies", 0);
         assertNotSame(initial, fixture.session.getLatestSnapshot().orElseThrow());
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {

@@ -172,14 +172,14 @@ public final class OsrsIcons {
             }
         }
 
-        private static void paintRow(Graphics2D pixels, String row, int y, int offsetX) {
-            if (y >= SIZE) {
+        private static void paintRow(Graphics2D pixels, String row, int rowY, int offsetX) {
+            if (rowY >= SIZE) {
                 return;
             }
 
-            for (int x = 0; x < row.length(); x++) {
-                if (row.charAt(x) == '#' && x + offsetX < SIZE) {
-                    pixels.fillRect(x + offsetX, y, 1, 1);
+            for (int columnIndex = 0; columnIndex < row.length(); columnIndex++) {
+                if (row.charAt(columnIndex) == '#' && columnIndex + offsetX < SIZE) {
+                    pixels.fillRect(columnIndex + offsetX, rowY, 1, 1);
                 }
             }
         }

@@ -4,11 +4,15 @@ import static com.ironmanautopilot.IronmanAutopilotConfig.CONFIG_GROUP;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_INCLUDE_ALMOST_READY;
+import static com.ironmanautopilot.TestFixtures.route;
+import static com.ironmanautopilot.TestFixtures.task;
 import static com.ironmanautopilot.testsupport.RuneLiteFakes.indexed;
 import static com.ironmanautopilot.testsupport.RuneLiteFakes.itemContainer;
 import static com.ironmanautopilot.testsupport.RuneLiteFakes.scene;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.button;
+import static com.ironmanautopilot.testsupport.SwingTestComponents.find;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.hasLabel;
+import static com.ironmanautopilot.ui.theme.OsrsTheme.OSRS_YELLOW;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -18,9 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -29,13 +35,17 @@ import static org.mockito.Mockito.when;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.inject.Guice;
+import com.ironmanautopilot.data.GuideCatalog;
+import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.model.StepType;
+import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.overlay.BankItemOverlay;
 import com.ironmanautopilot.overlay.StepHudOverlay;
 import com.ironmanautopilot.overlay.WorldStepOverlay;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.AutopilotSession;
+import com.ironmanautopilot.state.SessionViewSnapshot;
 import com.ironmanautopilot.testsupport.RecordingGraphics;
 import com.ironmanautopilot.ui.AutopilotPanel;
 import java.awt.Rectangle;
@@ -45,9 +55,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Queue;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.swing.AbstractButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
@@ -89,9 +104,11 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 
 final class IronmanAutopilotPluginLifecycleTest {
     private static final WorldPoint CLOAK_DESTINATION = new WorldPoint(2574, 3323, 0);
@@ -99,6 +116,11 @@ final class IronmanAutopilotPluginLifecycleTest {
         new WorldPoint(CLOAK_DESTINATION.getX() + 1, CLOAK_DESTINATION.getY(), CLOAK_DESTINATION.getPlane());
     private static final String SHORTEST_PATH = "shortestpath";
     private static final int DIARY_COINS = 500;
+    private static final String CLOAK_TASK = "unlock_ardougne_cloak_1";
+    private static final String FAIRY_TASK = "unlock_fairy_rings";
+    private static final String WATERFALL_TITLE = "Complete Waterfall Quest";
+    private static final String CLOAK_TITLE = "Unlock Ardougne Cloak 1";
+    private static final String FAIRY_TITLE = "Unlock Fairy Rings";
 
     private final IronmanAutopilotPlugin plugin = new IronmanAutopilotPlugin();
     private final LifecycleClient client = new LifecycleClient();
@@ -120,6 +142,20 @@ final class IronmanAutopilotPluginLifecycleTest {
             .thenAnswer(call -> new AsyncBufferedImage(clientThread, 36, 32, BufferedImage.TYPE_INT_ARGB));
         when(overlayManager.add(any(Overlay.class))).thenAnswer(call -> registered.add(call.getArgument(0)));
         when(overlayManager.remove(any(Overlay.class))).thenAnswer(call -> removed.add(call.getArgument(0)));
+        doAnswer(call -> {
+            String previous = config.routeId;
+            config.routeId = call.getArgument(2);
+            postConfigChange(KEY_ACTIVE_ROUTE_ID, previous, config.routeId);
+            return null;
+        }).when(configManager).setConfiguration(
+            eq(CONFIG_GROUP), eq(KEY_ACTIVE_ROUTE_ID), any(String.class));
+        doAnswer(call -> {
+            boolean previous = config.almostReady;
+            config.almostReady = call.getArgument(2);
+            postConfigChange(KEY_INCLUDE_ALMOST_READY, Boolean.toString(previous), Boolean.toString(config.almostReady));
+            return null;
+        }).when(configManager).setConfiguration(
+            eq(CONFIG_GROUP), eq(KEY_INCLUDE_ALMOST_READY), anyBoolean());
         Guice.createInjector(binder -> {
             binder.bind(Client.class).toInstance(client.mockClient);
             binder.bind(ClientThread.class).toInstance(clientThread);
@@ -197,6 +233,51 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     @Test
+    void onGameTick_suggestionsSelectedBeforeLogin_waitsForRealQuestState() throws Exception {
+        start();
+        clientThread.drain();
+        AutopilotPanel panel = panel();
+        SwingUtilities.invokeAndWait(panel::showSuggestionsTab);
+        client.questsFinished = true;
+
+        changeGameState(GameState.LOGGED_IN);
+
+        assertFalse(session().getViewSnapshot().isAccountSynced());
+        SwingUtilities.invokeAndWait(() -> {
+            assertTrue(hasLabel(panel, "Syncing account..."));
+            assertFalse(hasLabel(panel, WATERFALL_TITLE));
+            assertTrue(find(panel, AbstractButton.class, button -> "Start task".equals(button.getText())).isEmpty());
+        });
+
+        tick();
+
+        assertTrue(session().getViewSnapshot().isAccountSynced());
+        SwingUtilities.invokeAndWait(() -> {
+            assertFalse(hasLabel(panel, "Syncing"));
+            assertFalse(hasLabel(panel, WATERFALL_TITLE));
+            assertTrue(hasLabel(panel, CLOAK_TITLE));
+            assertTrue(hasLabel(panel, FAIRY_TITLE));
+            assertTrue(button(panel, "Start task").isEnabled());
+        });
+    }
+
+    @Test
+    void startUp_savedAlmostReadyDisabled_usesPreferenceForFirstSuggestionsRender() throws Exception {
+        config.almostReady = false;
+
+        startLoggedIn();
+
+        AutopilotPanel panel = panel();
+        SwingUtilities.invokeAndWait(() -> {
+            panel.showSuggestionsTab();
+            button(panel, "Filters (1)").doClick(0);
+            assertFalse(button(panel, "Almost ready (1 away)").isSelected());
+            assertTrue(hasLabel(panel, WATERFALL_TITLE));
+            assertFalse(hasLabel(panel, FAIRY_TITLE));
+        });
+    }
+
+    @Test
     void onConfigChanged_almostReadySetting_updatesDrawerOnEdt() throws Exception {
         startLoggedIn();
         AutopilotPanel panel = panel();
@@ -245,6 +326,166 @@ final class IronmanAutopilotPluginLifecycleTest {
         clientThread.runNext();
 
         assertTrue(session().getCurrentAccountState().isSkipped(taskId));
+    }
+
+    @Test
+    void selectRoute_sidebarCombo_persistsAndUpdatesSessionThroughConfigEvent() throws Exception {
+        String initialRouteId = config.activeRouteId();
+        String otherRouteId = "other-route";
+        TaskDefinition initialTask = task("initial").build();
+        TaskDefinition otherTask = task("other").build();
+        GuideCatalog catalog = GuideCatalog.of(List.of(initialTask, otherTask), List.of(
+            route(initialRouteId, initialTask.getId()), route(otherRouteId, otherTask.getId())));
+        client.gameState = GameState.LOGGED_IN;
+        try (MockedStatic<GuideRepository> repository = mockStatic(GuideRepository.class)) {
+            repository.when(() -> GuideRepository.loadFromClasspath(any(Gson.class))).thenReturn(catalog);
+            start();
+        }
+        clientThread.drain();
+        AutopilotPanel panel = panel();
+        AutopilotSnapshot initial = snapshot();
+        assertEquals(initialRouteId, initial.getRoute().getId());
+
+        SwingUtilities.invokeAndWait(() -> find(panel, JComboBox.class,
+            combo -> "Active route".equals(combo.getAccessibleContext().getAccessibleName()))
+            .orElseThrow().setSelectedIndex(1));
+
+        clientThread.runNext();
+        verify(configManager).setConfiguration(CONFIG_GROUP, KEY_ACTIVE_ROUTE_ID, otherRouteId);
+        assertSame(initial, snapshot());
+        clientThread.drain();
+        assertEquals(otherRouteId, snapshot().getRoute().getId());
+        assertEquals(otherTask.getId(), activeTaskId());
+        SwingUtilities.invokeAndWait(() -> assertTrue(hasLabel(panel, otherTask.getTitle())));
+    }
+
+    @Test
+    void clickStepControls_sidebarNextThenRewind_updatesSessionAndRenderedStep() throws Exception {
+        startAtCloakWithdrawal();
+        AutopilotPanel panel = panel();
+        assertEquals(StepType.WITHDRAW_BANK, activeStepType());
+
+        clickAndDrain(panel, "Next step");
+
+        assertEquals(1, snapshot().getActiveStepIndex());
+        assertEquals(StepType.NOTE, activeStepType());
+        assertRenderedActiveStep(panel);
+
+        clickRewind(panel);
+        clientThread.drain();
+
+        assertEquals(0, snapshot().getActiveStepIndex());
+        assertEquals(StepType.WITHDRAW_BANK, activeStepType());
+        assertRenderedActiveStep(panel);
+    }
+
+    @Test
+    void clickNextStep_inventoryTickOvertakesQueuedClick_doesNotSkipTheNewStep() throws Exception {
+        startAtCloakWithdrawal();
+        AutopilotPanel panel = panel();
+        assertEquals(StepType.WITHDRAW_BANK, activeStepType());
+        SwingUtilities.invokeAndWait(() -> button(panel, "Next step").doClick(0));
+        eventBus.post(new ItemContainerChanged(InventoryID.INV, itemContainer(new Item(ItemID.COINS, DIARY_COINS))));
+        tick();
+        SessionViewSnapshot advanced = session().getViewSnapshot();
+        assertEquals(StepType.NOTE, activeStepType());
+
+        clientThread.drain();
+
+        assertSame(advanced, session().getViewSnapshot());
+        assertEquals(1, snapshot().getActiveStepIndex());
+        assertRenderedActiveStep(panel);
+    }
+
+    @Test
+    void clickRewind_taskChangeOvertakesQueuedClick_doesNotRewindNewTask() throws Exception {
+        startAtCloakWithdrawal();
+        AutopilotPanel panel = panel();
+        clickAndDrain(panel, "Next step");
+        clientThread.invokeLater(() -> session().markTaskCompleted(CLOAK_TASK));
+        clickRewind(panel);
+        clientThread.runNext();
+        assertEquals(FAIRY_TASK, activeTaskId());
+        SessionViewSnapshot changed = session().getViewSnapshot();
+
+        clientThread.drain();
+
+        assertSame(changed, session().getViewSnapshot());
+        assertEquals(FAIRY_TASK, activeTaskId());
+        SwingUtilities.invokeAndWait(() -> assertTrue(hasLabel(panel, FAIRY_TITLE)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Complete,Completed", "Skip,Skipped"})
+    void clickUndo_sidebarTaskOverride_restoresThePreviousRouteTask(String action, String banner) throws Exception {
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        String initialTaskId = activeTaskId();
+        Predicate<AccountState> overridden = "Complete".equals(action)
+            ? state -> state.isManuallyCompleted(initialTaskId) : state -> state.isSkipped(initialTaskId);
+
+        clickAndDrain(panel, action);
+
+        assertTrue(overridden.test(session().getCurrentAccountState()));
+        assertEquals(CLOAK_TASK, activeTaskId());
+        SwingUtilities.invokeAndWait(() -> {
+            assertTrue(hasLabel(panel, CLOAK_TITLE));
+            assertTrue(hasLabel(panel, banner + " " + WATERFALL_TITLE));
+        });
+
+        clickAndDrain(panel, "Undo");
+
+        assertFalse(overridden.test(session().getCurrentAccountState()));
+        assertEquals(initialTaskId, activeTaskId());
+        SwingUtilities.invokeAndWait(() -> {
+            assertTrue(hasLabel(panel, WATERFALL_TITLE));
+            assertFalse(hasLabel(panel, banner + " " + WATERFALL_TITLE));
+        });
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true,Start task", "false,Pin task"})
+    void clickReturn_focusedSidebarSuggestion_restoresTheRouteTask(boolean ready, String action) throws Exception {
+        client.questsFinished = ready;
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        String routeTask = activeTaskId();
+        String routeTitle = snapshot().getActiveTask().orElseThrow().getTitle();
+
+        SwingUtilities.invokeAndWait(() -> {
+            panel.showSuggestionsTab();
+            JLabel title = find(panel, JLabel.class, label -> label.getText().contains(FAIRY_TITLE)).orElseThrow();
+            button(title.getParent().getParent(), action).doClick(0);
+        });
+        clientThread.drain();
+
+        assertTrue(snapshot().isUsingFocusedTask());
+        assertEquals(FAIRY_TASK, activeTaskId());
+        SwingUtilities.invokeAndWait(() -> assertTrue(hasLabel(panel, "Pinned from Suggestions")));
+
+        clickAndDrain(panel, "Return");
+
+        assertFalse(snapshot().isUsingFocusedTask());
+        assertEquals(routeTask, activeTaskId());
+        SwingUtilities.invokeAndWait(() -> {
+            assertFalse(hasLabel(panel, "Pinned from Suggestions"));
+            assertTrue(hasLabel(panel, routeTitle));
+        });
+    }
+
+    @Test
+    void clickReset_sidebarSkippedStrip_clearsSessionOverridesAndHidesStrip() throws Exception {
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        String initialTask = activeTaskId();
+        clickAndDrain(panel, "Skip");
+        SwingUtilities.invokeAndWait(() -> assertTrue(hasLabel(panel, "1 skipped")));
+
+        clickAndDrain(panel, "Reset");
+
+        assertFalse(session().getCurrentAccountState().isSkipped(initialTask));
+        assertEquals(initialTask, activeTaskId());
+        SwingUtilities.invokeAndWait(() -> assertFalse(hasLabel(panel, "1 skipped")));
     }
 
     @Test
@@ -470,8 +711,8 @@ final class IronmanAutopilotPluginLifecycleTest {
         eventBus.post(new PluginChanged(consumer, false));
         assertEquals(1, clientThread.pending());
         clientThread.drain();
-        session().advanceStep();
-        session().rewindStepCursor();
+        session().advanceStep(CLOAK_TASK, snapshot().getActiveStepIndex());
+        session().rewindStepCursor(CLOAK_TASK);
         clientThread.drain();
         assertEquals(List.of("path"), shortestPath.messages);
         shortestPath.target = null;
@@ -554,6 +795,11 @@ final class IronmanAutopilotPluginLifecycleTest {
         clientThread.drain();
     }
 
+    private void startAtCloakWithdrawal() {
+        client.questsFinished = true;
+        startLoggedIn();
+    }
+
     private void prepareCloakClaim() {
         client.gameState = GameState.LOGGED_IN;
         client.questsFinished = true;
@@ -576,6 +822,18 @@ final class IronmanAutopilotPluginLifecycleTest {
         ConfigChanged event = new ConfigChanged();
         event.setGroup(group);
         event.setKey(key);
+        eventBus.post(event);
+    }
+
+    private void postConfigChange(String key, String previous, String value) {
+        if (Objects.equals(previous, value)) {
+            return;
+        }
+        ConfigChanged event = new ConfigChanged();
+        event.setGroup(CONFIG_GROUP);
+        event.setKey(key);
+        event.setOldValue(previous);
+        event.setNewValue(value);
         eventBus.post(event);
     }
 
@@ -606,6 +864,27 @@ final class IronmanAutopilotPluginLifecycleTest {
         return snapshot().getActiveStep().orElseThrow().getType();
     }
 
+    private String activeTaskId() {
+        return snapshot().getActiveTask().orElseThrow().getId();
+    }
+
+    private void clickAndDrain(AutopilotPanel panel, String action) throws Exception {
+        SwingUtilities.invokeAndWait(() -> button(panel, action).doClick(0));
+        clientThread.drain();
+    }
+
+    private static void clickRewind(AutopilotPanel panel) throws Exception {
+        SwingUtilities.invokeAndWait(() -> find(panel, AbstractButton.class,
+            button -> "Rewind steps".equals(button.getAccessibleContext().getAccessibleName()))
+            .orElseThrow().doClick(0));
+    }
+
+    private void assertRenderedActiveStep(AutopilotPanel panel) throws Exception {
+        String description = snapshot().getActiveStep().orElseThrow().getDescription();
+        SwingUtilities.invokeAndWait(() -> assertTrue(find(panel, JLabel.class, label ->
+            OSRS_YELLOW.equals(label.getForeground()) && label.getText().contains(description)).isPresent()));
+    }
+
     private List<Shape> worldOutlines() {
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             registered.get(0).render(graphics.graphics());
@@ -620,7 +899,7 @@ final class IronmanAutopilotPluginLifecycleTest {
     private static final class MutableConfig implements IronmanAutopilotConfig {
         private String routeId = IronmanAutopilotConfig.super.activeRouteId();
         private boolean shortestPathEnabled = true;
-        private boolean almostReady = true;
+        private boolean almostReady = DEFAULT_INCLUDE_ALMOST_READY;
 
         @Override
         public String activeRouteId() {

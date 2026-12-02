@@ -35,7 +35,7 @@ public class SuggestionCardViewModel {
         readiness = suggestion.getReadiness();
         totalScore = suggestion.getTotalScore();
         scoreTooltip = formatScore(suggestion);
-        reasonSummary = readiness == SuggestionReadiness.READY_NOW ? formatReasons(suggestion, catalog) : "";
+        reasonSummary = readiness == SuggestionReadiness.READY_NOW ? formatReasons(suggestion) : "";
         missingPrerequisiteText = suggestion.getMissingPrerequisites().stream()
             .findFirst()
             .map(requirement -> RequirementFormatter.format(requirement, catalog, view.getAccountState()).getText());
@@ -54,17 +54,19 @@ public class SuggestionCardViewModel {
             + " = " + suggestion.getTotalScore();
     }
 
-    private static String formatReasons(ScoredSuggestion suggestion, GuideCatalog catalog) {
+    private static String formatReasons(ScoredSuggestion suggestion) {
         List<String> reasons = new ArrayList<>();
 
-        if (suggestion.getRouteProximityBonus() > 0) {
-            reasons.add(suggestion.isNextInRoute() ? "Next in route" : "In route");
+        if (suggestion.isNextInRoute()) {
+            reasons.add("Next in route");
+        } else if (suggestion.getRouteProximityBonus() > 0) {
+            reasons.add("In route");
         }
         if (suggestion.getBankReadinessBonus() > 0) {
             reasons.add("Items owned");
         }
 
-        int unlockCount = catalog.getDownstreamUnlockCounts().getOrDefault(suggestion.getTask().getId(), 0);
+        int unlockCount = suggestion.getDownstreamUnlockCount();
         if (unlockCount > 0) {
             reasons.add("+" + unlockCount + (unlockCount == 1 ? " unlock" : " unlocks"));
         }

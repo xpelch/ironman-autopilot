@@ -42,7 +42,7 @@ public final class AutopilotSession {
         tracker = collaborators.tracker;
         navigationTargets = collaborators.navigationTargets;
         activeRoute = catalog.getAllRoutes().stream().findFirst();
-        viewSnapshot = new SessionViewSnapshot(false, Optional.empty(), tracker.getCurrentState());
+        viewSnapshot = new SessionViewSnapshot(false, false, Optional.empty(), tracker.getCurrentState());
     }
 
     public void configure(String routeId, boolean shortestPathEnabled) {
@@ -128,10 +128,11 @@ public final class AutopilotSession {
         evaluateCurrentState();
     }
 
-    public void advanceStep() {
-        AutopilotSnapshot snapshot = getLatestSnapshot().orElse(null);
+    public void advanceStep(String expectedTaskId, int expectedStepIndex) {
+        AutopilotSnapshot snapshot = getSnapshotForTask(expectedTaskId).orElse(null);
 
-        if (snapshot == null || snapshot.getActiveStep().isEmpty()) {
+        if (snapshot == null || snapshot.getActiveStepIndex() != expectedStepIndex
+                || snapshot.getActiveStep().isEmpty()) {
             return;
         }
 
@@ -141,9 +142,21 @@ public final class AutopilotSession {
         evaluateCurrentState();
     }
 
-    public void rewindStepCursor() {
+    public void rewindStepCursor(String expectedTaskId) {
+        if (getSnapshotForTask(expectedTaskId).isEmpty()) {
+            return;
+        }
+
         stepCursor = Optional.empty();
         evaluateCurrentState();
+    }
+
+    private Optional<AutopilotSnapshot> getSnapshotForTask(String expectedTaskId) {
+        Objects.requireNonNull(expectedTaskId, "expectedTaskId");
+        return getLatestSnapshot().filter(snapshot -> snapshot.getActiveTask()
+            .map(TaskDefinition::getId)
+            .filter(expectedTaskId::equals)
+            .isPresent());
     }
 
     public void markTaskCompleted(String taskId) {
@@ -228,7 +241,7 @@ public final class AutopilotSession {
         }
 
         if (activeRoute.isEmpty()) {
-            if (getCurrentAccountState() != tracker.getCurrentState()) {
+            if (!viewSnapshot.isAccountSynced() || getCurrentAccountState() != tracker.getCurrentState()) {
                 publishViewSnapshot(Optional.empty());
             }
             return;
@@ -251,7 +264,8 @@ public final class AutopilotSession {
     }
 
     private void publishViewSnapshot(Optional<AutopilotSnapshot> snapshot) {
-        SessionViewSnapshot published = new SessionViewSnapshot(loggedIn, snapshot, tracker.getCurrentState());
+        SessionViewSnapshot published = new SessionViewSnapshot(
+            loggedIn, accountSynced, snapshot, tracker.getCurrentState());
         viewSnapshot = published;
 
         try {

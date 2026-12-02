@@ -156,7 +156,6 @@ final class SidebarStyle {
         button.setIconTextGap(ICON_GAP);
         button.setForeground(OSRS_GREEN);
         button.setBackground(STONE_DISCLOSURE);
-        // The trailing control occupies the same row as the button text.
         button.setBorder(new EmptyBorder(3, 4, 3, 8 + trailing.getPreferredSize().width));
         button.add(trailing);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));

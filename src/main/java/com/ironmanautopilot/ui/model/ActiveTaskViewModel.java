@@ -18,6 +18,7 @@ public class ActiveTaskViewModel {
     String title;
     TaskCategory category;
     int estimatedMinutes;
+    int activeStepIndex;
     int completedStepCount;
     int totalStepCount;
     boolean questHelperHandoff;
@@ -33,7 +34,7 @@ public class ActiveTaskViewModel {
 
     ActiveTaskViewModel(AutopilotSnapshot snapshot, AccountState state, List<PrerequisiteRow> prerequisites) {
         TaskDefinition task = snapshot.getActiveTask().orElseThrow();
-        int activeStepIndex = snapshot.getActiveStepIndex();
+        activeStepIndex = snapshot.getActiveStepIndex();
 
         taskId = task.getId();
         title = task.getTitle();

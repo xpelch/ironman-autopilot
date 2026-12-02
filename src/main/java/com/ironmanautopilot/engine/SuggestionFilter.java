@@ -29,6 +29,12 @@ public final class SuggestionFilter {
         return new Builder();
     }
 
+    public static void validateMaxEstimatedMinutes(int maxEstimatedMinutes) {
+        if (maxEstimatedMinutes < 0) {
+            throw new IllegalArgumentException("Maximum estimated minutes must be non-negative");
+        }
+    }
+
     public static final class Builder {
         private Set<TaskTag> requiredTags = Set.of();
         private Set<TaskCategory> categories = Set.of();
@@ -51,10 +57,7 @@ public final class SuggestionFilter {
         }
 
         public Builder maxEstimatedMinutes(int maxEstimatedMinutes) {
-            if (maxEstimatedMinutes < 0) {
-                throw new IllegalArgumentException("Maximum estimated minutes must be non-negative");
-            }
-
+            validateMaxEstimatedMinutes(maxEstimatedMinutes);
             this.maxEstimatedMinutes = Optional.of(maxEstimatedMinutes);
             return this;
         }

@@ -17,6 +17,7 @@ public final class SuggestionEngine {
     private static final int ALMOST_READY_MISSING_COUNT = 1;
     private static final int DOWNSTREAM_UNLOCK_WEIGHT = 10;
     private static final int BANK_READINESS_BONUS = 15;
+    private static final int FIRST_ROUTE_TASK_BONUS = 20;
     private static final int ROUTE_TASK_BONUS_DECREMENT = 4;
     private static final Comparator<ScoredSuggestion> RANKING =
         Comparator.comparing(ScoredSuggestion::getReadiness)
@@ -37,8 +38,8 @@ public final class SuggestionEngine {
 
         RequirementEvaluator.Evaluation evaluation = evaluator.forState(state);
         Optional<RouteDefinition> activeRoute = filter.getActiveRouteId().flatMap(catalog::findRoute);
-        Map<String, Integer> routeProximityBonuses =
-            activeRoute.map(route -> getRouteProximityBonuses(route, evaluation)).orElseGet(Map::of);
+        Map<String, RouteProximity> routeProximities =
+            activeRoute.map(route -> getRouteProximities(route, evaluation)).orElseGet(Map::of);
 
         List<ScoredSuggestion> suggestions = new ArrayList<>();
 
@@ -50,11 +51,10 @@ public final class SuggestionEngine {
             RequirementEvaluation prerequisites = evaluation.evaluate(task.getPrerequisites());
 
             if (isEligible(prerequisites, filter)) {
-                int routeBonus = routeProximityBonuses.getOrDefault(task.getId(), 0);
                 suggestions.add(new ScoredSuggestion(
                     task,
                     prerequisites.getMissingRequirements(),
-                    score(task, state, routeBonus)));
+                    score(task, state, routeProximities.getOrDefault(task.getId(), RouteProximity.OFF_ROUTE))));
             }
         }
 
@@ -62,6 +62,12 @@ public final class SuggestionEngine {
             .sorted(RANKING)
             .limit(filter.getMaxResults())
             .collect(Collectors.toUnmodifiableList());
+    }
+
+    public boolean areAllTasksCompleted(AccountState state) {
+        RequirementEvaluator.Evaluation evaluation = evaluator.forState(state);
+        return catalog.getAllTasks().stream()
+            .allMatch(task -> !evaluation.isTaskSkipped(task) && evaluation.isTaskCompleted(task));
     }
 
     private static boolean isEligible(RequirementEvaluation prerequisites, SuggestionFilter filter) {
@@ -75,13 +81,19 @@ public final class SuggestionEngine {
             && filter.getMaxEstimatedMinutes().map(limit -> task.getEstimatedMinutes() <= limit).orElse(true);
     }
 
-    private ScoredSuggestion.Bonuses score(TaskDefinition task, AccountState state, int routeProximityBonus) {
+    private ScoredSuggestion.Bonuses score(TaskDefinition task, AccountState state, RouteProximity routeProximity) {
         int downstreamUnlockCount = catalog.getDownstreamUnlockCounts().getOrDefault(task.getId(), 0);
         int downstreamUnlockScore =
             (int) Math.min((long) downstreamUnlockCount * DOWNSTREAM_UNLOCK_WEIGHT, Integer.MAX_VALUE);
         int bankReadinessBonus = ownsRecommendedItems(task, state) ? BANK_READINESS_BONUS : 0;
 
-        return new ScoredSuggestion.Bonuses(downstreamUnlockScore, bankReadinessBonus, routeProximityBonus);
+        return ScoredSuggestion.Bonuses.builder()
+            .downstreamUnlockScore(downstreamUnlockScore)
+            .downstreamUnlockCount(downstreamUnlockCount)
+            .bankReadinessBonus(bankReadinessBonus)
+            .routeProximityBonus(routeProximity.bonus)
+            .nextInRoute(routeProximity.nextInRoute)
+            .build();
     }
 
     private static boolean ownsRecommendedItems(TaskDefinition task, AccountState state) {
@@ -90,20 +102,34 @@ public final class SuggestionEngine {
                 item -> state.hasOwnedQuantity(item.getItemId(), item.getQuantity()));
     }
 
-    private Map<String, Integer> getRouteProximityBonuses(
+    private Map<String, RouteProximity> getRouteProximities(
         RouteDefinition route, RequirementEvaluator.Evaluation evaluation) {
-        Map<String, Integer> bonuses = new HashMap<>();
-        int bonus = ScoredSuggestion.FIRST_ROUTE_TASK_BONUS;
+        Map<String, RouteProximity> proximities = new HashMap<>();
+        int bonus = FIRST_ROUTE_TASK_BONUS;
+        boolean nextInRoute = true;
 
         for (String taskId : route.getOrderedTaskIds()) {
             if (bonus == 0) {
                 break;
             }
             if (evaluation.isTaskPending(catalog.getTask(taskId))) {
-                bonuses.put(taskId, bonus);
+                proximities.put(taskId, new RouteProximity(bonus, nextInRoute));
+                nextInRoute = false;
                 bonus = Math.max(0, bonus - ROUTE_TASK_BONUS_DECREMENT);
             }
         }
-        return bonuses;
+        return proximities;
+    }
+
+    private static final class RouteProximity {
+        private static final RouteProximity OFF_ROUTE = new RouteProximity(0, false);
+
+        private final int bonus;
+        private final boolean nextInRoute;
+
+        private RouteProximity(int bonus, boolean nextInRoute) {
+            this.bonus = bonus;
+            this.nextInRoute = nextInRoute;
+        }
     }
 }

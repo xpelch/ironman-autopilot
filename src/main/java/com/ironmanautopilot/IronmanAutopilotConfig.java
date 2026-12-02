@@ -10,6 +10,7 @@ public interface IronmanAutopilotConfig extends Config {
     String KEY_ACTIVE_ROUTE_ID = "activeRouteId";
     String KEY_ENABLE_SHORTEST_PATH = "enableShortestPathInterop";
     String KEY_INCLUDE_ALMOST_READY = "includeAlmostReadySuggestions";
+    boolean DEFAULT_INCLUDE_ALMOST_READY = true;
 
     @ConfigItem(
         keyName = KEY_ACTIVE_ROUTE_ID,
@@ -48,6 +49,6 @@ public interface IronmanAutopilotConfig extends Config {
         position = 3
     )
     default boolean includeAlmostReadySuggestions() {
-        return true;
+        return DEFAULT_INCLUDE_ALMOST_READY;
     }
 }

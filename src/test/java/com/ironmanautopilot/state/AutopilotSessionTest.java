@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.Gson;
@@ -72,6 +73,7 @@ public final class AutopilotSessionTest {
 
         assertEquals(List.of(session.getViewSnapshot()), views);
         assertTrue(views.get(0).isLoggedIn());
+        assertFalse(views.get(0).isAccountSynced());
         assertTrue(views.get(0).getAutopilotSnapshot().isEmpty());
     }
 
@@ -86,6 +88,7 @@ public final class AutopilotSessionTest {
         session.onGameTick();
 
         assertEquals(3, views.size());
+        assertTrue(views.get(1).isAccountSynced());
         assertSame(session.getViewSnapshot(), views.get(2));
         assertEquals(Optional.of(GO_TO), views.get(1).getAutopilotSnapshot().orElseThrow().getActiveStep());
         assertEquals(Optional.of(NOTE), views.get(2).getAutopilotSnapshot().orElseThrow().getActiveStep());
@@ -102,10 +105,39 @@ public final class AutopilotSessionTest {
         loginAndSync();
         session.removeListener(listener);
 
-        session.advanceStep();
+        session.advanceStep(PRIMARY_TASK, 0);
 
         assertEquals(2, views.size());
         assertEquals(Optional.of(NOTE), session.getViewSnapshot().getAutopilotSnapshot().orElseThrow().getActiveStep());
+    }
+
+    @Test
+    void publishViewSnapshot_listenerThrows_stillDeliversToNextListener() {
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        session.addListener(view -> {
+            throw new IllegalStateException("Listener failed");
+        });
+        session.addListener(views::add);
+
+        session.onLoggedIn();
+
+        assertEquals(List.of(session.getViewSnapshot()), views);
+    }
+
+    @Test
+    void publishViewSnapshot_navigationThrows_stillDeliversSyncedSnapshot() {
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        session.configure(PRIMARY_ROUTE, true);
+        session.onLoggedIn();
+        session.addListener(views::add);
+        navigation.publishFailure = new IllegalStateException("Navigation sink failed");
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class, session::onGameTick);
+
+        assertSame(navigation.publishFailure, thrown);
+        assertEquals(List.of(session.getViewSnapshot()), views);
+        assertTrue(views.get(0).isAccountSynced());
+        assertEquals(Optional.of(GO_TO), views.get(0).getAutopilotSnapshot().orElseThrow().getActiveStep());
     }
 
     @ParameterizedTest
@@ -120,6 +152,7 @@ public final class AutopilotSessionTest {
 
         assertEquals(List.of(session.getViewSnapshot()), views);
         assertFalse(views.get(0).isLoggedIn());
+        assertFalse(views.get(0).isAccountSynced());
         assertTrue(views.get(0).getAutopilotSnapshot().isEmpty());
         assertFalse(views.get(0).getAccountState().hasBankSnapshot());
     }
@@ -178,7 +211,7 @@ public final class AutopilotSessionTest {
         client.location = Optional.of(new WorldLocation(3210, 3210, 0));
         loginAndSync();
         session.focusTask(SUGGESTED_TASK);
-        session.advanceStep();
+        session.advanceStep(SUGGESTED_TASK, 0);
         AccountState liveState = session.getCurrentAccountState();
         AutopilotSnapshot before = snapshot(session);
 
@@ -280,7 +313,7 @@ public final class AutopilotSessionTest {
     @Test
     void configure_routeChangesWithSameTask_resetsStepCursor() {
         loginAndSync();
-        session.advanceStep();
+        session.advanceStep(PRIMARY_TASK, 0);
 
         session.configure(SECONDARY_ROUTE, true);
 
@@ -368,7 +401,7 @@ public final class AutopilotSessionTest {
         loginAndSync();
 
         for (int index = 0; index < advances; index++) {
-            session.advanceStep();
+            session.advanceStep(PRIMARY_TASK, snapshot(session).getActiveStepIndex());
         }
 
         assertEquals(
@@ -382,13 +415,55 @@ public final class AutopilotSessionTest {
     @Test
     void rewindStepCursor_afterManualAdvance_rescansFromFirstStep() {
         loginAndSync();
-        session.advanceStep();
+        session.advanceStep(PRIMARY_TASK, 0);
 
-        session.rewindStepCursor();
+        session.rewindStepCursor(PRIMARY_TASK);
 
         assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
         assertEquals(List.of(DESTINATION, DESTINATION), navigation.targets);
         assertEquals(1, navigation.clearCalls);
+    }
+
+    @Test
+    void advanceStep_tickAlreadyAdvancedDisplayedStep_leavesCurrentSnapshotUntouched() {
+        loginAndSync();
+        int displayedStep = snapshot(session).getActiveStepIndex();
+        client.location = Optional.of(DESTINATION);
+        session.onGameTick();
+        SessionViewSnapshot advanced = session.getViewSnapshot();
+
+        session.advanceStep(PRIMARY_TASK, displayedStep);
+
+        assertSame(advanced, session.getViewSnapshot());
+        assertEquals(Optional.of(NOTE), snapshot(session).getActiveStep());
+    }
+
+    @Test
+    void advanceStep_activeTaskChangedAtSameIndex_leavesNewTasksStepUntouched() {
+        loginAndSync();
+        int displayedStep = snapshot(session).getActiveStepIndex();
+        session.focusTask(SUGGESTED_TASK);
+        SessionViewSnapshot focused = session.getViewSnapshot();
+        assertEquals(displayedStep, snapshot(session).getActiveStepIndex());
+
+        session.advanceStep(PRIMARY_TASK, displayedStep);
+
+        assertSame(focused, session.getViewSnapshot());
+        assertEquals(Optional.of(NOTE), snapshot(session).getActiveStep());
+    }
+
+    @Test
+    void rewindStepCursor_activeTaskChanged_leavesNewTasksCursorUntouched() {
+        loginAndSync();
+        session.focusTask(SUGGESTED_TASK);
+        session.advanceStep(SUGGESTED_TASK, 0);
+        SessionViewSnapshot focused = session.getViewSnapshot();
+
+        session.rewindStepCursor(PRIMARY_TASK);
+
+        assertSame(focused, session.getViewSnapshot());
+        assertEquals(SUGGESTED_TASK, activeTaskId());
+        assertTrue(snapshot(session).getActiveStep().isEmpty());
     }
 
     @ParameterizedTest
@@ -491,9 +566,13 @@ public final class AutopilotSessionTest {
     private static final class RecordingNavigationTargets implements NavigationTargetSink {
         private final List<WorldLocation> targets = new ArrayList<>();
         private int clearCalls;
+        private RuntimeException publishFailure;
 
         @Override
         public void publishTarget(WorldLocation target) {
+            if (publishFailure != null) {
+                throw publishFailure;
+            }
             targets.add(target);
         }
 

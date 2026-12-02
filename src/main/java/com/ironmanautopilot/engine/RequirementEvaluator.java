@@ -42,11 +42,11 @@ public final class RequirementEvaluator {
         return forState(state).isTaskCompleted(taskId);
     }
 
-    Evaluation forState(AccountState state) {
+    public Evaluation forState(AccountState state) {
         return new Evaluation(catalog, Objects.requireNonNull(state, "state"));
     }
 
-    static final class Evaluation {
+    public static final class Evaluation {
         private final GuideCatalog catalog;
         private final AccountState state;
         private final Map<String, Boolean> completionByTaskId = new HashMap<>();
@@ -65,7 +65,7 @@ public final class RequirementEvaluator {
             return state;
         }
 
-        boolean isSatisfied(Requirement requirement) {
+        public boolean isSatisfied(Requirement requirement) {
             return findMissing(requirement).isEmpty();
         }
 

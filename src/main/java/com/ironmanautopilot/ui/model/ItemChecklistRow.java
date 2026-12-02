@@ -22,12 +22,12 @@ public class ItemChecklistRow {
         onPersonQuantity = state.getOnPersonQuantity(itemId);
         bankQuantity = state.getBankQuantity(itemId);
         bankSynced = state.hasBankSnapshot();
-        status = getStatusForQuantities();
+        status = getStatusForQuantities(state);
         statusSummary = formatStatus();
     }
 
-    private ItemChecklistStatus getStatusForQuantities() {
-        if (onPersonQuantity >= requiredQuantity) {
+    private ItemChecklistStatus getStatusForQuantities(AccountState state) {
+        if (state.hasOnPersonQuantity(itemId, requiredQuantity)) {
             return ItemChecklistStatus.ON_PERSON;
         }
 

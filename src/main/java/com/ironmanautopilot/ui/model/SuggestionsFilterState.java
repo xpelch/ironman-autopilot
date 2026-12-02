@@ -1,5 +1,6 @@
 package com.ironmanautopilot.ui.model;
 
+import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.SuggestionFilter;
 import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskTag;
@@ -73,7 +74,7 @@ public class SuggestionsFilterState {
         private Set<TaskTag> selectedTags = Set.of();
         private Optional<TaskCategory> category = Optional.empty();
         private Optional<Integer> maxEstimatedMinutes = Optional.empty();
-        private boolean includeAlmostReady = true;
+        private boolean includeAlmostReady = IronmanAutopilotConfig.DEFAULT_INCLUDE_ALMOST_READY;
 
         private Builder() {
         }
@@ -99,10 +100,7 @@ public class SuggestionsFilterState {
         public Builder maxEstimatedMinutes(Optional<Integer> minutes) {
             Objects.requireNonNull(minutes, "minutes");
 
-            if (minutes.filter(value -> value < 0).isPresent()) {
-                throw new IllegalArgumentException("Maximum estimated minutes must be non-negative");
-            }
-
+            minutes.ifPresent(SuggestionFilter::validateMaxEstimatedMinutes);
             maxEstimatedMinutes = minutes;
             return this;
         }

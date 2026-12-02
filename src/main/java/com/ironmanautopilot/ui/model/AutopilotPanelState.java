@@ -6,7 +6,6 @@ import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.engine.RouteTaskEntry;
 import com.ironmanautopilot.model.Requirement;
 import com.ironmanautopilot.model.RequirementType;
-import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.SessionViewSnapshot;
@@ -21,40 +20,33 @@ import lombok.Value;
 public class AutopilotPanelState {
     private static final int MAX_PERCENT = 100;
 
-    boolean loggedIn;
-    boolean bankSynced;
-    String headerBadgeText;
     Optional<String> activeRouteId;
     int completedCount;
     int skippedCount;
     int totalCount;
     int progressPercent;
-    boolean usingFocusedTask;
     boolean routeCompleted;
     Optional<ActiveTaskViewModel> activeTask;
     List<ChapterViewModel> chapters;
 
     private AutopilotPanelState(GuideCatalog catalog, RequirementEvaluator evaluator, SessionViewSnapshot view) {
-        loggedIn = view.isLoggedIn();
+        boolean loggedIn = view.isLoggedIn();
         AccountState state = view.getAccountState();
-        bankSynced = loggedIn && state.hasBankSnapshot();
         Optional<AutopilotSnapshot> snapshot = loggedIn ? view.getAutopilotSnapshot() : Optional.empty();
 
-        activeRouteId = snapshot.map(AutopilotSnapshot::getRoute).map(RouteDefinition::getId);
+        activeRouteId = loggedIn ? view.getActiveRouteId() : Optional.empty();
         completedCount = snapshot.map(AutopilotSnapshot::getCompletedCount).orElse(0);
         skippedCount = snapshot.map(AutopilotSnapshot::getSkippedCount).orElse(0);
         totalCount = snapshot.map(AutopilotSnapshot::getTotalCount).orElse(0);
         progressPercent = totalCount == 0 ? 0 : (int) ((long) completedCount * MAX_PERCENT / totalCount);
-        usingFocusedTask = snapshot.map(AutopilotSnapshot::isUsingFocusedTask).orElse(false);
         routeCompleted = snapshot.map(AutopilotSnapshot::isRouteCompleted).orElse(false);
-        headerBadgeText = getBadgeText();
 
-        PrerequisiteRows prerequisiteRows = new PrerequisiteRows(catalog, evaluator, state);
         activeTask = snapshot.filter(value -> value.getActiveTask().isPresent())
             .map(value -> new ActiveTaskViewModel(
                 value,
                 state,
-                prerequisiteRows.from(value.getActiveTask().orElseThrow().getPrerequisites())));
+                new PrerequisiteRows(catalog, evaluator.forState(state), state)
+                    .from(value.getActiveTask().orElseThrow().getPrerequisites())));
         chapters = snapshot.map(value -> buildChapters(value, state)).orElseGet(List::of);
     }
 
@@ -63,14 +55,6 @@ public class AutopilotPanelState {
         RequirementEvaluator evaluator,
         SessionViewSnapshot view) {
         return new AutopilotPanelState(catalog, evaluator, view);
-    }
-
-    private String getBadgeText() {
-        if (!loggedIn) {
-            return "Offline";
-        }
-
-        return usingFocusedTask ? "Focus" : completedCount + " / " + totalCount;
     }
 
     private static List<ChapterViewModel> buildChapters(AutopilotSnapshot snapshot, AccountState state) {
@@ -89,12 +73,13 @@ public class AutopilotPanelState {
 
     private static final class PrerequisiteRows {
         private final GuideCatalog catalog;
-        private final RequirementEvaluator evaluator;
+        private final RequirementEvaluator.Evaluation evaluation;
         private final AccountState state;
 
-        private PrerequisiteRows(GuideCatalog catalog, RequirementEvaluator evaluator, AccountState state) {
+        private PrerequisiteRows(
+            GuideCatalog catalog, RequirementEvaluator.Evaluation evaluation, AccountState state) {
             this.catalog = catalog;
-            this.evaluator = evaluator;
+            this.evaluation = evaluation;
             this.state = state;
         }
 
@@ -120,7 +105,7 @@ public class AutopilotPanelState {
 
             return new PrerequisiteRow(
                 formatted.getText(),
-                evaluator.isSatisfied(requirement, state),
+                evaluation.isSatisfied(requirement),
                 formatted.getSkillIcon());
         }
     }

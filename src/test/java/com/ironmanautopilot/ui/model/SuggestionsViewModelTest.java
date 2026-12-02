@@ -4,6 +4,7 @@ import static com.ironmanautopilot.TestFixtures.route;
 import static com.ironmanautopilot.TestFixtures.task;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ironmanautopilot.data.GuideCatalog;
@@ -13,6 +14,7 @@ import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.engine.SuggestionFilter;
 import com.ironmanautopilot.engine.SuggestionReadiness;
+import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.SkillRequirement;
 import com.ironmanautopilot.model.TaskCategory;
@@ -33,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 final class SuggestionsViewModelTest {
     private static final String ROUTE_ID = "route";
@@ -76,6 +79,11 @@ final class SuggestionsViewModelTest {
     }
 
     @Test
+    void maxEstimatedMinutes_negative_throwsAtBuilderBoundary() {
+        assertThrows(IllegalArgumentException.class, () -> SuggestionsFilterState.builder().maxEstimatedMinutes(-1));
+    }
+
+    @Test
     void from_readyTask_explainsScoreAndRankingBonuses() {
         SuggestionsFilterState filters = SuggestionsFilterState.builder()
             .category(TaskCategory.QUEST)
@@ -84,9 +92,7 @@ final class SuggestionsViewModelTest {
 
         SuggestionsViewModel suggestions = suggestions(filters, Optional.empty());
 
-        assertTrue(suggestions.isLoggedIn());
-        assertTrue(suggestions.isBankSynced());
-        assertEquals(1, suggestions.getTotalCount());
+        assertEquals(1, suggestions.getCards().size());
         assertEquals(1, suggestions.getReadyCount());
         SuggestionCardViewModel card = suggestions.getCards().get(0);
         assertEquals(WATERFALL_ID, card.getTaskId());
@@ -96,6 +102,29 @@ final class SuggestionsViewModelTest {
         assertEquals("Next in route · Items owned · +1 unlock", card.getReasonSummary());
         assertTrue(card.getMissingPrerequisiteText().isEmpty());
         assertFalse(card.isCurrentlyFocused());
+    }
+
+    @Test
+    void from_readyTasks_explainsLaterRoutePositionPluralUnlocksAndImpactFallback() {
+        TaskDefinition first = task("first").build();
+        TaskDefinition unlocker = task("unlocker").build();
+        TaskDefinition firstUnlock = task("first-unlock")
+            .prerequisites(new TaskCompletedRequirement(unlocker.getId())).build();
+        TaskDefinition secondUnlock = task("second-unlock")
+            .prerequisites(new TaskCompletedRequirement(unlocker.getId())).build();
+        TaskDefinition standalone = task("standalone").impactWeight(42).build();
+        GuideCatalog catalog = GuideCatalog.of(
+            List.of(first, unlocker, firstUnlock, secondUnlock, standalone),
+            List.of(route(ROUTE_ID, first.getId(), unlocker.getId())));
+        AccountState state = AccountState.builder().build();
+
+        SuggestionsViewModel suggestions = suggestions(
+            catalog, state, SuggestionsFilterState.builder().build(), Optional.empty());
+
+        Map<String, String> reasons = suggestions.getCards().stream().collect(Collectors.toMap(
+            SuggestionCardViewModel::getTaskId, SuggestionCardViewModel::getReasonSummary));
+        assertEquals("In route · +2 unlocks", reasons.get(unlocker.getId()));
+        assertEquals("Impact 42", reasons.get(standalone.getId()));
     }
 
     @Test
@@ -117,7 +146,7 @@ final class SuggestionsViewModelTest {
 
         SuggestionsViewModel suggestions = suggestions(filters, Optional.of(TRAINING_ID));
 
-        assertEquals(3, suggestions.getTotalCount());
+        assertEquals(3, suggestions.getCards().size());
         assertEquals(1, suggestions.getReadyCount());
         assertEquals(List.of(TRAINING_ID), suggestions.getCards().stream()
             .filter(SuggestionCardViewModel::isCurrentlyFocused)
@@ -135,23 +164,45 @@ final class SuggestionsViewModelTest {
         SuggestionsViewModel suggestions = suggestions(filters, Optional.empty());
 
         assertTrue(suggestions.getCards().isEmpty());
-        assertEquals(0, suggestions.getTotalCount());
+        assertFalse(suggestions.isAllCatalogTasksCompleted());
         assertEquals(0, suggestions.getReadyCount());
     }
 
-    @Test
-    void from_loggedOut_showsNoSuggestions() {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void from_unsyncedAccount_showsNoSuggestions(boolean loggedIn) {
         GuideCatalog catalog = catalog();
-        SessionViewSnapshot view = new SessionViewSnapshot(false, Optional.empty(), AccountState.builder().build());
+        SessionViewSnapshot view = new SessionViewSnapshot(
+            loggedIn, false, Optional.empty(), AccountState.builder().build());
 
         SuggestionsViewModel suggestions = SuggestionsViewModel.from(
             catalog,
             new SuggestionEngine(catalog, new RequirementEvaluator(catalog)),
             new SuggestionsRequest(view, SuggestionsFilterState.builder().build()));
 
-        assertFalse(suggestions.isLoggedIn());
-        assertFalse(suggestions.isBankSynced());
+        assertFalse(suggestions.isAllCatalogTasksCompleted());
         assertTrue(suggestions.getCards().isEmpty());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true,false,true", "false,false,false", "false,true,false"})
+    void from_emptyResults_distinguishesCompletedBlockedAndSkippedTasks(
+        boolean completed, boolean skipped, boolean allCompleted) {
+        TaskDefinition blocked = task("blocked")
+            .prerequisites(new AllOfRequirement(List.of(
+                new SkillRequirement(Skill.THIEVING, 5), new SkillRequirement(Skill.AGILITY, 5))))
+            .build();
+        GuideCatalog catalog = GuideCatalog.of(List.of(blocked), List.of(route(ROUTE_ID, blocked.getId())));
+        AccountState state = AccountState.builder()
+            .manualCompletedTaskIds(completed ? Set.of(blocked.getId()) : Set.of())
+            .skippedTaskIds(skipped ? Set.of(blocked.getId()) : Set.of())
+            .build();
+
+        SuggestionsViewModel suggestions = suggestions(
+            catalog, state, SuggestionsFilterState.builder().build(), Optional.empty());
+
+        assertTrue(suggestions.getCards().isEmpty());
+        assertEquals(allCompleted, suggestions.isAllCatalogTasksCompleted());
     }
 
     @ParameterizedTest
@@ -165,16 +216,21 @@ final class SuggestionsViewModelTest {
     }
 
     private static SuggestionsViewModel suggestions(SuggestionsFilterState filters, Optional<String> focusedTaskId) {
-        GuideCatalog catalog = catalog();
-        RequirementEvaluator evaluator = new RequirementEvaluator(catalog);
         AccountState state = AccountState.builder()
             .bankItems(Map.of(ItemID.COINS, 100))
             .lastBankSyncEpochMs(1)
             .skillLevels(Map.of(Skill.THIEVING, 3))
             .build();
+        return suggestions(catalog(), state, filters, focusedTaskId);
+    }
+
+    private static SuggestionsViewModel suggestions(
+        GuideCatalog catalog, AccountState state, SuggestionsFilterState filters, Optional<String> focusedTaskId) {
+        RequirementEvaluator evaluator = new RequirementEvaluator(catalog);
         AutopilotRequest.Builder request = AutopilotRequest.builder(ROUTE_ID, state);
         focusedTaskId.ifPresent(request::focusedTaskId);
         SessionViewSnapshot view = new SessionViewSnapshot(
+            true,
             true,
             Optional.of(new AutopilotEngine(catalog, evaluator).evaluate(request.build())),
             state);
