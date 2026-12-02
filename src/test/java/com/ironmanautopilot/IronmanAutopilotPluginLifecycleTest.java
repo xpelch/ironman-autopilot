@@ -14,12 +14,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.inject.Guice;
-import com.ironmanautopilot.IronmanAutopilotPlugin.RuneLiteServices;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.overlay.BankItemOverlay;
@@ -27,7 +28,6 @@ import com.ironmanautopilot.overlay.StepHudOverlay;
 import com.ironmanautopilot.overlay.WorldStepOverlay;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.AutopilotSession;
-import com.ironmanautopilot.state.InMemoryProfileStorage;
 import com.ironmanautopilot.testsupport.RecordingGraphics;
 import java.awt.Rectangle;
 import java.awt.Shape;
@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.GameState;
@@ -58,6 +59,7 @@ import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
@@ -65,9 +67,12 @@ import net.runelite.client.events.PluginMessage;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.ui.overlay.Overlay;
+import net.runelite.client.ui.overlay.OverlayManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 final class IronmanAutopilotPluginLifecycleTest {
     private static final WorldPoint CLOAK_DESTINATION = new WorldPoint(2574, 3323, 0);
@@ -88,14 +93,17 @@ final class IronmanAutopilotPluginLifecycleTest {
     private final ShortestPathPeer shortestPath = new ShortestPathPeer(eventBus, clientThread);
 
     IronmanAutopilotPluginLifecycleTest() {
-        RuneLiteServices services = new RuneLiteServices(new InMemoryProfileStorage(), registered::add, removed::add);
+        OverlayManager overlayManager = mock(OverlayManager.class);
+        when(overlayManager.add(any(Overlay.class))).thenAnswer(call -> registered.add(call.getArgument(0)));
+        when(overlayManager.remove(any(Overlay.class))).thenAnswer(call -> removed.add(call.getArgument(0)));
         Guice.createInjector(binder -> {
             binder.bind(Client.class).toInstance(client.mockClient);
             binder.bind(ClientThread.class).toInstance(clientThread);
             binder.bind(IronmanAutopilotConfig.class).toInstance(config);
             binder.bind(EventBus.class).toInstance(eventBus);
             binder.bind(Gson.class).toInstance(new GsonBuilder().create());
-            binder.bind(RuneLiteServices.class).toInstance(services);
+            binder.bind(OverlayManager.class).toInstance(overlayManager);
+            binder.bind(ConfigManager.class).toInstance(mock(ConfigManager.class));
         }).injectMembers(plugin);
     }
 
@@ -215,15 +223,33 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     @Test
-    void onItemContainerChanged_inventoryUpdate_publishesItemsOnTickAndIgnoresTradeContainer() {
+    void onItemContainerChanged_inventoryUpdate_publishesItemsOnTick() {
         startLoggedIn();
         ItemContainer inventory = itemContainer(new Item(ItemID.COINS, 40), new Item(ItemID.COINS, 2));
 
-        eventBus.post(new ItemContainerChanged(InventoryID.TRADEOFFER, mock(ItemContainer.class)));
         eventBus.post(new ItemContainerChanged(InventoryID.INV, inventory));
         tick();
 
         assertEquals(42, session().getCurrentAccountState().getInventoryQuantity(ItemID.COINS));
+    }
+
+    @ParameterizedTest
+    @MethodSource("ignoredContainerEvents")
+    void onItemContainerChanged_ineligibleEvent_doesNotReadItems(GameState gameState, int containerId) {
+        client.gameState = gameState;
+        start();
+        clientThread.drain();
+        ItemContainer container = mock(ItemContainer.class);
+
+        eventBus.post(new ItemContainerChanged(containerId, container));
+
+        verify(container, never()).getItems();
+    }
+
+    private static Stream<Arguments> ignoredContainerEvents() {
+        return Stream.of(
+            Arguments.of(GameState.LOGGED_IN, InventoryID.TRADEOFFER),
+            Arguments.of(GameState.LOGIN_SCREEN, InventoryID.INV));
     }
 
     @Test
@@ -416,10 +442,15 @@ final class IronmanAutopilotPluginLifecycleTest {
 
     private static final class QueuedClientThread extends ClientThread {
         private final Queue<Runnable> queue = new ArrayDeque<>();
+        private boolean onClientThread;
 
         @Override
         public void invoke(Runnable callback) {
-            queue.add(callback);
+            if (onClientThread) {
+                callback.run();
+            } else {
+                queue.add(callback);
+            }
         }
 
         @Override
@@ -432,7 +463,12 @@ final class IronmanAutopilotPluginLifecycleTest {
         }
 
         private void runNext() {
-            queue.remove().run();
+            onClientThread = true;
+            try {
+                queue.remove().run();
+            } finally {
+                onClientThread = false;
+            }
         }
 
         private void drain() {

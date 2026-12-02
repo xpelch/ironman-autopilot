@@ -2,83 +2,85 @@ package com.ironmanautopilot.state;
 
 import static com.ironmanautopilot.IronmanAutopilotConfig.CONFIG_GROUP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+import net.runelite.client.config.ConfigManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 final class ConfigManagerProfileStorageTest {
     private static final String PROFILE_A = "profile-a";
     private static final String PROFILE_B = "profile-b";
     private static final String KEY = "snapshot";
 
-    private final InMemoryRSProfileConfig config = new InMemoryRSProfileConfig();
+    private final ConfigManager config = mock(ConfigManager.class);
     private final ConfigManagerProfileStorage storage = new ConfigManagerProfileStorage(config);
 
     @Test
-    void storage_switchingProfiles_readsWritesAndUnsetsOnlyTheActiveProfile() {
-        config.activeProfile = PROFILE_A;
-        storage.write(KEY, "first");
-        config.activeProfile = PROFILE_B;
-        assertEquals(Optional.empty(), storage.read(KEY));
-        storage.write(KEY, "second");
-        assertEquals(Optional.of("second"), storage.read(KEY));
-
-        config.activeProfile = PROFILE_A;
+    void read_afterProfileSwitch_readsCurrentProfileConfiguration() {
+        when(config.getRSProfileKey()).thenReturn(PROFILE_A);
+        when(config.getRSProfileConfiguration(CONFIG_GROUP, KEY)).thenReturn("first");
         assertEquals(Optional.of("first"), storage.read(KEY));
-        storage.unset(KEY);
+        when(config.getRSProfileKey()).thenReturn(PROFILE_B);
+        when(config.getRSProfileConfiguration(CONFIG_GROUP, KEY)).thenReturn("second");
 
-        assertEquals(Optional.empty(), storage.read(KEY));
-        config.activeProfile = PROFILE_B;
-        assertEquals(Optional.of("second"), storage.read(KEY));
+        Optional<String> value = storage.read(KEY);
+
+        assertEquals(Optional.of("second"), value);
+        verify(config, times(2)).getRSProfileKey();
+        verify(config, times(2)).getRSProfileConfiguration(CONFIG_GROUP, KEY);
+        verifyNoMoreInteractions(config);
     }
 
     @Test
-    void storage_withoutActiveProfile_returnsEmptyAndLeavesExistingDataIntact() {
-        config.activeProfile = PROFILE_A;
+    void write_activeProfile_setsProfileConfiguration() {
+        when(config.getRSProfileKey()).thenReturn(PROFILE_A);
+
         storage.write(KEY, "saved");
-        config.activeProfile = null;
 
-        Optional<String> value = storage.read(KEY);
-        storage.write(KEY, "unsaved");
-        storage.unset(KEY);
-
-        assertEquals(Optional.empty(), value);
-        config.activeProfile = PROFILE_A;
-        assertEquals(Optional.of("saved"), storage.read(KEY));
+        verify(config).getRSProfileKey();
+        verify(config).setRSProfileConfiguration(CONFIG_GROUP, KEY, "saved");
+        verifyNoMoreInteractions(config);
     }
 
-    private static final class InMemoryRSProfileConfig implements ConfigManagerProfileStorage.RSProfileConfig {
-        private final Map<String, Map<String, String>> profiles = new HashMap<>();
-        private String activeProfile;
+    @Test
+    void unset_activeProfile_removesProfileConfiguration() {
+        when(config.getRSProfileKey()).thenReturn(PROFILE_A);
 
-        @Override
-        public String getRSProfileKey() {
-            return activeProfile;
-        }
+        storage.unset(KEY);
 
-        @Override
-        public String getRSProfileConfiguration(String group, String key) {
-            assertEquals(CONFIG_GROUP, group);
-            return valuesForActiveProfile().get(key);
-        }
+        verify(config).getRSProfileKey();
+        verify(config).unsetRSProfileConfiguration(CONFIG_GROUP, KEY);
+        verifyNoMoreInteractions(config);
+    }
 
-        @Override
-        public void setRSProfileConfiguration(String group, String key, String value) {
-            assertEquals(CONFIG_GROUP, group);
-            valuesForActiveProfile().put(key, value);
-        }
+    @Test
+    void read_withoutActiveProfile_returnsEmptyWithoutReadingConfiguration() {
+        Optional<String> value = storage.read(KEY);
 
-        @Override
-        public void unsetRSProfileConfiguration(String group, String key) {
-            assertEquals(CONFIG_GROUP, group);
-            valuesForActiveProfile().remove(key);
-        }
+        assertEquals(Optional.empty(), value);
+        verify(config).getRSProfileKey();
+        verifyNoMoreInteractions(config);
+    }
 
-        private Map<String, String> valuesForActiveProfile() {
-            return profiles.computeIfAbsent(Objects.requireNonNull(activeProfile), profile -> new HashMap<>());
-        }
+    @ParameterizedTest
+    @MethodSource("profileMutations")
+    void mutate_withoutActiveProfile_leavesConfigurationIntact(Consumer<ProfileStorage> mutate) {
+        mutate.accept(storage);
+
+        verify(config).getRSProfileKey();
+        verifyNoMoreInteractions(config);
+    }
+
+    private static Stream<Consumer<ProfileStorage>> profileMutations() {
+        return Stream.of(storage -> storage.write(KEY, "unsaved"), storage -> storage.unset(KEY));
     }
 }

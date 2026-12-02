@@ -480,7 +480,7 @@ public final class AutopilotEngineTest {
         assertEquals(1, snapshot.getActiveStepIndex());
         assertEquals(Optional.of(talk), snapshot.getActiveStep());
         assertEquals(Optional.of(DESTINATION), snapshot.getNavigationTarget());
-        assertEquals(List.of(NpcID.HANS), snapshot.getHighlightNpcIds());
+        assertEquals(Set.of(NpcID.HANS), snapshot.getHighlightNpcIds());
         assertTrue(snapshot.getHighlightObjectIds().isEmpty());
     }
 
@@ -495,7 +495,7 @@ public final class AutopilotEngineTest {
 
         assertEquals(1, snapshot.getActiveStepIndex());
         assertEquals(Optional.of(interact), snapshot.getActiveStep());
-        assertEquals(List.of(ObjectID.WELL), snapshot.getHighlightObjectIds());
+        assertEquals(Set.of(ObjectID.WELL), snapshot.getHighlightObjectIds());
         assertTrue(snapshot.getHighlightNpcIds().isEmpty());
     }
 
@@ -576,7 +576,7 @@ public final class AutopilotEngineTest {
         assertEquals(expectedTaskId, snapshot.getActiveTask().orElseThrow().getId());
         assertEquals(expectedCloakStatus, snapshot.getRouteEntries().get(1).getStatus());
         boolean claimStep = expectedStepIndex == 2;
-        assertEquals(claimStep ? List.of(NpcID.ARDY_TWOPINTS_DIARY) : List.of(), snapshot.getHighlightNpcIds());
+        assertEquals(claimStep ? Set.of(NpcID.ARDY_TWOPINTS_DIARY) : Set.of(), snapshot.getHighlightNpcIds());
         assertEquals(claimStep ? Optional.of(new WorldLocation(2574, 3323, 0)) : Optional.empty(),
             snapshot.getNavigationTarget());
         assertEquals(expectedStepIndex, snapshot.getActiveStepIndex());
@@ -594,7 +594,7 @@ public final class AutopilotEngineTest {
         assertEquals(Optional.of(claim), snapshot.getActiveStep());
         assertEquals(2, snapshot.getActiveStepIndex());
         assertEquals(Optional.of(new TaskStepCursor(TASK_ID, 2)), snapshot.getNextStepCursor());
-        assertEquals(List.of(NpcID.ARDY_TWOPINTS_DIARY), snapshot.getHighlightNpcIds());
+        assertEquals(Set.of(NpcID.ARDY_TWOPINTS_DIARY), snapshot.getHighlightNpcIds());
     }
 
     @Test

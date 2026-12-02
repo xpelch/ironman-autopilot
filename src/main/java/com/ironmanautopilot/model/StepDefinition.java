@@ -1,9 +1,11 @@
 package com.ironmanautopilot.model;
 
+import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import lombok.Getter;
 import net.runelite.api.Quest;
 import net.runelite.api.Skill;
@@ -14,9 +16,9 @@ public final class StepDefinition {
     private final String description;
     private final Optional<WorldLocation> worldPoint;
     private final int radius;
-    private final List<Integer> npcIds;
+    private final Set<Integer> npcIds;
     private final List<String> dialogHints;
-    private final List<Integer> objectIds;
+    private final Set<Integer> objectIds;
     private final Optional<String> action;
     private final List<ItemRequirement> items;
     private final Optional<Quest> quest;
@@ -30,9 +32,9 @@ public final class StepDefinition {
         description = builder.description;
         worldPoint = builder.worldPoint;
         radius = builder.radius;
-        npcIds = List.copyOf(new LinkedHashSet<>(builder.npcIds));
+        npcIds = Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(builder.npcIds)));
         dialogHints = List.copyOf(builder.dialogHints);
-        objectIds = List.copyOf(new LinkedHashSet<>(builder.objectIds));
+        objectIds = Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(builder.objectIds)));
         action = builder.action;
         items = List.copyOf(builder.items);
         quest = builder.quest;

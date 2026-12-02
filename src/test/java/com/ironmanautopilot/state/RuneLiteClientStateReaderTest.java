@@ -48,9 +48,9 @@ final class RuneLiteClientStateReaderTest {
     @ValueSource(booleans = {true, false})
     void isBankOpen_bankWidget_returnsTrueOnlyWhenPresentAndVisible(Boolean hidden) {
         if (hidden != null) {
-            Widget bankItems = mock(Widget.class);
-            when(bankItems.isHidden()).thenReturn(hidden);
-            client.bankItems = bankItems;
+            Widget bankWindow = mock(Widget.class);
+            when(bankWindow.isHidden()).thenReturn(hidden);
+            client.bankWindow = bankWindow;
         }
 
         assertEquals(Boolean.FALSE.equals(hidden), reader.isBankOpen());
@@ -80,7 +80,7 @@ final class RuneLiteClientStateReaderTest {
     private static final class StateClient {
         private final Client mockClient = mock(Client.class);
         private ItemContainer inventory;
-        private Widget bankItems;
+        private Widget bankWindow;
         private Player player;
 
         private StateClient() {
@@ -91,8 +91,8 @@ final class RuneLiteClientStateReaderTest {
             });
             when(mockClient.getWidget(anyInt())).thenAnswer(invocation -> {
                 int componentId = invocation.getArgument(0);
-                assertEquals(InterfaceID.Bankmain.ITEMS, componentId);
-                return bankItems;
+                assertEquals(InterfaceID.Bankmain.UNIVERSE, componentId);
+                return bankWindow;
             });
             when(mockClient.getLocalPlayer()).thenAnswer(invocation -> player);
         }

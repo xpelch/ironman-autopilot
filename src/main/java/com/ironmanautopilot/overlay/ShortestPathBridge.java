@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Consumer;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
@@ -24,43 +23,28 @@ public final class ShortestPathBridge implements NavigationTargetSink {
     private static final String KEY_TARGET = "target";
 
     private final EventBus eventBus;
-    private final Consumer<Runnable> invokeLater;
-    private Optional<WorldPoint> lastSentTarget = Optional.empty();
+    private final ClientThread clientThread;
+    private Optional<WorldLocation> lastSentTarget = Optional.empty();
     private boolean consumerAvailable = true;
     private PendingClear pendingClear;
 
     @Inject
     public ShortestPathBridge(EventBus eventBus, ClientThread clientThread) {
-        this(eventBus, clientThread::invokeLater);
-    }
-
-    ShortestPathBridge(EventBus eventBus, Consumer<Runnable> invokeLater) {
         this.eventBus = Objects.requireNonNull(eventBus, "eventBus");
-        this.invokeLater = Objects.requireNonNull(invokeLater, "invokeLater");
+        this.clientThread = Objects.requireNonNull(clientThread, "clientThread");
     }
 
     @Override
-    public void syncTarget(Optional<WorldLocation> target, boolean enabled) {
+    public void publishTarget(WorldLocation target) {
         Objects.requireNonNull(target, "target");
 
-        if (!consumerAvailable) {
-            return;
-        }
-
-        if (!enabled || target.isEmpty()) {
-            clear();
-            return;
-        }
-
-        WorldLocation location = target.orElseThrow();
-        WorldPoint point = new WorldPoint(location.getWorldX(), location.getWorldY(), location.getPlane());
-        if (lastSentTarget.filter(point::equals).isPresent()) {
+        if (!consumerAvailable || target.equals(lastSentTarget.orElse(null))) {
             return;
         }
 
         invalidateTarget();
-        lastSentTarget = Optional.of(point);
-        eventBus.post(new PluginMessage(NAMESPACE, ACTION_PATH, Map.of(KEY_TARGET, point)));
+        lastSentTarget = Optional.of(target);
+        eventBus.post(new PluginMessage(NAMESPACE, ACTION_PATH, Map.of(KEY_TARGET, toWorldPoint(target))));
     }
 
     @Override
@@ -69,16 +53,18 @@ public final class ShortestPathBridge implements NavigationTargetSink {
             return;
         }
 
-        WorldPoint expectedTarget = lastSentTarget.orElseThrow();
+        WorldLocation expectedTarget = lastSentTarget.orElseThrow();
         invalidateTarget();
 
         // PluginManager unregisters the plugin before shutdown, so the query owns its subscription.
         PendingClear request = new PendingClear();
         pendingClear = request;
         request.subscription = eventBus.register(
-            PluginMessage.class, response -> onClearResponse(request, expectedTarget, response), 0);
+            PluginMessage.class,
+            response -> clientThread.invoke(() -> onClearResponse(request, expectedTarget, response)),
+            0);
         // Shortest Path also enqueues path changes. Query after earlier changes have run.
-        invokeLater.accept(() -> queryTargetForClear(request));
+        clientThread.invokeLater(() -> queryTargetForClear(request));
     }
 
     private void queryTargetForClear(PendingClear request) {
@@ -89,7 +75,7 @@ public final class ShortestPathBridge implements NavigationTargetSink {
         eventBus.post(new PluginMessage(NAMESPACE, ACTION_GET_TARGET, Map.of(KEY_REQUEST_ID, request)));
 
         // Shortest Path enqueues its response on the client thread before returning from getTarget.
-        invokeLater.accept(() -> finishClear(request));
+        clientThread.invokeLater(() -> finishClear(request));
     }
 
     @Override
@@ -104,7 +90,7 @@ public final class ShortestPathBridge implements NavigationTargetSink {
         invalidateTarget();
     }
 
-    private void onClearResponse(PendingClear request, WorldPoint expectedTarget, PluginMessage response) {
+    private void onClearResponse(PendingClear request, WorldLocation expectedTarget, PluginMessage response) {
         if (pendingClear != request || !NAMESPACE.equals(response.getNamespace())) {
             return;
         }
@@ -120,10 +106,15 @@ public final class ShortestPathBridge implements NavigationTargetSink {
         }
 
         finishClear(request);
+        // Shortest Path reports the search start for both player-relative and custom routes.
         if (Boolean.TRUE.equals(data.get(KEY_TARGET_SET))
-                && List.of(expectedTarget).equals(data.get(KEY_TARGET))) {
+                && List.of(toWorldPoint(expectedTarget)).equals(data.get(KEY_TARGET))) {
             eventBus.post(new PluginMessage(NAMESPACE, ACTION_CLEAR));
         }
+    }
+
+    private static WorldPoint toWorldPoint(WorldLocation target) {
+        return new WorldPoint(target.getWorldX(), target.getWorldY(), target.getPlane());
     }
 
     private void invalidateTarget() {

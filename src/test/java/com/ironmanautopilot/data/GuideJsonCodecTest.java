@@ -184,11 +184,11 @@ final class GuideJsonCodecTest {
         assertEquals(Optional.of("West bank"), travel.getLocationHint());
 
         StepDefinition talk = decoded.get(1);
-        assertEquals(List.of(NpcID.HANS), talk.getNpcIds());
+        assertEquals(Set.of(NpcID.HANS), talk.getNpcIds());
         assertEquals(List.of("Hello", "Goodbye"), talk.getDialogHints());
 
         StepDefinition interact = decoded.get(2);
-        assertEquals(List.of(ObjectID.WELL, ObjectID.BANKBOOTH), interact.getObjectIds());
+        assertEquals(List.of(ObjectID.WELL, ObjectID.BANKBOOTH), List.copyOf(interact.getObjectIds()));
         assertEquals(Optional.of("Inspect"), interact.getAction());
 
         StepDefinition train = decoded.get(3);

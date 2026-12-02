@@ -16,7 +16,6 @@ import com.ironmanautopilot.state.AccountStateTracker;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.BankCacheStore;
 import com.ironmanautopilot.state.ConfigManagerProfileStorage;
-import com.ironmanautopilot.state.ProfileStorage;
 import com.ironmanautopilot.state.RuneLiteClientStateReader;
 import com.ironmanautopilot.state.TaskOverrideStore;
 
@@ -54,7 +53,6 @@ import net.runelite.client.ui.overlay.OverlayManager;
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
 
 @Slf4j
 @PluginDescriptor(
@@ -66,7 +64,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
     @Inject private Client client;
     @Inject private ClientThread clientThread;
-    @Inject private RuneLiteServices services;
+    @Inject private OverlayManager overlayManager;
+    @Inject private ConfigManager configManager;
     @Inject private EventBus eventBus;
     @Inject private Gson gson;
     @Inject private IronmanAutopilotConfig config;
@@ -86,7 +85,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
                         new BankItemOverlay(session),
                         new StepHudOverlay(config, session));
         runtime = started;
-        overlays.forEach(services.addOverlay);
+        overlays.forEach(overlayManager::add);
 
         clientThread.invokeLater(
                 () -> {
@@ -104,7 +103,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
     protected void shutDown() {
         ActiveRuntime stopped = runtime;
         runtime = null;
-        overlays.forEach(services.removeOverlay);
+        overlays.forEach(overlayManager::remove);
         overlays = List.of();
 
         if (stopped != null) {
@@ -190,12 +189,10 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onItemContainerChanged(ItemContainerChanged event) {
         ActiveRuntime active = runtime;
 
-        if (active != null && active.tracker.isSessionActive()
-                && AccountStateTracker.isTrackedContainer(event.getContainerId())
-                && event.getItemContainer() != null) {
+        if (active != null && event.getItemContainer() != null) {
             active.tracker.onItemContainerChanged(
                     event.getContainerId(),
-                    RuneLiteClientStateReader.aggregateItems(event.getItemContainer().getItems()));
+                    () -> RuneLiteClientStateReader.aggregateItems(event.getItemContainer().getItems()));
         }
     }
 
@@ -340,10 +337,11 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
     private ActiveRuntime createRuntime() {
         GuideCatalog catalog = GuideRepository.loadFromClasspath(gson);
+        ConfigManagerProfileStorage profileStorage = new ConfigManagerProfileStorage(configManager);
         AccountStateTracker.ProfileDependencies profile =
                 new AccountStateTracker.ProfileDependencies(
-                        new BankCacheStore(services.profileStorage, gson),
-                        new TaskOverrideStore(services.profileStorage, gson),
+                        new BankCacheStore(profileStorage, gson),
+                        new TaskOverrideStore(profileStorage, gson),
                         Clock.systemUTC());
         AccountStateTracker tracker =
                 new AccountStateTracker(catalog, new RuneLiteClientStateReader(client), profile);
@@ -355,24 +353,6 @@ public final class IronmanAutopilotPlugin extends Plugin {
                                 tracker, new ShortestPathBridge(eventBus, clientThread)));
 
         return new ActiveRuntime(catalog, tracker, session);
-    }
-
-    static final class RuneLiteServices {
-        private final ProfileStorage profileStorage;
-        private final Consumer<Overlay> addOverlay;
-        private final Consumer<Overlay> removeOverlay;
-
-        @Inject
-        RuneLiteServices(ConfigManagerProfileStorage profileStorage, OverlayManager overlayManager) {
-            this(profileStorage, overlayManager::add, overlayManager::remove);
-        }
-
-        RuneLiteServices(
-                ProfileStorage profileStorage, Consumer<Overlay> addOverlay, Consumer<Overlay> removeOverlay) {
-            this.profileStorage = profileStorage;
-            this.addOverlay = addOverlay;
-            this.removeOverlay = removeOverlay;
-        }
     }
 
     private static final class ActiveRuntime {

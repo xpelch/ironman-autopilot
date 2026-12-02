@@ -7,6 +7,7 @@ import com.ironmanautopilot.model.WorldLocation;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
 
@@ -63,12 +64,12 @@ public final class AutopilotSnapshot {
         return activeStep.flatMap(StepDefinition::getWorldPoint);
     }
 
-    public List<Integer> getHighlightNpcIds() {
-        return activeStep.map(StepDefinition::getNpcIds).orElseGet(List::of);
+    public Set<Integer> getHighlightNpcIds() {
+        return activeStep.map(StepDefinition::getNpcIds).orElseGet(Set::of);
     }
 
-    public List<Integer> getHighlightObjectIds() {
-        return activeStep.map(StepDefinition::getObjectIds).orElseGet(List::of);
+    public Set<Integer> getHighlightObjectIds() {
+        return activeStep.map(StepDefinition::getObjectIds).orElseGet(Set::of);
     }
 
     private int countEntries(RouteTaskStatus status) {

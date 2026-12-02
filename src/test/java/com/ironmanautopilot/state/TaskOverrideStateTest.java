@@ -18,12 +18,20 @@ public final class TaskOverrideStateTest {
 
     @ParameterizedTest
     @MethodSource("transitions")
-    void update_taskOverride_preservesOtherOverridesAndReturnsSameStateWhenRepeated(
+    void update_taskOverride_returnsExpectedState(
         TaskOverrideState initial, UnaryOperator<TaskOverrideState> update, TaskOverrideState expected) {
         TaskOverrideState result = update.apply(initial);
 
         assertEquals(expected, result);
-        assertSame(result, update.apply(result));
+    }
+
+    @ParameterizedTest
+    @MethodSource("transitions")
+    void update_alreadyApplied_returnsSameState(
+        TaskOverrideState initial, UnaryOperator<TaskOverrideState> update, TaskOverrideState updated) {
+        TaskOverrideState result = update.apply(updated);
+
+        assertSame(updated, result);
     }
 
     private static Stream<Arguments> transitions() {

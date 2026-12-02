@@ -8,26 +8,41 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Queue;
 import java.util.stream.Collectors;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.client.callback.ClientThread;
 import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.PluginMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 public final class ShortestPathBridgeTest {
-    private static final Optional<WorldLocation> TARGET = Optional.of(new WorldLocation(3200, 3210, 2));
+    private static final WorldLocation TARGET = new WorldLocation(3200, 3210, 2);
+    private static final WorldLocation REPLACEMENT = new WorldLocation(3201, 3210, 2);
+    private static final WorldPoint PLAYER_START = new WorldPoint(3200, 3200, 2);
 
     private final EventBus eventBus = new EventBus();
     private final Queue<Runnable> clientCallbacks = new ArrayDeque<>();
     private final List<PluginMessage> messages = new ArrayList<>();
-    private final ShortestPathBridge bridge = new ShortestPathBridge(eventBus, clientCallbacks::add);
+    private final ShortestPathBridge bridge = new ShortestPathBridge(eventBus, new ClientThread() {
+        @Override
+        public void invoke(Runnable callback) {
+            if (onClientThread) {
+                callback.run();
+            } else {
+                invokeLater(callback);
+            }
+        }
+
+        @Override
+        public void invokeLater(Runnable callback) {
+            clientCallbacks.add(callback);
+        }
+    });
     private Object currentTarget;
     private boolean respondToGetTarget = true;
+    private boolean onClientThread = true;
 
     @BeforeEach
     void connectShortestPath() {
@@ -35,8 +50,8 @@ public final class ShortestPathBridgeTest {
     }
 
     @Test
-    void syncTarget_enabledWithLocation_publishesPathWithWorldPoint() {
-        bridge.syncTarget(TARGET, true);
+    void publishTarget_location_publishesPathWithWorldPoint() {
+        bridge.publishTarget(TARGET);
 
         assertEquals(1, messages.size());
         PluginMessage message = messages.get(0);
@@ -46,19 +61,19 @@ public final class ShortestPathBridgeTest {
     }
 
     @Test
-    void syncTarget_sameCoordinates_deduplicatesPathMessages() {
-        bridge.syncTarget(TARGET, true);
+    void publishTarget_sameCoordinates_deduplicatesPathMessages() {
+        bridge.publishTarget(TARGET);
 
-        bridge.syncTarget(Optional.of(new WorldLocation(3200, 3210, 2)), true);
+        bridge.publishTarget(new WorldLocation(3200, 3210, 2));
 
         assertEquals(1, messages.size());
     }
 
     @Test
-    void syncTarget_changedCoordinates_replacesPath() {
-        bridge.syncTarget(TARGET, true);
+    void publishTarget_changedCoordinates_replacesPath() {
+        bridge.publishTarget(TARGET);
 
-        bridge.syncTarget(Optional.of(new WorldLocation(3200, 3210, 1)), true);
+        bridge.publishTarget(new WorldLocation(3200, 3210, 1));
 
         assertEquals(2, messages.size());
         PluginMessage message = messages.get(1);
@@ -66,14 +81,12 @@ public final class ShortestPathBridgeTest {
         assertEquals(Map.of("target", new WorldPoint(3200, 3210, 1)), message.getData());
     }
 
-    @ParameterizedTest
-    @ValueSource(booleans = {true, false})
-    void syncTarget_targetMissingOrDisabled_clearsActivePathOnlyOnce(boolean enabled) {
-        bridge.syncTarget(TARGET, true);
-        Optional<WorldLocation> next = enabled ? Optional.empty() : TARGET;
+    @Test
+    void clear_repeatedWithMatchingTarget_clearsActivePathOnlyOnce() {
+        bridge.publishTarget(TARGET);
+        bridge.clear();
 
-        bridge.syncTarget(next, enabled);
-        bridge.syncTarget(next, enabled);
+        bridge.clear();
         runClientCallbacks();
 
         assertEquals(List.of("path", "getTarget", "currentTarget", "clear"), messageNames());
@@ -81,27 +94,27 @@ public final class ShortestPathBridgeTest {
     }
 
     @Test
-    void syncTarget_disabledWithoutActivePath_publishesNothing() {
-        bridge.syncTarget(TARGET, false);
+    void clear_withoutActivePath_publishesNothing() {
+        bridge.clear();
 
         assertTrue(messages.isEmpty());
     }
 
     @Test
     void clear_previousPath_allowsSendingSameTargetAgain() {
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         bridge.clear();
         runClientCallbacks();
         messages.clear();
 
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
 
         assertEquals(List.of("path"), messageNames());
     }
 
     @Test
     void clear_manualDestination_keepsManualPath() {
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         WorldPoint manualTarget = new WorldPoint(3100, 3050, 0);
         clientCallbacks.add(() -> currentTarget = manualTarget);
 
@@ -114,7 +127,7 @@ public final class ShortestPathBridgeTest {
 
     @Test
     void clear_targetQueryUnsupported_keepsPathAndIgnoresLateResponse() {
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         respondToGetTarget = false;
 
         bridge.clear();
@@ -126,13 +139,35 @@ public final class ShortestPathBridgeTest {
     }
 
     @Test
+    void clear_targetReplacedBeforeQuery_skipsTargetQuery() {
+        bridge.publishTarget(TARGET);
+        bridge.clear();
+        bridge.publishTarget(REPLACEMENT);
+
+        runClientCallbacks();
+
+        assertEquals(List.of("path", "path"), messageNames());
+    }
+
+    @Test
+    void clear_consumerStopsBeforeQuery_skipsTargetQuery() {
+        bridge.publishTarget(TARGET);
+        bridge.clear();
+        bridge.onTargetConsumerUnavailable();
+
+        runClientCallbacks();
+
+        assertEquals(List.of("path"), messageNames());
+    }
+
+    @Test
     void clear_replacementPathBeforeResponse_keepsNewPath() {
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         bridge.clear();
         clientCallbacks.remove().run();
         clientCallbacks.remove().run();
 
-        bridge.syncTarget(Optional.of(new WorldLocation(3201, 3210, 2)), true);
+        bridge.publishTarget(REPLACEMENT);
         runClientCallbacks();
 
         assertEquals(List.of("path", "getTarget", "path", "currentTarget"), messageNames());
@@ -141,7 +176,7 @@ public final class ShortestPathBridgeTest {
 
     @Test
     void clear_unrelatedId_ignoresResponse() {
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         respondToGetTarget = false;
         bridge.clear();
         clientCallbacks.remove().run();
@@ -153,8 +188,22 @@ public final class ShortestPathBridgeTest {
     }
 
     @Test
+    void clear_matchingResponseFromForeignNamespace_ignoresResponse() {
+        bridge.publishTarget(TARGET);
+        respondToGetTarget = false;
+        bridge.clear();
+        clientCallbacks.remove().run();
+        clientCallbacks.remove().run();
+        PluginMessage matchingResponse = currentTargetResponse(messages.get(1).getData().get("id"), currentTarget);
+
+        eventBus.post(new PluginMessage("another-plugin", matchingResponse.getName(), matchingResponse.getData()));
+
+        assertEquals(List.of("path", "getTarget", "currentTarget"), messageNames());
+    }
+
+    @Test
     void clear_pathFromAnotherProducerBeforeResponse_leavesNewPathInPlace() {
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         bridge.clear();
         clientCallbacks.remove().run();
         clientCallbacks.remove().run();
@@ -168,13 +217,40 @@ public final class ShortestPathBridgeTest {
     }
 
     @Test
+    void clear_externalClearBeforeResponse_doesNotSendSecondClear() {
+        bridge.publishTarget(TARGET);
+        bridge.clear();
+        clientCallbacks.remove().run();
+        clientCallbacks.remove().run();
+
+        eventBus.post(new PluginMessage("shortestpath", "clear"));
+        runClientCallbacks();
+
+        assertEquals(List.of("path", "getTarget", "clear", "currentTarget"), messageNames());
+    }
+
+    @Test
+    void clear_matchingResponsePostedOffThread_defersHandlingToClientThread() {
+        bridge.publishTarget(TARGET);
+        bridge.clear();
+        clientCallbacks.remove().run();
+        clientCallbacks.remove().run();
+        onClientThread = false;
+
+        clientCallbacks.remove().run();
+
+        assertEquals(List.of("path", "getTarget", "currentTarget"), messageNames());
+        assertEquals(2, clientCallbacks.size());
+    }
+
+    @Test
     void onTargetConsumerAvailable_afterStop_replaysTargetWithoutClearing() {
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         bridge.onTargetConsumerUnavailable();
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
         bridge.onTargetConsumerAvailable();
 
-        bridge.syncTarget(TARGET, true);
+        bridge.publishTarget(TARGET);
 
         assertEquals(List.of("path", "path"), messageNames());
     }
@@ -212,7 +288,7 @@ public final class ShortestPathBridgeTest {
     private static PluginMessage currentTargetResponse(Object requestId, Object target) {
         Map<String, Object> data = target == null
             ? Map.of("id", requestId, "set", false)
-            : Map.of("id", requestId, "set", true, "target", List.of(target));
+            : Map.of("id", requestId, "set", true, "start", PLAYER_START, "target", List.of(target));
         return new PluginMessage("shortestpath", "currentTarget", data);
     }
 }

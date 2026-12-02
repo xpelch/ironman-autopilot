@@ -246,7 +246,7 @@ public final class AccountStateTrackerTest {
         loginAndSync();
         Map<Integer, Integer> items = new HashMap<>(Map.of(ItemID.BRONZE_AXE, 1));
 
-        tracker.onItemContainerChanged(containerId, items);
+        tracker.onItemContainerChanged(containerId, () -> items);
 
         items.clear();
         AccountState current = tracker.onGameTick().orElseThrow();
@@ -261,7 +261,7 @@ public final class AccountStateTrackerTest {
         client.bankOpen = true;
         Map<Integer, Integer> items = Map.of(ItemID.COINS, 200);
 
-        tracker.onItemContainerChanged(InventoryID.BANK, items);
+        tracker.onItemContainerChanged(InventoryID.BANK, () -> items);
 
         AccountState current = tracker.onGameTick().orElseThrow();
         assertEquals(200, current.getBankQuantity(ItemID.COINS));
@@ -275,7 +275,9 @@ public final class AccountStateTrackerTest {
         bankCacheStore.save(cachedBank);
         AccountState first = loginAndSync();
 
-        tracker.onItemContainerChanged(InventoryID.BANK, Map.of());
+        tracker.onItemContainerChanged(InventoryID.BANK, () -> {
+            throw new AssertionError("Closed bank slots should not be read");
+        });
 
         assertTrue(tracker.onGameTick().isEmpty());
         assertSame(first, tracker.getCurrentState());
@@ -288,7 +290,7 @@ public final class AccountStateTrackerTest {
         loginAndSync();
         client.bankOpen = true;
 
-        tracker.onItemContainerChanged(InventoryID.BANK, Map.of());
+        tracker.onItemContainerChanged(InventoryID.BANK, Map::of);
 
         AccountState current = tracker.onGameTick().orElseThrow();
         assertEquals(0, current.getBankQuantity(ItemID.COINS));
@@ -300,7 +302,7 @@ public final class AccountStateTrackerTest {
     void onItemContainerChanged_unrelatedContainer_keepsSnapshotClean() {
         AccountState first = loginAndSync();
 
-        tracker.onItemContainerChanged(InventoryID.TRADEOFFER, Map.of(ItemID.COINS, 5));
+        tracker.onItemContainerChanged(InventoryID.TRADEOFFER, () -> Map.of(ItemID.COINS, 5));
 
         assertTrue(tracker.onGameTick().isEmpty());
         assertSame(first, tracker.getCurrentState());
@@ -410,7 +412,7 @@ public final class AccountStateTrackerTest {
         loginAndSync();
         tracker.onLoggedOut();
 
-        tracker.onItemContainerChanged(InventoryID.BANK, Map.of(ItemID.COINS, 5));
+        tracker.onItemContainerChanged(InventoryID.BANK, () -> Map.of(ItemID.COINS, 5));
 
         assertEquals(BankSnapshot.empty(), bankCacheStore.load());
         assertTrue(tracker.onGameTick().isEmpty());

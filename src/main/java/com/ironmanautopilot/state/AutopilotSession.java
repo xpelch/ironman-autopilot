@@ -7,6 +7,7 @@ import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.TaskStepCursor;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.WorldLocation;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -229,7 +230,12 @@ public final class AutopilotSession {
 
     private void syncNavigationTarget(AutopilotSnapshot snapshot) {
         navigationReplayPending = false;
-        navigationTargets.syncTarget(snapshot.getNavigationTarget(), shortestPathEnabled);
+        Optional<WorldLocation> target = snapshot.getNavigationTarget();
+        if (shortestPathEnabled && target.isPresent()) {
+            navigationTargets.publishTarget(target.orElseThrow());
+        } else {
+            navigationTargets.clear();
+        }
     }
 
     public static final class RuntimeCollaborators {

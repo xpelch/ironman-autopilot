@@ -1,7 +1,6 @@
 package com.ironmanautopilot.overlay;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,7 +30,7 @@ final class TrackedEntityIndex<Entity> {
         }
     }
 
-    List<Entity> findByDistinctIds(Collection<Integer> entityIds) {
+    List<Entity> findByIds(Set<Integer> entityIds) {
         if (entityIds.isEmpty()) {
             return List.of();
         }
@@ -50,7 +49,7 @@ final class TrackedEntityIndex<Entity> {
     }
 
     List<Entity> snapshot() {
-        return findByDistinctIds(entitiesById.keySet());
+        return findByIds(entitiesById.keySet());
     }
 
     void clear() {

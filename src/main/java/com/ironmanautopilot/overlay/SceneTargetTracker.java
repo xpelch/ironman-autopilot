@@ -8,8 +8,8 @@ import net.runelite.api.Tile;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
 
-import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public final class SceneTargetTracker {
     private final TrackedEntityIndex<NPC> npcs;
@@ -50,12 +50,12 @@ public final class SceneTargetTracker {
         }
     }
 
-    public List<NPC> findNpcs(Collection<Integer> distinctNpcIds) {
-        return npcs.findByDistinctIds(distinctNpcIds);
+    public List<NPC> findNpcs(Set<Integer> npcIds) {
+        return npcs.findByIds(npcIds);
     }
 
-    public List<TileObject> findObjects(Collection<Integer> distinctObjectIds) {
-        return objects.findByDistinctIds(distinctObjectIds);
+    public List<TileObject> findObjects(Set<Integer> objectIds) {
+        return objects.findByIds(objectIds);
     }
 
     public void onRegionLoading() {

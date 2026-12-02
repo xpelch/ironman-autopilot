@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
@@ -100,40 +101,32 @@ public final class AccountStateTracker {
         }
     }
 
-    public void onItemContainerChanged(int containerId, Map<Integer, Integer> items) {
+    public void onItemContainerChanged(int containerId, Supplier<Map<Integer, Integer>> itemsSupplier) {
         if (!sessionActive) {
             return;
         }
 
         switch (containerId) {
             case InventoryID.INV:
-                if (!inventory.equals(items)) {
-                    inventory = Map.copyOf(items);
+                Map<Integer, Integer> inventoryItems = itemsSupplier.get();
+                if (!inventory.equals(inventoryItems)) {
+                    inventory = Map.copyOf(inventoryItems);
                     dirty = true;
                 }
                 break;
             case InventoryID.WORN:
-                if (!equipment.equals(items)) {
-                    equipment = Map.copyOf(items);
+                Map<Integer, Integer> equipmentItems = itemsSupplier.get();
+                if (!equipment.equals(equipmentItems)) {
+                    equipment = Map.copyOf(equipmentItems);
                     dirty = true;
                 }
                 break;
             case InventoryID.BANK:
-                if (clientReader.isBankOpen()) {
-                    saveBankSnapshot(items);
-                }
+                syncBankIfOpen(() -> Optional.of(itemsSupplier.get()));
                 break;
             default:
                 break;
         }
-    }
-
-    public static boolean isTrackedContainer(int containerId) {
-        return containerId == InventoryID.INV || containerId == InventoryID.WORN || containerId == InventoryID.BANK;
-    }
-
-    public boolean isSessionActive() {
-        return sessionActive;
     }
 
     public void markTaskCompleted(String taskId) {
@@ -216,9 +209,7 @@ public final class AccountStateTracker {
         catalog.getReferencedVarpIds().forEach(varpId -> varps.put(varpId, clientReader.getVarpValue(varpId)));
         inventory = clientReader.readItemContainer(InventoryID.INV).map(Map::copyOf).orElseGet(Map::of);
         equipment = clientReader.readItemContainer(InventoryID.WORN).map(Map::copyOf).orElseGet(Map::of);
-        if (clientReader.isBankOpen()) {
-            clientReader.readItemContainer(InventoryID.BANK).ifPresent(this::saveBankSnapshot);
-        }
+        syncBankIfOpen(() -> clientReader.readItemContainer(InventoryID.BANK));
 
         fullSyncPending = false;
     }
@@ -241,6 +232,12 @@ public final class AccountStateTracker {
         profile.bankCacheStore.save(snapshot);
         bank = snapshot;
         dirty = true;
+    }
+
+    private void syncBankIfOpen(Supplier<Optional<Map<Integer, Integer>>> itemsSupplier) {
+        if (clientReader.isBankOpen()) {
+            itemsSupplier.get().ifPresent(this::saveBankSnapshot);
+        }
     }
 
     private void saveOverrides(TaskOverrideState state) {

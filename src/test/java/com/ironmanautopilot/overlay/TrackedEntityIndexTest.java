@@ -27,22 +27,22 @@ public final class TrackedEntityIndexTest {
 
         assertEquals(
                 npcId == NpcID.GOBLIN ? List.of() : List.of("nearby"),
-                index.findByDistinctIds(List.of(npcId)));
+                index.findByIds(Set.of(npcId)));
     }
 
     @Test
     void remove_sameIdDifferentEntities_removesOnlyDespawnedEntity() {
         index.add(BANKER, "first");
         index.add(BANKER, "second");
-        assertEquals(Set.of("first", "second"), Set.copyOf(index.findByDistinctIds(List.of(BANKER))));
+        assertEquals(Set.of("first", "second"), Set.copyOf(index.findByIds(Set.of(BANKER))));
 
         index.remove(BANKER, "first");
 
-        assertEquals(List.of("second"), index.findByDistinctIds(List.of(BANKER)));
+        assertEquals(List.of("second"), index.findByIds(Set.of(BANKER)));
     }
 
     @Test
-    void findByDistinctIds_stepWithRepeatedIds_preservesFirstRequestedIdOrder() {
+    void findByIds_stepWithRepeatedIds_preservesFirstRequestedIdOrder() {
         index.add(NpcID.BOB, "shopkeeper");
         index.add(BANKER, "banker");
         index.add(BANKER, "banker");
@@ -50,7 +50,7 @@ public final class TrackedEntityIndexTest {
         StepDefinition step = StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to a guide")
                 .npcIds(List.of(BANKER, NpcID.GOBLIN, NpcID.BOB, BANKER)).build();
 
-        List<String> matches = index.findByDistinctIds(step.getNpcIds());
+        List<String> matches = index.findByIds(step.getNpcIds());
 
         assertEquals(List.of("banker", "shopkeeper"), matches);
     }
@@ -73,8 +73,8 @@ public final class TrackedEntityIndexTest {
 
         index.clear();
 
-        assertTrue(index.findByDistinctIds(List.of(NpcID.BOB, BANKER)).isEmpty());
+        assertTrue(index.findByIds(Set.of(NpcID.BOB, BANKER)).isEmpty());
         index.add(BANKER, "new banker");
-        assertEquals(List.of("new banker"), index.findByDistinctIds(List.of(BANKER)));
+        assertEquals(List.of("new banker"), index.findByIds(Set.of(BANKER)));
     }
 }

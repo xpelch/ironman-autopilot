@@ -63,7 +63,7 @@ final class OverlaySessionFixture {
 
     void syncBank(Map<Integer, Integer> items) {
         reader.bankOpen = true;
-        tracker.onItemContainerChanged(InventoryID.BANK, items);
+        tracker.onItemContainerChanged(InventoryID.BANK, () -> items);
         session.onGameTick();
     }
 

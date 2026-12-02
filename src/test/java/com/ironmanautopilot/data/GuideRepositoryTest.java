@@ -63,7 +63,7 @@ public final class GuideRepositoryTest {
             catalog.getAllTasks().stream().map(TaskDefinition::getId).collect(Collectors.toList()));
         assertEquals(Quest.WATERFALL_QUEST, waterfall.getQuest());
         assertEquals(QuestState.FINISHED, waterfall.getState());
-        assertEquals(List.of(NpcID.ARDY_TWOPINTS_DIARY), claimCloak.getNpcIds());
+        assertEquals(Set.of(NpcID.ARDY_TWOPINTS_DIARY), claimCloak.getNpcIds());
         assertEquals(Optional.of(new WorldLocation(2574, 3323, 0)), claimCloak.getWorldPoint());
         assertEquals(
             Set.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, VarbitID.ARDOUGNE_EASY_REWARD, VarbitID.FAIRY2_QUEENCURE_QUEST),

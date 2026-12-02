@@ -56,9 +56,9 @@ final class SceneTargetTrackerTest {
 
         tracker.seed(world);
 
-        assertEquals(List.of(trackedNpc), tracker.findNpcs(List.of(TRACKED_NPC, OTHER_NPC)));
+        assertEquals(List.of(trackedNpc), tracker.findNpcs(Set.of(TRACKED_NPC, OTHER_NPC)));
         assertEquals(Set.of(groundBooth, upperBooth, bridgeBooth),
-            Set.copyOf(tracker.findObjects(List.of(TRACKED_OBJECT, OTHER_OBJECT))));
+            Set.copyOf(tracker.findObjects(Set.of(TRACKED_OBJECT, OTHER_OBJECT))));
     }
 
     @ParameterizedTest
@@ -70,9 +70,9 @@ final class SceneTargetTrackerTest {
 
         tracker.onNpcChanged(npc, TRACKED_NPC);
 
-        assertEquals(List.of(), tracker.findNpcs(List.of(TRACKED_NPC)));
+        assertEquals(List.of(), tracker.findNpcs(Set.of(TRACKED_NPC)));
         List<NPC> expected = newNpcId == TRANSFORMED_NPC ? List.of(npc) : List.of();
-        assertEquals(expected, tracker.findNpcs(List.of(newNpcId)));
+        assertEquals(expected, tracker.findNpcs(Set.of(newNpcId)));
     }
 
     @Test
@@ -86,14 +86,14 @@ final class SceneTargetTrackerTest {
         tracker.onNpcSpawned(movedOutOfScene);
         tracker.onTileObjectSpawned(object(TRACKED_OBJECT));
         tracker.onRegionLoading();
-        assertEquals(List.of(), tracker.findNpcs(List.of(TRACKED_NPC)));
-        assertEquals(List.of(), tracker.findObjects(List.of(TRACKED_OBJECT)));
+        assertEquals(List.of(), tracker.findNpcs(Set.of(TRACKED_NPC)));
+        assertEquals(List.of(), tracker.findObjects(Set.of(TRACKED_OBJECT)));
         tracker.onNpcDespawned(despawned);
         tracker.onNpcSpawned(replacement);
 
         tracker.onRegionLoaded(world(Map.of(4, survivor, 9, replacement), new Tile[0][][]));
 
-        assertEquals(Set.of(survivor, replacement), Set.copyOf(tracker.findNpcs(List.of(TRACKED_NPC))));
+        assertEquals(Set.of(survivor, replacement), Set.copyOf(tracker.findNpcs(Set.of(TRACKED_NPC))));
     }
 
     private static WorldView world(Map<Integer, NPC> npcs, Tile[][][] tiles) {

@@ -71,8 +71,7 @@ public final class AutopilotSessionTest {
         session.onGameTick();
 
         assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
-        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
-        assertEquals(List.of(true), navigation.enabledValues);
+        assertEquals(List.of(DESTINATION), navigation.targets);
     }
 
     @Test
@@ -95,7 +94,7 @@ public final class AutopilotSessionTest {
         session.onGameTick();
 
         assertSame(before, snapshot(session));
-        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(DESTINATION), navigation.targets);
     }
 
     @Test
@@ -108,7 +107,8 @@ public final class AutopilotSessionTest {
         session.onGameTick();
 
         assertEquals(Optional.of(NOTE), snapshot(session).getActiveStep());
-        assertEquals(List.of(Optional.of(DESTINATION), Optional.empty(), Optional.empty()), navigation.targets);
+        assertEquals(List.of(DESTINATION), navigation.targets);
+        assertEquals(2, navigation.clearCalls);
     }
 
     @Test
@@ -226,8 +226,8 @@ public final class AutopilotSessionTest {
 
         session.configure(PRIMARY_ROUTE, false);
 
-        assertEquals(List.of(Optional.of(DESTINATION), Optional.of(DESTINATION)), navigation.targets);
-        assertEquals(List.of(true, false), navigation.enabledValues);
+        assertEquals(List.of(DESTINATION), navigation.targets);
+        assertEquals(1, navigation.clearCalls);
         assertEquals(Optional.of(DESTINATION), snapshot(session).getNavigationTarget());
     }
 
@@ -239,7 +239,7 @@ public final class AutopilotSessionTest {
         session.configure(PRIMARY_ROUTE, true);
 
         assertSame(before, snapshot(session));
-        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(DESTINATION), navigation.targets);
     }
 
     @Test
@@ -251,8 +251,7 @@ public final class AutopilotSessionTest {
         session.onTargetConsumerAvailable();
 
         assertSame(before, snapshot(session));
-        assertEquals(List.of(Optional.of(DESTINATION), Optional.of(DESTINATION)), navigation.targets);
-        assertEquals(List.of(true, true), navigation.enabledValues);
+        assertEquals(List.of(DESTINATION, DESTINATION), navigation.targets);
         assertEquals(0, navigation.clearCalls);
     }
 
@@ -263,7 +262,8 @@ public final class AutopilotSessionTest {
 
         session.onTargetConsumerAvailable();
 
-        assertEquals(List.of(true, false), navigation.enabledValues);
+        assertEquals(List.of(DESTINATION), navigation.targets);
+        assertEquals(1, navigation.clearCalls);
     }
 
     @Test
@@ -273,12 +273,25 @@ public final class AutopilotSessionTest {
         client.loggedIn = false;
         session.onTargetConsumerAvailable();
         session.onGameTick();
-        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(DESTINATION), navigation.targets);
         client.loggedIn = true;
 
         session.onGameTick();
 
-        assertEquals(List.of(Optional.of(DESTINATION), Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(DESTINATION, DESTINATION), navigation.targets);
+    }
+
+    @Test
+    void onGameTick_consumerStopsDuringLoading_doesNotReplayTargetWhenLoggedIn() {
+        loginAndSync();
+        client.loggedIn = false;
+        session.onTargetConsumerAvailable();
+        session.onTargetConsumerUnavailable();
+        client.loggedIn = true;
+
+        session.onGameTick();
+
+        assertEquals(List.of(DESTINATION), navigation.targets);
     }
 
     @ParameterizedTest
@@ -306,7 +319,8 @@ public final class AutopilotSessionTest {
         session.rewindStepCursor();
 
         assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
-        assertEquals(List.of(Optional.of(DESTINATION), Optional.empty(), Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(DESTINATION, DESTINATION), navigation.targets);
+        assertEquals(1, navigation.clearCalls);
     }
 
     @ParameterizedTest
@@ -333,7 +347,7 @@ public final class AutopilotSessionTest {
 
         assertTrue(session.getLatestSnapshot().isEmpty());
         assertTrue(session.getCurrentAccountState().getPlayerLocation().isEmpty());
-        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(DESTINATION), navigation.targets);
         assertEquals(1, navigation.clearCalls);
     }
 
@@ -403,14 +417,12 @@ public final class AutopilotSessionTest {
     }
 
     private static final class RecordingNavigationTargets implements NavigationTargetSink {
-        private final List<Optional<WorldLocation>> targets = new ArrayList<>();
-        private final List<Boolean> enabledValues = new ArrayList<>();
+        private final List<WorldLocation> targets = new ArrayList<>();
         private int clearCalls;
 
         @Override
-        public void syncTarget(Optional<WorldLocation> target, boolean enabled) {
+        public void publishTarget(WorldLocation target) {
             targets.add(target);
-            enabledValues.add(enabled);
         }
 
         @Override

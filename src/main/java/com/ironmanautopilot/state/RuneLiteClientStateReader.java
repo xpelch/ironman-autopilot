@@ -33,8 +33,8 @@ public final class RuneLiteClientStateReader implements ClientStateReader {
 
     @Override
     public boolean isBankOpen() {
-        Widget bankItems = client.getWidget(InterfaceID.Bankmain.ITEMS);
-        return bankItems != null && !bankItems.isHidden();
+        Widget bankWindow = client.getWidget(InterfaceID.Bankmain.UNIVERSE);
+        return bankWindow != null && !bankWindow.isHidden();
     }
 
     @Override
