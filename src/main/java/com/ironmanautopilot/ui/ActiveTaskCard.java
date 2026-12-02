@@ -120,7 +120,6 @@ final class ActiveTaskCard extends JPanel {
 
         if (task.getSteps().size() > COLLAPSIBLE_STEP_COUNT) {
             JButton toggle = toggle("Steps", null, stepsExpanded);
-            toggle.setForeground(OSRS_TEXT);
             toggle.addActionListener(event -> {
                 stepsExpanded = !stepsExpanded;
                 onDisclosureChanged();
@@ -310,7 +309,12 @@ final class ActiveTaskCard extends JPanel {
     }
 
     private static JButton toggle(String text, Icon leading, boolean expanded) {
-        return disclosure(text, leading, icon(chevron(expanded, OSRS_MUTED)));
+        OsrsShadowLabel title = small(text, leading == null ? OSRS_TEXT : OSRS_GREEN);
+        title.setIcon(leading);
+        title.setIconTextGap(ICON_GAP);
+        JButton button = disclosure(title, icon(chevron(expanded, OSRS_MUTED)));
+        button.getAccessibleContext().setAccessibleName(text);
+        return button;
     }
 
     private void onDisclosureChanged() {

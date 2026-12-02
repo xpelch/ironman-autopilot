@@ -134,30 +134,20 @@ final class SidebarStyle {
         return button;
     }
 
-    static JButton disclosure(String text, Icon leading, JComponent trailing) {
+    static JButton disclosure(JLabel title, JComponent trailing) {
         JButton button = new JButton() {
             @Override
             public Dimension getMaximumSize() {
                 return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
             }
-
-            @Override
-            public void doLayout() {
-                int width = trailing.getPreferredSize().width;
-                trailing.setBounds(getWidth() - width - 4, 0, width, getHeight());
-                trailing.doLayout();
-            }
         };
         button.setUI(new BasicButtonUI());
-        button.setText(text);
-        button.setFont(smallFont());
-        button.setIcon(leading);
-        button.setHorizontalAlignment(SwingConstants.LEFT);
-        button.setIconTextGap(ICON_GAP);
-        button.setForeground(OSRS_GREEN);
+        button.setLayout(new BorderLayout(ICON_GAP, 0));
+        button.setOpaque(true);
         button.setBackground(STONE_DISCLOSURE);
-        button.setBorder(new EmptyBorder(3, 4, 3, 8 + trailing.getPreferredSize().width));
-        button.add(trailing);
+        button.setBorder(new EmptyBorder(3, 4, 3, 4));
+        button.add(title, BorderLayout.CENTER);
+        button.add(trailing, BorderLayout.EAST);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setAlignmentX(Component.LEFT_ALIGNMENT);
         return button;

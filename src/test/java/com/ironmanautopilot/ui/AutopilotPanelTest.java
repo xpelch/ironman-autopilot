@@ -3,6 +3,7 @@ package com.ironmanautopilot.ui;
 import static com.ironmanautopilot.TestFixtures.task;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.button;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.find;
+import static com.ironmanautopilot.testsupport.SwingTestComponents.hasButtonName;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.hasLabel;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.suggestionCard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -39,6 +40,8 @@ import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
+import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
@@ -73,6 +76,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 final class AutopilotPanelTest {
     private static final String MAIN_ROUTE = "main";
     private static final String OTHER_ROUTE = "other";
+    private static final String CHAPTER_TITLE = "Chapter 1: Early Game Foundation and Long Wrapped Header";
     private static final String QUICK_TASK = "coins";
     private static final String AFK_TASK = "afk";
     private static final String ALMOST_TASK = "almost";
@@ -327,9 +331,7 @@ final class AutopilotPanelTest {
             AutopilotPanel panel = panel();
             SessionViewSnapshot synced = view(MAIN_ROUTE, account().build());
             panel.updateState(synced);
-            find(panel, AbstractButton.class, button ->
-                "Starter chapter".equals(button.getAccessibleContext().getAccessibleName()))
-                .orElseThrow().doClick(0);
+            click(panel, CHAPTER_TITLE);
             click(panel, "1/1 prerequisites met");
             assertTrue(find(panel, JLabel.class, label -> "Task almost".equals(label.getText())).isPresent());
             assertTrue(hasLabel(panel, "Thieving 5"));
@@ -451,6 +453,33 @@ final class AutopilotPanelTest {
     }
 
     @Test
+    void layoutAndPaint_allViewsUnderRuneLiteLaf_completesWithPositiveSizes() throws Exception {
+        withRuneLiteLookAndFeel(() -> {
+            AutopilotPanel panel = panel();
+            assertLayoutsAndPaints(panel);
+
+            panel.updateState(new SessionViewSnapshot(SessionPhase.SYNCING, Optional.empty(), account().build()));
+            assertLayoutsAndPaints(panel);
+
+            AccountState owned = account().inventoryItems(Map.of(ItemID.COINS, 500)).build();
+            panel.updateState(view(MAIN_ROUTE, owned));
+            assertLayoutsAndPaints(panel);
+
+            click(panel, CHAPTER_TITLE);
+            click(panel, "1/1 prerequisites met");
+            click(panel, "All items ready (1/1)");
+            assertLayoutsAndPaints(panel);
+
+            panel.updateState(view(OTHER_ROUTE, account().manualCompletedTaskIds(Set.of(QUEST_TASK)).build()));
+            assertLayoutsAndPaints(panel);
+
+            panel.showSuggestionsTab();
+            click(panel, "Filters");
+            assertLayoutsAndPaints(panel);
+        });
+    }
+
+    @Test
     void clickStartTask_readySuggestion_focusesAndReturnsToAutopilot() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
@@ -550,9 +579,7 @@ final class AutopilotPanelTest {
             AutopilotPanel panel = panel();
             panel.updateState(view(MAIN_ROUTE, state));
             assertTrue(find(panel, JLabel.class, label -> "Task almost".equals(label.getText())).isEmpty());
-            find(panel, AbstractButton.class, button ->
-                "Starter chapter".equals(button.getAccessibleContext().getAccessibleName()))
-                .orElseThrow().doClick(0);
+            click(panel, CHAPTER_TITLE);
 
             JLabel task = find(panel, JLabel.class, label -> "Task almost".equals(label.getText())).orElseThrow();
             JPopupMenu menu = ((JComponent) task.getParent()).getComponentPopupMenu();
@@ -650,6 +677,24 @@ final class AutopilotPanelTest {
         }
     }
 
+    private static void assertLayoutsAndPaints(AutopilotPanel panel) {
+        Dimension minimum = panel.getMinimumSize();
+        Dimension preferred = panel.getPreferredSize();
+        panel.getMaximumSize();
+        assertTrue(minimum.width > 0 && minimum.height > 0, "minimum=" + minimum);
+        assertTrue(preferred.width > 0 && preferred.height > 0, "preferred=" + preferred);
+
+        panel.setSize(PluginPanel.PANEL_WIDTH, 600);
+        layout(panel);
+        BufferedImage canvas = new BufferedImage(PluginPanel.PANEL_WIDTH, 600, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = canvas.createGraphics();
+        try {
+            panel.paint(graphics);
+        } finally {
+            graphics.dispose();
+        }
+    }
+
     private static void layout(Container container) {
         container.doLayout();
         for (Component component : container.getComponents()) {
@@ -730,7 +775,7 @@ final class AutopilotPanelTest {
                 .quest(Quest.WATERFALL_QUEST).build()))
             .build();
         RouteDefinition first = RouteDefinition.builder(MAIN_ROUTE, "Early route", "Test data")
-            .chapters(List.of(new ChapterDefinition("starter", "Starter chapter", List.of(QUICK_TASK, ALMOST_TASK))))
+            .chapters(List.of(new ChapterDefinition("starter", CHAPTER_TITLE, List.of(QUICK_TASK, ALMOST_TASK))))
             .build();
         RouteDefinition second = RouteDefinition.builder(OTHER_ROUTE, "Quest route", "Test data")
             .chapters(List.of(new ChapterDefinition("questing", "Questing", List.of(QUEST_TASK))))
@@ -749,7 +794,7 @@ final class AutopilotPanelTest {
     }
 
     private static boolean hasButton(AutopilotPanel panel, String text) {
-        return find(panel, AbstractButton.class, button -> text.equals(button.getText())).isPresent();
+        return find(panel, AbstractButton.class, button -> hasButtonName(button, text)).isPresent();
     }
 
     private static void click(AutopilotPanel panel, String text) {

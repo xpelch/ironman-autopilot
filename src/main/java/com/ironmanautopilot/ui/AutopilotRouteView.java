@@ -158,13 +158,14 @@ final class AutopilotRouteView extends JPanel {
         trailing.add(Box.createHorizontalStrut(ICON_GAP));
         trailing.add(icon(chevron(expanded, OSRS_MUTED)));
 
-        JButton header = disclosure("", null, trailing);
-        header.setForeground(OSRS_ORANGE);
-        header.setFont(boldFont());
+        OsrsShadowLabel title = label("", OSRS_ORANGE);
+        title.setFont(boldFont());
+        JButton header = disclosure(title, trailing);
         header.setBorder(new CompoundBorder(
             new OsrsBevelBorder(OsrsBevelBorder.Mode.RAISED), header.getBorder()));
-        int titleWidth = BODY_WIDTH - header.getInsets().left - header.getInsets().right - 2;
-        header.setText(HtmlText.wrap(chapter.getTitle(), titleWidth, header.getFontMetrics(header.getFont())));
+        int titleWidth = BODY_WIDTH - header.getInsets().left - header.getInsets().right
+            - ICON_GAP - trailing.getPreferredSize().width - 2;
+        wrapped(chapter.getTitle(), title, titleWidth);
         header.getAccessibleContext().setAccessibleName(chapter.getTitle());
         header.addActionListener(event -> toggleChapter(chapter.getChapterId()));
         accordion.add(header);

@@ -14,8 +14,13 @@ public final class SwingTestComponents {
     }
 
     public static AbstractButton button(Container root, String text) {
-        return find(root, AbstractButton.class, button -> text.equals(button.getText()))
+        return find(root, AbstractButton.class, button -> hasButtonName(button, text))
             .orElseThrow(() -> new AssertionError("No visible button " + text));
+    }
+
+    public static boolean hasButtonName(AbstractButton button, String text) {
+        return text.equals(button.getText())
+            || text.equals(button.getAccessibleContext().getAccessibleName());
     }
 
     public static boolean hasLabel(Container root, String text) {
