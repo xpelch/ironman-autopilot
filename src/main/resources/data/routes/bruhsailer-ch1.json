@@ -1,0 +1,16 @@
+{
+  "id": "bruhsailer-ch1",
+  "name": "BRUHsailer Chapter 1",
+  "source": "BRUHsailer Ironman Guide",
+  "chapters": [
+    {
+      "id": "ch1-start",
+      "title": "Early Quests and Transportation",
+      "taskIds": [
+        "quest_waterfall",
+        "unlock_ardougne_cloak_1",
+        "unlock_fairy_rings"
+      ]
+    }
+  ]
+}

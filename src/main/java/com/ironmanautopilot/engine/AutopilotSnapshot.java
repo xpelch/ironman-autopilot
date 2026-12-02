@@ -1,0 +1,96 @@
+package com.ironmanautopilot.engine;
+
+import com.ironmanautopilot.model.RouteDefinition;
+import com.ironmanautopilot.model.StepDefinition;
+import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.WorldLocation;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import lombok.Getter;
+
+@Getter
+public final class AutopilotSnapshot {
+    static final int NO_ACTIVE_STEP = -1;
+
+    private final RouteDefinition route;
+    private final List<RouteTaskEntry> routeEntries;
+    private final int completedCount;
+    private final int skippedCount;
+    private final Optional<TaskDefinition> activeTask;
+    private final boolean usingFocusedTask;
+    private final Optional<StepDefinition> activeStep;
+    private final int activeStepIndex;
+    private final List<MissingItem> missingItems;
+
+    private AutopilotSnapshot(Builder builder) {
+        route = builder.route;
+        routeEntries = List.copyOf(builder.routeEntries);
+        completedCount = countEntries(RouteTaskStatus.COMPLETED);
+        skippedCount = countEntries(RouteTaskStatus.SKIPPED);
+        activeTask = builder.activeTask;
+        usingFocusedTask = builder.usingFocusedTask;
+        activeStepIndex = builder.activeStepIndex;
+        activeStep = activeStepIndex == NO_ACTIVE_STEP ? Optional.empty()
+                                                       : activeTask.map(task -> task.getSteps().get(activeStepIndex));
+        missingItems = List.copyOf(builder.missingItems);
+    }
+
+    public int getTotalCount() {
+        return routeEntries.size();
+    }
+
+    public boolean isRouteCompleted() {
+        return completedCount + skippedCount == getTotalCount();
+    }
+
+    public Optional<WorldLocation> getNavigationTarget() {
+        return activeStep.flatMap(StepDefinition::getWorldPoint);
+    }
+
+    public List<Integer> getHighlightNpcIds() {
+        return activeStep.map(StepDefinition::getNpcIds).orElseGet(List::of);
+    }
+
+    public List<Integer> getHighlightObjectIds() {
+        return activeStep.map(StepDefinition::getObjectIds).orElseGet(List::of);
+    }
+
+    private int countEntries(RouteTaskStatus status) {
+        return (int) routeEntries.stream().filter(entry -> entry.getStatus() == status).count();
+    }
+
+    static final class Builder {
+        private final RouteDefinition route;
+        private final List<RouteTaskEntry> routeEntries;
+        private final Optional<TaskDefinition> activeTask;
+        private boolean usingFocusedTask;
+        private int activeStepIndex = NO_ACTIVE_STEP;
+        private List<MissingItem> missingItems = List.of();
+
+        Builder(RouteDefinition route, List<RouteTaskEntry> routeEntries, Optional<TaskDefinition> activeTask) {
+            this.route = Objects.requireNonNull(route, "route");
+            this.routeEntries = Objects.requireNonNull(routeEntries, "routeEntries");
+            this.activeTask = Objects.requireNonNull(activeTask, "activeTask");
+        }
+
+        Builder usingFocusedTask(boolean usingFocusedTask) {
+            this.usingFocusedTask = usingFocusedTask;
+            return this;
+        }
+
+        Builder activeStepIndex(int activeStepIndex) {
+            this.activeStepIndex = activeStepIndex;
+            return this;
+        }
+
+        Builder missingItems(List<MissingItem> missingItems) {
+            this.missingItems = Objects.requireNonNull(missingItems, "missingItems");
+            return this;
+        }
+
+        AutopilotSnapshot build() {
+            return new AutopilotSnapshot(this);
+        }
+    }
+}

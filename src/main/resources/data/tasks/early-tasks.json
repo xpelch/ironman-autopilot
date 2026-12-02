@@ -1,0 +1,70 @@
+[
+  {
+    "id": "quest_waterfall",
+    "title": "Complete Waterfall Quest",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 25,
+    "impactWeight": 90,
+    "prerequisites": { "type": "ALL_OF", "conditions": [] },
+    "completion": { "type": "QUEST", "quest": "WATERFALL_QUEST", "state": "FINISHED" },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Open Waterfall Quest in Quest Helper and follow it through to completion.",
+        "quest": "WATERFALL_QUEST"
+      }
+    ]
+  },
+  {
+    "id": "unlock_ardougne_cloak_1",
+    "title": "Unlock Ardougne Cloak 1",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 20,
+    "impactWeight": 95,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        { "type": "QUEST", "quest": "BIOHAZARD", "state": "FINISHED" },
+        { "type": "QUEST", "quest": "RUNE_MYSTERIES", "state": "FINISHED" },
+        { "type": "SKILL", "skill": "THIEVING", "level": 5 }
+      ]
+    },
+    "completion": { "type": "VARBIT", "varbitId": 4458, "minValue": 1 },
+    "recommendedItems": [{ "itemId": 995, "quantity": 500, "label": "Coins" }],
+    "steps": [
+      {
+        "type": "WITHDRAW_BANK",
+        "description": "Bring 500 coins for the diary.",
+        "items": [{ "itemId": 995, "quantity": 500 }]
+      },
+      {
+        "type": "NOTE",
+        "description": "Complete the Ardougne Easy Diary tasks. Use the diary in Quest Helper to track them."
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Claim Ardougne Cloak 1 from Two-pints at the Flying Horse Inn.",
+        "npcIds": [5519],
+        "worldPoint": { "x": 2574, "y": 3323, "plane": 0 }
+      }
+    ]
+  },
+  {
+    "id": "unlock_fairy_rings",
+    "title": "Unlock Fairy Rings",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 15,
+    "impactWeight": 100,
+    "prerequisites": { "type": "QUEST", "quest": "FAIRYTALE_I__GROWING_PAINS", "state": "FINISHED" },
+    "completion": { "type": "VARBIT", "varbitId": 2326, "minValue": 40 },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Follow Fairytale II in Quest Helper until the Fairy Godfather grants access to the fairy rings."
+      }
+    ]
+  }
+]

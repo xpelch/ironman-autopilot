@@ -1,0 +1,53 @@
+package com.ironmanautopilot.data;
+
+import com.ironmanautopilot.model.Requirement;
+import com.ironmanautopilot.model.TaskCompletedRequirement;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+final class GuideRequirements {
+    private GuideRequirements() {
+    }
+
+    static List<Requirement> flatten(Requirement root) {
+        List<Requirement> requirements = new ArrayList<>();
+        Deque<Requirement> pending = new ArrayDeque<>();
+        pending.add(root);
+
+        while (!pending.isEmpty()) {
+            Requirement requirement = pending.removeFirst();
+            requirements.add(requirement);
+            pending.addAll(requirement.getConditions());
+        }
+
+        return requirements;
+    }
+
+    static Set<String> taskDependencies(Requirement root) {
+        return flatten(root).stream()
+            .filter(TaskCompletedRequirement.class::isInstance)
+            .map(TaskCompletedRequirement.class::cast)
+            .map(TaskCompletedRequirement::getTaskId)
+            .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    static Map<String, Set<String>> dependentsByTask(Map<String, Set<String>> dependenciesByTask) {
+        Map<String, Set<String>> dependentsByTask = new LinkedHashMap<>();
+        dependenciesByTask.keySet().forEach(taskId -> dependentsByTask.put(taskId, new LinkedHashSet<>()));
+
+        dependenciesByTask.forEach((taskId, dependencies) -> {
+            for (String dependency : dependencies) {
+                dependentsByTask.get(dependency).add(taskId);
+            }
+        });
+
+        return dependentsByTask;
+    }
+}

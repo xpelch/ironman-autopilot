@@ -1,0 +1,125 @@
+package com.ironmanautopilot.model;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import lombok.Getter;
+import net.runelite.api.Quest;
+import net.runelite.api.Skill;
+
+@Getter
+public final class StepDefinition {
+    private final StepType type;
+    private final String description;
+    private final Optional<WorldLocation> worldPoint;
+    private final int radius;
+    private final List<Integer> npcIds;
+    private final List<String> dialogHints;
+    private final List<Integer> objectIds;
+    private final Optional<String> action;
+    private final List<ItemRequirement> items;
+    private final Optional<Quest> quest;
+    private final Optional<Skill> skill;
+    private final int targetLevel;
+    private final Optional<String> locationHint;
+
+    private StepDefinition(Builder builder) {
+        type = builder.type;
+        description = builder.description;
+        worldPoint = builder.worldPoint;
+        radius = builder.radius;
+        npcIds = List.copyOf(builder.npcIds);
+        dialogHints = List.copyOf(builder.dialogHints);
+        objectIds = List.copyOf(builder.objectIds);
+        action = builder.action;
+        items = List.copyOf(builder.items);
+        quest = builder.quest;
+        skill = builder.skill;
+        targetLevel = builder.targetLevel;
+        locationHint = builder.locationHint;
+    }
+
+    public static Builder builder(StepType type, String description) {
+        return new Builder(type, description);
+    }
+
+    public static final class Builder {
+        private final StepType type;
+        private final String description;
+        private Optional<WorldLocation> worldPoint = Optional.empty();
+        private int radius;
+        private List<Integer> npcIds = List.of();
+        private List<String> dialogHints = List.of();
+        private List<Integer> objectIds = List.of();
+        private Optional<String> action = Optional.empty();
+        private List<ItemRequirement> items = List.of();
+        private Optional<Quest> quest = Optional.empty();
+        private Optional<Skill> skill = Optional.empty();
+        private int targetLevel;
+        private Optional<String> locationHint = Optional.empty();
+
+        private Builder(StepType type, String description) {
+            this.type = Objects.requireNonNull(type, "type");
+            this.description = Objects.requireNonNull(description, "description");
+        }
+
+        public Builder worldPoint(WorldLocation worldPoint) {
+            this.worldPoint = Optional.of(worldPoint);
+            return this;
+        }
+
+        public Builder radius(int radius) {
+            this.radius = radius;
+            return this;
+        }
+
+        public Builder npcIds(List<Integer> npcIds) {
+            this.npcIds = Objects.requireNonNull(npcIds, "npcIds");
+            return this;
+        }
+
+        public Builder dialogHints(List<String> dialogHints) {
+            this.dialogHints = Objects.requireNonNull(dialogHints, "dialogHints");
+            return this;
+        }
+
+        public Builder objectIds(List<Integer> objectIds) {
+            this.objectIds = Objects.requireNonNull(objectIds, "objectIds");
+            return this;
+        }
+
+        public Builder action(String action) {
+            this.action = Optional.of(action);
+            return this;
+        }
+
+        public Builder items(List<ItemRequirement> items) {
+            this.items = Objects.requireNonNull(items, "items");
+            return this;
+        }
+
+        public Builder quest(Quest quest) {
+            this.quest = Optional.of(quest);
+            return this;
+        }
+
+        public Builder skill(Skill skill) {
+            this.skill = Optional.of(skill);
+            return this;
+        }
+
+        public Builder targetLevel(int targetLevel) {
+            this.targetLevel = targetLevel;
+            return this;
+        }
+
+        public Builder locationHint(String locationHint) {
+            this.locationHint = Optional.of(locationHint);
+            return this;
+        }
+
+        public StepDefinition build() {
+            return new StepDefinition(this);
+        }
+    }
+}
