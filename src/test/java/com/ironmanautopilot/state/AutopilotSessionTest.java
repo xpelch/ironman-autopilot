@@ -306,6 +306,11 @@ public final class AutopilotSessionTest {
         assertTrue(emptySession.getLatestSnapshot().isEmpty());
         assertTrue(navigation.targets.isEmpty());
         assertEquals(2, views.size());
+        assertEquals(SessionPhase.SYNCING, views.get(0).getPhase());
+        assertFalse(views.get(0).isAccountSynced());
+        assertTrue(views.get(0).getAutopilotSnapshot().isEmpty());
+        assertEquals(SessionPhase.SYNCED, views.get(1).getPhase());
+        assertTrue(views.get(1).isAccountSynced());
         assertTrue(views.get(1).getAutopilotSnapshot().isEmpty());
         assertEquals(Optional.of(DESTINATION), views.get(1).getAccountState().getPlayerLocation());
     }

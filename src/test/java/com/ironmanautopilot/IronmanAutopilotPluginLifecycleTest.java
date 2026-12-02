@@ -12,6 +12,7 @@ import static com.ironmanautopilot.testsupport.RuneLiteFakes.scene;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.button;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.find;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.hasLabel;
+import static com.ironmanautopilot.testsupport.SwingTestComponents.suggestionCard;
 import static com.ironmanautopilot.ui.theme.OsrsTheme.OSRS_YELLOW;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -454,8 +455,7 @@ final class IronmanAutopilotPluginLifecycleTest {
 
         SwingUtilities.invokeAndWait(() -> {
             panel.showSuggestionsTab();
-            JLabel title = find(panel, JLabel.class, label -> label.getText().contains(FAIRY_TITLE)).orElseThrow();
-            button(title.getParent().getParent(), action).doClick(0);
+            button(suggestionCard(panel, FAIRY_TITLE), action).doClick(0);
         });
         clientThread.drain();
 

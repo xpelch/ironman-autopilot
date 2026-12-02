@@ -22,6 +22,7 @@ import com.ironmanautopilot.model.TaskCompletedRequirement;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
 import com.ironmanautopilot.state.AccountState;
+import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.util.HashSet;
 import java.util.List;
@@ -35,7 +36,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 final class SuggestionsViewModelTest {
     private static final String ROUTE_ID = "route";
@@ -169,11 +170,11 @@ final class SuggestionsViewModelTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    void from_unsyncedAccount_showsNoSuggestions(boolean loggedIn) {
+    @EnumSource(value = SessionPhase.class, names = {"OFFLINE", "SYNCING"})
+    void from_unsyncedAccount_showsNoSuggestions(SessionPhase phase) {
         GuideCatalog catalog = catalog();
         SessionViewSnapshot view = new SessionViewSnapshot(
-            loggedIn, false, Optional.empty(), AccountState.builder().build());
+            phase, Optional.empty(), AccountState.builder().build());
 
         SuggestionsViewModel suggestions = SuggestionsViewModel.from(
             catalog,
@@ -230,8 +231,7 @@ final class SuggestionsViewModelTest {
         AutopilotRequest.Builder request = AutopilotRequest.builder(ROUTE_ID, state);
         focusedTaskId.ifPresent(request::focusedTaskId);
         SessionViewSnapshot view = new SessionViewSnapshot(
-            true,
-            true,
+            SessionPhase.SYNCED,
             Optional.of(new AutopilotEngine(catalog, evaluator).evaluate(request.build())),
             state);
 

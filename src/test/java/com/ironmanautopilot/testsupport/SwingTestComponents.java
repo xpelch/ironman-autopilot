@@ -23,6 +23,13 @@ public final class SwingTestComponents {
             .isPresent();
     }
 
+    public static Container suggestionCard(Container root, String title) {
+        JLabel label = find(root, JLabel.class,
+            candidate -> candidate.getText() != null && candidate.getText().contains(title))
+            .orElseThrow(() -> new AssertionError("No visible suggestion card " + title));
+        return label.getParent().getParent();
+    }
+
     public static <T extends Component> Optional<T> find(Container root, Class<T> type, Predicate<T> predicate) {
         return visibleComponents(root).filter(type::isInstance).map(type::cast).filter(predicate).findFirst();
     }

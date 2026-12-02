@@ -3,6 +3,7 @@ package com.ironmanautopilot.ui.model;
 import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.engine.SuggestionReadiness;
+import com.ironmanautopilot.engine.SuggestionResult;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,17 +24,16 @@ public class SuggestionsViewModel {
     public static SuggestionsViewModel from(GuideCatalog catalog, SuggestionEngine engine, SuggestionsRequest request) {
         SessionViewSnapshot view = request.getSessionViewSnapshot();
 
-        if (!view.isLoggedIn() || !view.isAccountSynced()) {
+        if (!view.isAccountSynced()) {
             return new SuggestionsViewModel(false, List.of());
         }
 
-        List<SuggestionCardViewModel> cards = engine
-            .suggest(view.getAccountState(), request.getFilterState().toEngineFilter(view.getActiveRouteId()))
-            .stream()
+        SuggestionResult result =
+            engine.evaluate(view.getAccountState(), request.getFilterState().toEngineFilter(view.getActiveRouteId()));
+        List<SuggestionCardViewModel> cards = result.getSuggestions().stream()
             .map(suggestion -> new SuggestionCardViewModel(suggestion, catalog, view))
             .collect(Collectors.toUnmodifiableList());
 
-        boolean allCatalogTasksCompleted = cards.isEmpty() && engine.areAllTasksCompleted(view.getAccountState());
-        return new SuggestionsViewModel(allCatalogTasksCompleted, cards);
+        return new SuggestionsViewModel(result.isAllTasksCompleted(), cards);
     }
 }

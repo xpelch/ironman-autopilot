@@ -2,16 +2,33 @@ package com.ironmanautopilot.state;
 
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.model.RouteDefinition;
+import java.util.Objects;
 import java.util.Optional;
-import lombok.NonNull;
 import lombok.Value;
 
 @Value
 public class SessionViewSnapshot {
-    boolean loggedIn;
-    boolean accountSynced;
-    @NonNull Optional<AutopilotSnapshot> autopilotSnapshot;
-    @NonNull AccountState accountState;
+    SessionPhase phase;
+    Optional<AutopilotSnapshot> autopilotSnapshot;
+    AccountState accountState;
+
+    public SessionViewSnapshot(
+        SessionPhase phase, Optional<AutopilotSnapshot> autopilotSnapshot, AccountState accountState) {
+        this.phase = Objects.requireNonNull(phase, "phase");
+        this.autopilotSnapshot = Objects.requireNonNull(autopilotSnapshot, "autopilotSnapshot");
+        this.accountState = Objects.requireNonNull(accountState, "accountState");
+        if (phase == SessionPhase.OFFLINE && autopilotSnapshot.isPresent()) {
+            throw new IllegalArgumentException("An offline session cannot have an autopilot snapshot");
+        }
+    }
+
+    public boolean isLoggedIn() {
+        return phase != SessionPhase.OFFLINE;
+    }
+
+    public boolean isAccountSynced() {
+        return phase == SessionPhase.SYNCED;
+    }
 
     public boolean isBankSynced() {
         return accountState.hasBankSnapshot();

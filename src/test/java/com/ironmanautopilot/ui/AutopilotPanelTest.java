@@ -4,6 +4,7 @@ import static com.ironmanautopilot.TestFixtures.task;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.button;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.find;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.hasLabel;
+import static com.ironmanautopilot.testsupport.SwingTestComponents.suggestionCard;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -11,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -35,6 +35,7 @@ import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
 import com.ironmanautopilot.state.AccountState;
+import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.awt.Component;
 import java.awt.Container;
@@ -117,12 +118,13 @@ final class AutopilotPanelTest {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
             panel.showSuggestionsTab();
-            panel.updateState(new SessionViewSnapshot(true, false, Optional.empty(), account().build()));
+            panel.updateState(new SessionViewSnapshot(SessionPhase.SYNCING, Optional.empty(), account().build()));
 
             assertTrue(hasLabel(panel, "Syncing account..."));
             assertTrue(find(panel, JLabel.class, label -> "Syncing".equals(label.getText())).isPresent());
             assertFalse(hasButton(panel, "Start task"));
             assertFalse(hasButton(panel, "Pin task"));
+            assertFalse(hasLabel(panel, "Open bank once to sync"));
 
             panel.updateState(view(MAIN_ROUTE, account().manualCompletedTaskIds(Set.of(QUICK_TASK)).build()));
 
@@ -130,6 +132,7 @@ final class AutopilotPanelTest {
             assertFalse(hasLabel(panel, "Task coins"));
             assertTrue(hasLabel(panel, "Task afk"));
             assertTrue(hasLabel(panel, "2 ready"));
+            assertTrue(hasLabel(panel, "Open bank once to sync"));
         });
     }
 
@@ -296,7 +299,7 @@ final class AutopilotPanelTest {
             click(panel, "Skip");
             assertTrue(hasButton(panel, "Undo"));
 
-            panel.updateState(new SessionViewSnapshot(false, false, Optional.empty(), account().build()));
+            panel.updateState(new SessionViewSnapshot(SessionPhase.OFFLINE, Optional.empty(), account().build()));
 
             assertFalse(hasButton(panel, "Undo"));
             assertTrue(hasLabel(panel, "Offline"));
@@ -319,21 +322,25 @@ final class AutopilotPanelTest {
     }
 
     @Test
-    void clickReset_skippedTasks_dispatchesResetAndClearsStrip() throws Exception {
+    void updateState_logoutThenSameRouteAndTask_resetsChapterAndCardDisclosures() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = panel();
-            panel.updateState(view(MAIN_ROUTE, account().skippedTaskIds(Set.of(QUICK_TASK)).build()));
-            assertTrue(hasLabel(panel, "1 skipped"));
-            doAnswer(call -> {
-                panel.updateState(view(MAIN_ROUTE, account().build()));
-                return null;
-            }).when(actions).resetSkippedTasks();
+            SessionViewSnapshot synced = view(MAIN_ROUTE, account().build());
+            panel.updateState(synced);
+            find(panel, AbstractButton.class, button ->
+                "Starter chapter".equals(button.getAccessibleContext().getAccessibleName()))
+                .orElseThrow().doClick(0);
+            click(panel, "1/1 prerequisites met");
+            assertTrue(find(panel, JLabel.class, label -> "Task almost".equals(label.getText())).isPresent());
+            assertTrue(hasLabel(panel, "Thieving 5"));
 
-            click(panel, "Reset");
+            panel.updateState(new SessionViewSnapshot(SessionPhase.OFFLINE, Optional.empty(), account().build()));
+            panel.updateState(synced);
 
-            verify(actions).resetSkippedTasks();
-            assertFalse(hasLabel(panel, "1 skipped"));
-            assertFalse(hasButton(panel, "Reset"));
+            assertTrue(hasLabel(panel, "Task coins"));
+            assertTrue(hasButton(panel, "1/1 prerequisites met"));
+            assertTrue(find(panel, JLabel.class, label -> "Task almost".equals(label.getText())).isEmpty());
+            assertFalse(hasLabel(panel, "Thieving 5"));
         });
     }
 
@@ -366,7 +373,7 @@ final class AutopilotPanelTest {
     }
 
     @Test
-    void updateState_unfilteredEmptyResults_distinguishesBlockedFromCompletedCatalog() throws Exception {
+    void updateState_emptyResults_prioritizesCompletedCatalogWithActiveFilter() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             AutopilotPanel panel = suggestionsPanel();
             AccountState blocked = account().skillLevels(Map.of(Skill.THIEVING, 5))
@@ -376,12 +383,16 @@ final class AutopilotPanelTest {
             assertFalse(hasLabel(panel, "All tasks completed!"));
             assertFalse(hasButton(panel, "Clear filters"));
 
+            click(panel, "Quick");
+            assertTrue(hasButton(panel, "Clear filters"));
+
             AccountState completed = account()
                 .manualCompletedTaskIds(Set.of(QUICK_TASK, AFK_TASK, QUEST_TASK, ALMOST_TASK)).build();
             panel.updateState(view(MAIN_ROUTE, completed));
 
             assertTrue(hasLabel(panel, "All tasks completed!"));
             assertFalse(hasLabel(panel, "No eligible suggestions"));
+            assertFalse(hasButton(panel, "Clear filters"));
         });
     }
 
@@ -667,11 +678,6 @@ final class AutopilotPanelTest {
         panel.setIncludeAlmostReady(false);
     }
 
-    private static Container suggestionCard(AutopilotPanel panel, String title) {
-        JLabel label = find(panel, JLabel.class, candidate -> candidate.getText().contains(title)).orElseThrow();
-        return label.getParent().getParent();
-    }
-
     private AutopilotPanel panel(UiSpriteProvider sprites) {
         return new AutopilotPanel(catalog, new SuggestionEngine(catalog, evaluator),
             new AutopilotPanel.Controls(sprites, actions));
@@ -688,7 +694,8 @@ final class AutopilotPanelTest {
     }
 
     private SessionViewSnapshot view(AutopilotRequest request) {
-        return new SessionViewSnapshot(true, true, Optional.of(engine.evaluate(request)), request.getAccountState());
+        return new SessionViewSnapshot(
+            SessionPhase.SYNCED, Optional.of(engine.evaluate(request)), request.getAccountState());
     }
 
     private static AccountState.Builder account() {

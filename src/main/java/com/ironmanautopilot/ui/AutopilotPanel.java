@@ -7,6 +7,7 @@ import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.state.AccountState;
+import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import com.ironmanautopilot.ui.model.AutopilotPanelState;
 import com.ironmanautopilot.ui.model.SuggestionsRequest;
@@ -67,7 +68,7 @@ public final class AutopilotPanel extends PluginPanel {
     private final ScrollBody body = new ScrollBody();
     private final JScrollPane scroll = createScrollPane();
     private SessionViewSnapshot snapshot = new SessionViewSnapshot(
-        false, false, Optional.empty(), AccountState.builder().build());
+        SessionPhase.OFFLINE, Optional.empty(), AccountState.builder().build());
     private Optional<UndoAction> undo = Optional.empty();
     private Tab selectedTab = Tab.AUTOPILOT;
 
@@ -276,7 +277,7 @@ public final class AutopilotPanel extends PluginPanel {
 
     private void refreshBody() {
         boolean autopilot = selectedTab == Tab.AUTOPILOT;
-        boolean synced = snapshot.isLoggedIn() && snapshot.isAccountSynced();
+        boolean synced = snapshot.isAccountSynced();
         boolean showingFocusedTask = synced && autopilot && snapshot.isUsingFocusedTask();
         bankSyncStrip.setVisible(synced && !snapshot.isBankSynced());
         pinnedStrip.setVisible(showingFocusedTask);
@@ -300,7 +301,7 @@ public final class AutopilotPanel extends PluginPanel {
     }
 
     private void refreshSuggestions() {
-        if (!snapshot.isLoggedIn() || !snapshot.isAccountSynced() || selectedTab != Tab.SUGGESTIONS) {
+        if (!snapshot.isAccountSynced() || selectedTab != Tab.SUGGESTIONS) {
             return;
         }
 

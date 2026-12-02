@@ -24,6 +24,7 @@ import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.state.AccountState;
+import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +64,7 @@ final class AutopilotPanelStateTest {
     @Test
     void from_loggedOut_hasNoTaskOrRoute() {
         GuideCatalog catalog = routeCatalog();
-        SessionViewSnapshot view = new SessionViewSnapshot(false, false, Optional.empty(), EMPTY_STATE);
+        SessionViewSnapshot view = new SessionViewSnapshot(SessionPhase.OFFLINE, Optional.empty(), EMPTY_STATE);
 
         AutopilotPanelState panel = AutopilotPanelState.from(catalog, new RequirementEvaluator(catalog), view);
 
@@ -297,7 +298,7 @@ final class AutopilotPanelStateTest {
         return AutopilotPanelState.from(
             catalog,
             evaluator,
-            new SessionViewSnapshot(true, true, Optional.of(snapshot), request.getAccountState()));
+            new SessionViewSnapshot(SessionPhase.SYNCED, Optional.of(snapshot), request.getAccountState()));
     }
 
     private static Stream<Arguments> itemStates() {

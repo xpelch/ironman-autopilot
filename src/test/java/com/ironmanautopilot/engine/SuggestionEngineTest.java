@@ -29,6 +29,7 @@ import net.runelite.api.gameval.ItemID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public final class SuggestionEngineTest {
     private static final AccountState EMPTY_STATE = AccountState.builder().build();
@@ -102,6 +103,24 @@ public final class SuggestionEngineTest {
         List<ScoredSuggestion> suggestions = engine.suggest(EMPTY_STATE, filter);
 
         assertEquals(List.of("matching"), taskIds(suggestions));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {9, 10})
+    void evaluate_skippedTask_completionDependsOnSkillLevel(int miningLevel) {
+        TaskDefinition skipped = task("skipped").completion(MINING_PREREQUISITE).build();
+        TaskDefinition manual = task("manual").build();
+        SuggestionEngine engine = engine(List.of(skipped, manual));
+        AccountState state = AccountState.builder()
+                                 .skippedTaskIds(Set.of(skipped.getId()))
+                                 .manualCompletedTaskIds(Set.of(manual.getId()))
+                                 .skillLevels(Map.of(Skill.MINING, miningLevel))
+                                 .build();
+
+        SuggestionResult result = engine.evaluate(state, DEFAULT_FILTER);
+
+        assertEquals(miningLevel == 10, result.isAllTasksCompleted());
+        assertTrue(result.getSuggestions().isEmpty());
     }
 
     @Test

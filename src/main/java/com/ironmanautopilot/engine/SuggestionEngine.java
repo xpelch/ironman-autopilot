@@ -34,6 +34,10 @@ public final class SuggestionEngine {
     }
 
     public List<ScoredSuggestion> suggest(AccountState state, SuggestionFilter filter) {
+        return evaluate(state, filter).getSuggestions();
+    }
+
+    public SuggestionResult evaluate(AccountState state, SuggestionFilter filter) {
         Objects.requireNonNull(filter, "filter");
 
         RequirementEvaluator.Evaluation evaluation = evaluator.forState(state);
@@ -42,9 +46,15 @@ public final class SuggestionEngine {
             activeRoute.map(route -> getRouteProximities(route, evaluation)).orElseGet(Map::of);
 
         List<ScoredSuggestion> suggestions = new ArrayList<>();
+        boolean allTasksCompleted = true;
 
         for (TaskDefinition task : catalog.getAllTasks()) {
-            if (!matchesFilter(task, filter) || !evaluation.isTaskPending(task)) {
+            if (evaluation.isTaskCompleted(task)) {
+                continue;
+            }
+            allTasksCompleted = false;
+
+            if (!matchesFilter(task, filter) || evaluation.isTaskSkipped(task)) {
                 continue;
             }
 
@@ -58,16 +68,11 @@ public final class SuggestionEngine {
             }
         }
 
-        return suggestions.stream()
+        List<ScoredSuggestion> rankedSuggestions = suggestions.stream()
             .sorted(RANKING)
             .limit(filter.getMaxResults())
-            .collect(Collectors.toUnmodifiableList());
-    }
-
-    public boolean areAllTasksCompleted(AccountState state) {
-        RequirementEvaluator.Evaluation evaluation = evaluator.forState(state);
-        return catalog.getAllTasks().stream()
-            .allMatch(task -> !evaluation.isTaskSkipped(task) && evaluation.isTaskCompleted(task));
+            .collect(Collectors.toList());
+        return new SuggestionResult(rankedSuggestions, allTasksCompleted);
     }
 
     private static boolean isEligible(RequirementEvaluation prerequisites, SuggestionFilter filter) {

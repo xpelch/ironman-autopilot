@@ -31,8 +31,7 @@ public final class AutopilotSession {
     private boolean navigationReplayPending;
     private Optional<String> focusedTaskId = Optional.empty();
     private Optional<TaskStepCursor> stepCursor = Optional.empty();
-    private boolean loggedIn;
-    private boolean accountSynced;
+    private SessionPhase phase = SessionPhase.OFFLINE;
     private volatile SessionViewSnapshot viewSnapshot;
 
     public AutopilotSession(
@@ -42,7 +41,7 @@ public final class AutopilotSession {
         tracker = collaborators.tracker;
         navigationTargets = collaborators.navigationTargets;
         activeRoute = catalog.getAllRoutes().stream().findFirst();
-        viewSnapshot = new SessionViewSnapshot(false, false, Optional.empty(), tracker.getCurrentState());
+        viewSnapshot = new SessionViewSnapshot(phase, Optional.empty(), tracker.getCurrentState());
     }
 
     public void configure(String routeId, boolean shortestPathEnabled) {
@@ -64,19 +63,18 @@ public final class AutopilotSession {
     }
 
     public void onLoggedIn() {
-        if (loggedIn) {
+        if (phase != SessionPhase.OFFLINE) {
             return;
         }
 
         tracker.onLoggedIn();
-        loggedIn = true;
+        phase = SessionPhase.SYNCING;
         publishViewSnapshot(Optional.empty());
     }
 
     public void onLoggedOut() {
-        boolean wasLoggedIn = loggedIn;
-        loggedIn = false;
-        accountSynced = false;
+        boolean wasLoggedIn = phase != SessionPhase.OFFLINE;
+        phase = SessionPhase.OFFLINE;
         navigationReplayPending = false;
         stepCursor = Optional.empty();
         focusedTaskId = Optional.empty();
@@ -90,7 +88,7 @@ public final class AutopilotSession {
     }
 
     public void onGameTick() {
-        if (!loggedIn) {
+        if (phase == SessionPhase.OFFLINE) {
             return;
         }
 
@@ -108,7 +106,7 @@ public final class AutopilotSession {
 
     public void onTargetConsumerAvailable() {
         navigationTargets.onTargetConsumerAvailable();
-        navigationReplayPending = loggedIn && shortestPathEnabled;
+        navigationReplayPending = phase != SessionPhase.OFFLINE && shortestPathEnabled;
         if (navigationReplayPending) {
             replayNavigationTarget();
         }
@@ -117,7 +115,7 @@ public final class AutopilotSession {
     public void focusTask(String taskId) {
         Objects.requireNonNull(taskId, "taskId");
 
-        if (loggedIn && focusedTaskId.filter(taskId::equals).isEmpty()) {
+        if (phase != SessionPhase.OFFLINE && focusedTaskId.filter(taskId::equals).isEmpty()) {
             focusedTaskId = Optional.of(taskId);
             evaluateCurrentState();
         }
@@ -224,19 +222,21 @@ public final class AutopilotSession {
 
     private boolean refreshAccountState() {
         boolean updated = tracker.onGameTick().isPresent();
-        accountSynced |= updated;
+        if (updated) {
+            phase = SessionPhase.SYNCED;
+        }
         return updated;
     }
 
     private void refreshAfterOverride() {
-        if (loggedIn) {
+        if (phase != SessionPhase.OFFLINE) {
             refreshAccountState();
             evaluateCurrentState();
         }
     }
 
     private void evaluateCurrentState() {
-        if (!loggedIn || !accountSynced) {
+        if (phase != SessionPhase.SYNCED) {
             return;
         }
 
@@ -265,11 +265,11 @@ public final class AutopilotSession {
 
     private void publishViewSnapshot(Optional<AutopilotSnapshot> snapshot) {
         SessionViewSnapshot published = new SessionViewSnapshot(
-            loggedIn, accountSynced, snapshot, tracker.getCurrentState());
+            phase, snapshot, tracker.getCurrentState());
         viewSnapshot = published;
 
         try {
-            if (loggedIn) {
+            if (published.isLoggedIn()) {
                 snapshot.ifPresent(this::syncNavigationTarget);
             } else {
                 navigationTargets.clear();
