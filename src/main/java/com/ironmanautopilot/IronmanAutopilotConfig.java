@@ -9,6 +9,7 @@ public interface IronmanAutopilotConfig extends Config {
     String CONFIG_GROUP = "ironman-autopilot";
     String KEY_ACTIVE_ROUTE_ID = "activeRouteId";
     String KEY_ENABLE_SHORTEST_PATH = "enableShortestPathInterop";
+    String KEY_INCLUDE_ALMOST_READY = "includeAlmostReadySuggestions";
 
     @ConfigItem(
         keyName = KEY_ACTIVE_ROUTE_ID,
@@ -41,7 +42,7 @@ public interface IronmanAutopilotConfig extends Config {
     }
 
     @ConfigItem(
-        keyName = "includeAlmostReadySuggestions",
+        keyName = KEY_INCLUDE_ALMOST_READY,
         name = "Almost-ready suggestions",
         description = "Include tasks with one remaining prerequisite in suggestions",
         position = 3

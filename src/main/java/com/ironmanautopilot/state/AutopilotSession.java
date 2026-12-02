@@ -13,6 +13,8 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /** Mutations run on the client thread once the session is published. */
 @Slf4j
@@ -21,6 +23,7 @@ public final class AutopilotSession {
     private final AutopilotEngine engine;
     private final AccountStateTracker tracker;
     private final NavigationTargetSink navigationTargets;
+    private final CopyOnWriteArrayList<Consumer<SessionViewSnapshot>> listeners = new CopyOnWriteArrayList<>();
 
     private Optional<String> activeRouteId = Optional.empty();
     private Optional<RouteDefinition> activeRoute;
@@ -30,7 +33,7 @@ public final class AutopilotSession {
     private Optional<TaskStepCursor> stepCursor = Optional.empty();
     private boolean loggedIn;
     private boolean accountSynced;
-    private volatile Optional<AutopilotSnapshot> latestSnapshot = Optional.empty();
+    private volatile SessionViewSnapshot viewSnapshot;
 
     public AutopilotSession(
             GuideCatalog catalog, AutopilotEngine engine, RuntimeCollaborators collaborators) {
@@ -39,6 +42,7 @@ public final class AutopilotSession {
         tracker = collaborators.tracker;
         navigationTargets = collaborators.navigationTargets;
         activeRoute = catalog.getAllRoutes().stream().findFirst();
+        viewSnapshot = new SessionViewSnapshot(false, Optional.empty(), tracker.getCurrentState());
     }
 
     public void configure(String routeId, boolean shortestPathEnabled) {
@@ -66,17 +70,23 @@ public final class AutopilotSession {
 
         tracker.onLoggedIn();
         loggedIn = true;
+        publishViewSnapshot(Optional.empty());
     }
 
     public void onLoggedOut() {
+        boolean wasLoggedIn = loggedIn;
         loggedIn = false;
         accountSynced = false;
         navigationReplayPending = false;
         stepCursor = Optional.empty();
         focusedTaskId = Optional.empty();
-        latestSnapshot = Optional.empty();
         tracker.onLoggedOut();
-        navigationTargets.clear();
+
+        if (wasLoggedIn) {
+            publishViewSnapshot(Optional.empty());
+        } else {
+            navigationTargets.clear();
+        }
     }
 
     public void onGameTick() {
@@ -84,7 +94,7 @@ public final class AutopilotSession {
             return;
         }
 
-        if (refreshAccountState() || latestSnapshot.isEmpty()) {
+        if (refreshAccountState() || getLatestSnapshot().isEmpty()) {
             evaluateCurrentState();
         } else if (navigationReplayPending) {
             replayNavigationTarget();
@@ -119,7 +129,7 @@ public final class AutopilotSession {
     }
 
     public void advanceStep() {
-        AutopilotSnapshot snapshot = latestSnapshot.orElse(null);
+        AutopilotSnapshot snapshot = getLatestSnapshot().orElse(null);
 
         if (snapshot == null || snapshot.getActiveStep().isEmpty()) {
             return;
@@ -167,11 +177,23 @@ public final class AutopilotSession {
     }
 
     public Optional<AutopilotSnapshot> getLatestSnapshot() {
-        return latestSnapshot;
+        return viewSnapshot.getAutopilotSnapshot();
     }
 
     public AccountState getCurrentAccountState() {
-        return tracker.getCurrentState();
+        return viewSnapshot.getAccountState();
+    }
+
+    public SessionViewSnapshot getViewSnapshot() {
+        return viewSnapshot;
+    }
+
+    public void addListener(Consumer<SessionViewSnapshot> listener) {
+        listeners.addIfAbsent(Objects.requireNonNull(listener, "listener"));
+    }
+
+    public void removeListener(Consumer<SessionViewSnapshot> listener) {
+        listeners.remove(Objects.requireNonNull(listener, "listener"));
     }
 
     public void shutDown() {
@@ -201,7 +223,14 @@ public final class AutopilotSession {
     }
 
     private void evaluateCurrentState() {
-        if (!loggedIn || !accountSynced || activeRoute.isEmpty()) {
+        if (!loggedIn || !accountSynced) {
+            return;
+        }
+
+        if (activeRoute.isEmpty()) {
+            if (getCurrentAccountState() != tracker.getCurrentState()) {
+                publishViewSnapshot(Optional.empty());
+            }
             return;
         }
 
@@ -218,13 +247,37 @@ public final class AutopilotSession {
             focusedTaskId = Optional.empty();
         }
 
-        latestSnapshot = Optional.of(snapshot);
-        syncNavigationTarget(snapshot);
+        publishViewSnapshot(Optional.of(snapshot));
+    }
+
+    private void publishViewSnapshot(Optional<AutopilotSnapshot> snapshot) {
+        SessionViewSnapshot published = new SessionViewSnapshot(loggedIn, snapshot, tracker.getCurrentState());
+        viewSnapshot = published;
+
+        try {
+            if (loggedIn) {
+                snapshot.ifPresent(this::syncNavigationTarget);
+            } else {
+                navigationTargets.clear();
+            }
+        } finally {
+            notifyListeners(published);
+        }
+    }
+
+    private void notifyListeners(SessionViewSnapshot published) {
+        for (Consumer<SessionViewSnapshot> listener : listeners) {
+            try {
+                listener.accept(published);
+            } catch (RuntimeException exception) {
+                log.debug("Ironman Autopilot session listener failed", exception);
+            }
+        }
     }
 
     private void replayNavigationTarget() {
         if (tracker.isLoggedIn()) {
-            latestSnapshot.ifPresent(this::syncNavigationTarget);
+            getLatestSnapshot().ifPresent(this::syncNavigationTarget);
         }
     }
 

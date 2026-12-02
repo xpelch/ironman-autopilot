@@ -33,6 +33,7 @@ group = 'com.ironmanautopilot'
 
 test {
 	useJUnitPlatform()
+	systemProperty 'java.awt.headless', 'true'
 }
 
 tasks.withType(JavaCompile).configureEach {

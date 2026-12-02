@@ -1,0 +1,43 @@
+package com.ironmanautopilot.testsupport;
+
+import java.awt.Component;
+import java.awt.Container;
+import java.util.Arrays;
+import java.util.Optional;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
+import javax.swing.AbstractButton;
+import javax.swing.JLabel;
+
+public final class SwingTestComponents {
+    private SwingTestComponents() {
+    }
+
+    public static AbstractButton button(Container root, String text) {
+        return find(root, AbstractButton.class, button -> text.equals(button.getText()))
+            .orElseThrow(() -> new AssertionError("No visible button " + text));
+    }
+
+    public static boolean hasLabel(Container root, String text) {
+        return find(root, JLabel.class, label -> label.getText() != null && label.getText().contains(text))
+            .isPresent();
+    }
+
+    public static <T extends Component> Optional<T> find(Container root, Class<T> type, Predicate<T> predicate) {
+        return visibleComponents(root).filter(type::isInstance).map(type::cast).filter(predicate).findFirst();
+    }
+
+    private static Stream<Component> visibleComponents(Component component) {
+        if (!component.isVisible()) {
+            return Stream.empty();
+        }
+
+        if (component instanceof Container) {
+            Container parent = (Container) component;
+            return Stream.concat(Stream.of(parent), Arrays.stream(parent.getComponents())
+                .flatMap(SwingTestComponents::visibleComponents));
+        }
+
+        return Stream.of(component);
+    }
+}

@@ -17,7 +17,6 @@ public final class SuggestionEngine {
     private static final int ALMOST_READY_MISSING_COUNT = 1;
     private static final int DOWNSTREAM_UNLOCK_WEIGHT = 10;
     private static final int BANK_READINESS_BONUS = 15;
-    private static final int FIRST_ROUTE_TASK_BONUS = 20;
     private static final int ROUTE_TASK_BONUS_DECREMENT = 4;
     private static final Comparator<ScoredSuggestion> RANKING =
         Comparator.comparing(ScoredSuggestion::getReadiness)
@@ -94,7 +93,7 @@ public final class SuggestionEngine {
     private Map<String, Integer> getRouteProximityBonuses(
         RouteDefinition route, RequirementEvaluator.Evaluation evaluation) {
         Map<String, Integer> bonuses = new HashMap<>();
-        int bonus = FIRST_ROUTE_TASK_BONUS;
+        int bonus = ScoredSuggestion.FIRST_ROUTE_TASK_BONUS;
 
         for (String taskId : route.getOrderedTaskIds()) {
             if (bonus == 0) {

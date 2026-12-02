@@ -51,7 +51,7 @@ public final class AutopilotEngine {
             int stepIndex = findActiveStepIndex(task.getSteps(), startIndex, evaluation);
 
             snapshot.activeStepIndex(stepIndex)
-                .missingItems(findMissingItems(requiredItems(task, stepIndex), state));
+                .missingItems(findMissingItems(AutopilotSnapshot.requiredItems(task, stepIndex), state));
         }
 
         return snapshot.build();
@@ -152,18 +152,6 @@ public final class AutopilotEngine {
         }
 
         return playerLocation.get().isWithinRadius(destination.get(), step.getRadius());
-    }
-
-    private static List<ItemRequirement> requiredItems(TaskDefinition task, int activeStepIndex) {
-        if (activeStepIndex != AutopilotSnapshot.NO_ACTIVE_STEP) {
-            StepDefinition step = task.getSteps().get(activeStepIndex);
-
-            if (step.getType() == StepType.WITHDRAW_BANK) {
-                return step.getItems();
-            }
-        }
-
-        return task.getRecommendedItems();
     }
 
     private static List<MissingItem> findMissingItems(List<ItemRequirement> requirements, AccountState state) {

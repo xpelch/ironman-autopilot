@@ -8,6 +8,8 @@ import lombok.Getter;
 
 @Getter
 public final class ScoredSuggestion {
+    static final int FIRST_ROUTE_TASK_BONUS = 20;
+
     private final TaskDefinition task;
     private final List<Requirement> missingPrerequisites;
     private final int downstreamUnlockScore;
@@ -28,6 +30,10 @@ public final class ScoredSuggestion {
 
     public int getImpactScore() {
         return task.getImpactWeight();
+    }
+
+    public boolean isNextInRoute() {
+        return routeProximityBonus == FIRST_ROUTE_TASK_BONUS;
     }
 
     public int getTotalScore() {

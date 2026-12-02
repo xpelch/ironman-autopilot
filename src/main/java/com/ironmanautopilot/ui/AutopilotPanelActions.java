@@ -1,0 +1,25 @@
+package com.ironmanautopilot.ui;
+
+public interface AutopilotPanelActions {
+    void selectRoute(String routeId);
+
+    void advanceStep();
+
+    void rewindSteps();
+
+    void completeTask(String taskId);
+
+    void unmarkTaskCompleted(String taskId);
+
+    void skipTask(String taskId);
+
+    void unskipTask(String taskId);
+
+    void resetSkippedTasks();
+
+    void focusTask(String taskId);
+
+    void clearFocusedTask();
+
+    void setIncludeAlmostReady(boolean includeAlmostReady);
+}

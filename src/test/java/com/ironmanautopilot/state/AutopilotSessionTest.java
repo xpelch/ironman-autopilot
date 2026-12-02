@@ -63,6 +63,68 @@ public final class AutopilotSessionTest {
     private final AutopilotSession session = createSession(catalog());
 
     @Test
+    void onLoggedIn_firstLogin_publishesUnsyncedViewOnce() {
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        session.addListener(views::add);
+
+        session.onLoggedIn();
+        session.onLoggedIn();
+
+        assertEquals(List.of(session.getViewSnapshot()), views);
+        assertTrue(views.get(0).isLoggedIn());
+        assertTrue(views.get(0).getAutopilotSnapshot().isEmpty());
+    }
+
+    @Test
+    void onGameTick_changedAccount_publishesMatchingRouteAndAccountOnce() {
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        session.addListener(views::add);
+        loginAndSync();
+        client.location = Optional.of(DESTINATION);
+
+        session.onGameTick();
+        session.onGameTick();
+
+        assertEquals(3, views.size());
+        assertSame(session.getViewSnapshot(), views.get(2));
+        assertEquals(Optional.of(GO_TO), views.get(1).getAutopilotSnapshot().orElseThrow().getActiveStep());
+        assertEquals(Optional.of(NOTE), views.get(2).getAutopilotSnapshot().orElseThrow().getActiveStep());
+        assertEquals(Optional.empty(), views.get(1).getAccountState().getPlayerLocation());
+        assertEquals(Optional.of(DESTINATION), views.get(2).getAccountState().getPlayerLocation());
+    }
+
+    @Test
+    void advanceStep_listenerRemoved_updatesViewWithoutNotifyingRemovedListener() {
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        Consumer<SessionViewSnapshot> listener = views::add;
+        session.addListener(listener);
+        session.addListener(listener);
+        loginAndSync();
+        session.removeListener(listener);
+
+        session.advanceStep();
+
+        assertEquals(2, views.size());
+        assertEquals(Optional.of(NOTE), session.getViewSnapshot().getAutopilotSnapshot().orElseThrow().getActiveStep());
+    }
+
+    @ParameterizedTest
+    @MethodSource("sessionStops")
+    void stopSession_loggedIn_publishesOfflineViewOnce(Consumer<AutopilotSession> stop) {
+        loginAndSync();
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        session.addListener(views::add);
+
+        stop.accept(session);
+        stop.accept(session);
+
+        assertEquals(List.of(session.getViewSnapshot()), views);
+        assertFalse(views.get(0).isLoggedIn());
+        assertTrue(views.get(0).getAutopilotSnapshot().isEmpty());
+        assertFalse(views.get(0).getAccountState().hasBankSnapshot());
+    }
+
+    @Test
     void onGameTick_afterLogin_publishesSnapshotAndPath() {
         session.configure(PRIMARY_ROUTE, true);
         session.onLoggedIn();
@@ -200,13 +262,19 @@ public final class AutopilotSessionTest {
     @Test
     void onGameTick_noCatalogRoutes_keepsSnapshotEmpty() {
         AutopilotSession emptySession = createSession(GuideCatalog.of(List.of(), List.of()));
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        emptySession.addListener(views::add);
         emptySession.configure("unknown", true);
         emptySession.onLoggedIn();
+        client.location = Optional.of(DESTINATION);
 
         emptySession.onGameTick();
 
         assertTrue(emptySession.getLatestSnapshot().isEmpty());
         assertTrue(navigation.targets.isEmpty());
+        assertEquals(2, views.size());
+        assertTrue(views.get(1).getAutopilotSnapshot().isEmpty());
+        assertEquals(Optional.of(DESTINATION), views.get(1).getAccountState().getPlayerLocation());
     }
 
     @Test
@@ -331,10 +399,14 @@ public final class AutopilotSessionTest {
             String expectedTaskId) {
         loginAndSync();
         before.accept(session);
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        session.addListener(views::add);
 
         change.accept(session);
 
         assertEquals(expectedTaskId, activeTaskId());
+        assertEquals(List.of(session.getViewSnapshot()), views);
+        assertSame(session.getCurrentAccountState(), views.get(0).getAccountState());
     }
 
     @ParameterizedTest

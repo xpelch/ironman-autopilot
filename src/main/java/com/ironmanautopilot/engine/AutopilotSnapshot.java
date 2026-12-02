@@ -1,7 +1,9 @@
 package com.ironmanautopilot.engine;
 
+import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.StepDefinition;
+import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.WorldLocation;
 import java.util.List;
@@ -54,6 +56,22 @@ public final class AutopilotSnapshot {
 
     public Optional<MissingItem> findMissingItem(int itemId) {
         return missingItemIndex.find(itemId);
+    }
+
+    public List<ItemRequirement> getRequiredItems() {
+        return activeTask.map(task -> requiredItems(task, activeStepIndex)).orElseGet(List::of);
+    }
+
+    static List<ItemRequirement> requiredItems(TaskDefinition task, int activeStepIndex) {
+        if (activeStepIndex != NO_ACTIVE_STEP) {
+            StepDefinition step = task.getSteps().get(activeStepIndex);
+
+            if (step.getType() == StepType.WITHDRAW_BANK) {
+                return step.getItems();
+            }
+        }
+
+        return task.getRecommendedItems();
     }
 
     public boolean isRouteCompleted() {

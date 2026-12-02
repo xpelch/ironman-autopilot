@@ -7,6 +7,7 @@ import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.engine.AutopilotEngine;
 import com.ironmanautopilot.engine.RequirementEvaluator;
+import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.overlay.BankItemOverlay;
 import com.ironmanautopilot.overlay.SceneTargetTracker;
 import com.ironmanautopilot.overlay.ShortestPathBridge;
@@ -17,7 +18,12 @@ import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.BankCacheStore;
 import com.ironmanautopilot.state.ConfigManagerProfileStorage;
 import com.ironmanautopilot.state.RuneLiteClientStateReader;
+import com.ironmanautopilot.state.SessionViewSnapshot;
 import com.ironmanautopilot.state.TaskOverrideStore;
+import com.ironmanautopilot.ui.AutopilotPanel;
+import com.ironmanautopilot.ui.AutopilotPanelActions;
+import com.ironmanautopilot.ui.RuneLiteUiSpriteProvider;
+import com.ironmanautopilot.ui.UiSpriteProvider;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -45,14 +51,21 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.SkillIconManager;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.ui.ClientToolbar;
+import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
 
 import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
+import javax.swing.SwingUtilities;
 
 @Slf4j
 @PluginDescriptor(
@@ -64,6 +77,10 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
     @Inject private Client client;
     @Inject private ClientThread clientThread;
+    @Inject private ClientToolbar clientToolbar;
+    @Inject private ItemManager itemManager;
+    @Inject private SkillIconManager skillIconManager;
+    @Inject private SpriteManager spriteManager;
     @Inject private OverlayManager overlayManager;
     @Inject private ConfigManager configManager;
     @Inject private EventBus eventBus;
@@ -77,7 +94,6 @@ public final class IronmanAutopilotPlugin extends Plugin {
     protected void startUp() {
         ActiveRuntime started = createRuntime();
         AutopilotSession session = started.session;
-        session.configure(config.activeRouteId(), config.enableShortestPathInterop());
 
         overlays =
                 List.of(
@@ -86,10 +102,16 @@ public final class IronmanAutopilotPlugin extends Plugin {
                         new StepHudOverlay(config, session));
         runtime = started;
         overlays.forEach(overlayManager::add);
+        startSidebar(started);
 
         clientThread.invokeLater(
                 () -> {
-                    if (runtime == started && client.getGameState() == GameState.LOGGED_IN) {
+                    if (runtime != started) {
+                        return;
+                    }
+
+                    session.configure(config.activeRouteId(), config.enableShortestPathInterop());
+                    if (client.getGameState() == GameState.LOGGED_IN) {
                         session.onLoggedIn();
                         started.targets.seed(client.getTopLevelWorldView());
                         session.onGameTick();
@@ -107,6 +129,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
         overlays = List.of();
 
         if (stopped != null) {
+            stopped.session.removeListener(stopped.panelListener);
+            SwingUtilities.invokeLater(() -> removeSidebar(stopped));
             clientThread.invoke(
                     () -> {
                         stopped.targets.clear();
@@ -200,19 +224,21 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onConfigChanged(ConfigChanged event) {
         ActiveRuntime active = runtime;
 
-        if (active == null || !IronmanAutopilotConfig.CONFIG_GROUP.equals(event.getGroup())
-                || (!IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID.equals(event.getKey())
-                    && !IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH.equals(event.getKey()))) {
+        if (active == null || !IronmanAutopilotConfig.CONFIG_GROUP.equals(event.getGroup())) {
             return;
         }
 
-        clientThread.invokeLater(
-                () -> {
-                    if (runtime == active) {
-                        active.session.configure(
-                                config.activeRouteId(), config.enableShortestPathInterop());
-                    }
-                });
+        switch (event.getKey()) {
+            case IronmanAutopilotConfig.KEY_INCLUDE_ALMOST_READY:
+                withSidebar(active, panel -> panel.setIncludeAlmostReady(config.includeAlmostReadySuggestions()));
+                break;
+            case IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID:
+            case IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH:
+                dispatch(active, session -> session.configure(config.activeRouteId(), config.enableShortestPathInterop()));
+                break;
+            default:
+                break;
+        }
     }
 
     @Subscribe
@@ -335,6 +361,65 @@ public final class IronmanAutopilotPlugin extends Plugin {
         }
     }
 
+    private void startSidebar(ActiveRuntime active) {
+        UiSpriteProvider sprites = new RuneLiteUiSpriteProvider(itemManager, skillIconManager, spriteManager);
+        SuggestionEngine engine = new SuggestionEngine(active.catalog, new RequirementEvaluator(active.catalog));
+        SessionViewSnapshot initial = active.session.getViewSnapshot();
+
+        SwingUtilities.invokeLater(() -> {
+            if (runtime != active) {
+                return;
+            }
+
+            AutopilotPanel panel = new AutopilotPanel(
+                active.catalog,
+                engine,
+                new AutopilotPanel.Controls(sprites, new PanelActions(active)));
+            panel.setIncludeAlmostReady(config.includeAlmostReadySuggestions());
+            panel.updateState(initial);
+
+            if (runtime == active) {
+                active.panel = panel;
+                active.navigationButton = NavigationButton.builder()
+                    .tooltip("Ironman Autopilot")
+                    .icon(sprites.getPluginIcon())
+                    .priority(5)
+                    .panel(panel)
+                    .build();
+                clientToolbar.addNavigation(active.navigationButton);
+            }
+        });
+        active.session.addListener(active.panelListener);
+    }
+
+    private void removeSidebar(ActiveRuntime stopped) {
+        if (stopped.navigationButton != null) {
+            clientToolbar.removeNavigation(stopped.navigationButton);
+            stopped.navigationButton = null;
+            stopped.panel = null;
+        }
+    }
+
+    private void withSidebar(ActiveRuntime active, Consumer<AutopilotPanel> update) {
+        if (runtime == active) {
+            SwingUtilities.invokeLater(() -> {
+                if (runtime == active && active.panel != null) {
+                    update.accept(active.panel);
+                }
+            });
+        }
+    }
+
+    private void dispatch(ActiveRuntime active, Consumer<AutopilotSession> mutation) {
+        if (runtime == active) {
+            clientThread.invokeLater(() -> {
+                if (runtime == active) {
+                    mutation.accept(active.session);
+                }
+            });
+        }
+    }
+
     private ActiveRuntime createRuntime() {
         GuideCatalog catalog = GuideRepository.loadFromClasspath(gson);
         ConfigManagerProfileStorage profileStorage = new ConfigManagerProfileStorage(configManager);
@@ -355,11 +440,88 @@ public final class IronmanAutopilotPlugin extends Plugin {
         return new ActiveRuntime(catalog, tracker, session);
     }
 
-    private static final class ActiveRuntime {
+    private final class PanelActions implements AutopilotPanelActions {
+        private final ActiveRuntime active;
+
+        private PanelActions(ActiveRuntime active) {
+            this.active = active;
+        }
+
+        @Override
+        public void selectRoute(String routeId) {
+            dispatch(active, session -> {
+                configManager.setConfiguration(
+                    IronmanAutopilotConfig.CONFIG_GROUP,
+                    IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID,
+                    routeId);
+                session.configure(routeId, config.enableShortestPathInterop());
+            });
+        }
+
+        @Override
+        public void advanceStep() {
+            dispatch(active, AutopilotSession::advanceStep);
+        }
+
+        @Override
+        public void rewindSteps() {
+            dispatch(active, AutopilotSession::rewindStepCursor);
+        }
+
+        @Override
+        public void completeTask(String taskId) {
+            dispatch(active, session -> session.markTaskCompleted(taskId));
+        }
+
+        @Override
+        public void unmarkTaskCompleted(String taskId) {
+            dispatch(active, session -> session.unmarkTaskCompleted(taskId));
+        }
+
+        @Override
+        public void skipTask(String taskId) {
+            dispatch(active, session -> session.skipTask(taskId));
+        }
+
+        @Override
+        public void unskipTask(String taskId) {
+            dispatch(active, session -> session.unskipTask(taskId));
+        }
+
+        @Override
+        public void resetSkippedTasks() {
+            dispatch(active, AutopilotSession::resetSkippedTasks);
+        }
+
+        @Override
+        public void focusTask(String taskId) {
+            dispatch(active, session -> session.focusTask(taskId));
+        }
+
+        @Override
+        public void clearFocusedTask() {
+            dispatch(active, AutopilotSession::clearFocusedTask);
+        }
+
+        @Override
+        public void setIncludeAlmostReady(boolean includeAlmostReady) {
+            dispatch(active, session -> configManager.setConfiguration(
+                IronmanAutopilotConfig.CONFIG_GROUP,
+                IronmanAutopilotConfig.KEY_INCLUDE_ALMOST_READY,
+                includeAlmostReady));
+        }
+    }
+
+    private final class ActiveRuntime {
         private final GuideCatalog catalog;
         private final AccountStateTracker tracker;
         private final AutopilotSession session;
         private final SceneTargetTracker targets;
+        private final Consumer<SessionViewSnapshot> panelListener =
+            snapshot -> withSidebar(this, panel -> panel.updateState(snapshot));
+        // Navigation and panel references are owned by the Swing EDT.
+        private AutopilotPanel panel;
+        private NavigationButton navigationButton;
 
         private ActiveRuntime(
                 GuideCatalog catalog, AccountStateTracker tracker, AutopilotSession session) {

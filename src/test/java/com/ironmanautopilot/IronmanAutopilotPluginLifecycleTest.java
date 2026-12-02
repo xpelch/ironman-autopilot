@@ -3,19 +3,27 @@ package com.ironmanautopilot;
 import static com.ironmanautopilot.IronmanAutopilotConfig.CONFIG_GROUP;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH;
+import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_INCLUDE_ALMOST_READY;
 import static com.ironmanautopilot.testsupport.RuneLiteFakes.indexed;
 import static com.ironmanautopilot.testsupport.RuneLiteFakes.itemContainer;
 import static com.ironmanautopilot.testsupport.RuneLiteFakes.scene;
+import static com.ironmanautopilot.testsupport.SwingTestComponents.button;
+import static com.ironmanautopilot.testsupport.SwingTestComponents.hasLabel;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.google.gson.Gson;
@@ -29,8 +37,10 @@ import com.ironmanautopilot.overlay.WorldStepOverlay;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.testsupport.RecordingGraphics;
+import com.ironmanautopilot.ui.AutopilotPanel;
 import java.awt.Rectangle;
 import java.awt.Shape;
+import java.awt.image.BufferedImage;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,6 +48,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.swing.SwingUtilities;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.GameState;
@@ -64,15 +75,23 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
 import net.runelite.client.events.PluginMessage;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.SkillIconManager;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.ui.ClientToolbar;
+import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.util.AsyncBufferedImage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.ArgumentCaptor;
 
 final class IronmanAutopilotPluginLifecycleTest {
     private static final WorldPoint CLOAK_DESTINATION = new WorldPoint(2574, 3323, 0);
@@ -85,6 +104,8 @@ final class IronmanAutopilotPluginLifecycleTest {
     private final LifecycleClient client = new LifecycleClient();
     private final QueuedClientThread clientThread = new QueuedClientThread();
     private final MutableConfig config = new MutableConfig();
+    private final ConfigManager configManager = mock(ConfigManager.class);
+    private final ClientToolbar toolbar = mock(ClientToolbar.class);
     private final EventBus eventBus = new EventBus(failure -> {
         throw new AssertionError(failure);
     });
@@ -94,6 +115,9 @@ final class IronmanAutopilotPluginLifecycleTest {
 
     IronmanAutopilotPluginLifecycleTest() {
         OverlayManager overlayManager = mock(OverlayManager.class);
+        ItemManager items = mock(ItemManager.class);
+        when(items.getImage(anyInt(), anyInt(), anyBoolean()))
+            .thenAnswer(call -> new AsyncBufferedImage(clientThread, 36, 32, BufferedImage.TYPE_INT_ARGB));
         when(overlayManager.add(any(Overlay.class))).thenAnswer(call -> registered.add(call.getArgument(0)));
         when(overlayManager.remove(any(Overlay.class))).thenAnswer(call -> removed.add(call.getArgument(0)));
         Guice.createInjector(binder -> {
@@ -103,8 +127,161 @@ final class IronmanAutopilotPluginLifecycleTest {
             binder.bind(EventBus.class).toInstance(eventBus);
             binder.bind(Gson.class).toInstance(new GsonBuilder().create());
             binder.bind(OverlayManager.class).toInstance(overlayManager);
-            binder.bind(ConfigManager.class).toInstance(mock(ConfigManager.class));
+            binder.bind(ConfigManager.class).toInstance(configManager);
+            binder.bind(ClientToolbar.class).toInstance(toolbar);
+            binder.bind(ItemManager.class).toInstance(items);
+            binder.bind(SkillIconManager.class).toInstance(new SkillIconManager());
+            binder.bind(SpriteManager.class).toInstance(mock(SpriteManager.class));
         }).injectMembers(plugin);
+    }
+
+    @AfterEach
+    void detachPlugin() throws Exception {
+        if (plugin.getSession().isPresent()) {
+            stop();
+        }
+
+        clientThread.drain();
+        flushEdt();
+    }
+
+    @Test
+    void startUp_activeRuntime_registersAndRemovesSidebarOnEdt() throws Exception {
+        doAnswer(call -> {
+            assertTrue(SwingUtilities.isEventDispatchThread());
+            return null;
+        }).when(toolbar).addNavigation(any(NavigationButton.class));
+        doAnswer(call -> {
+            assertTrue(SwingUtilities.isEventDispatchThread());
+            return null;
+        }).when(toolbar).removeNavigation(any(NavigationButton.class));
+
+        start();
+        NavigationButton navigation = navigationButton();
+        stop();
+        flushEdt();
+
+        assertEquals("Ironman Autopilot", navigation.getTooltip());
+        assertEquals(5, navigation.getPriority());
+        assertEquals(16, navigation.getIcon().getWidth());
+        assertTrue(navigation.getPanel() instanceof AutopilotPanel);
+        verify(toolbar).removeNavigation(navigation);
+    }
+
+    @Test
+    void startUp_shutdownBeforeEdtCallback_doesNotRegisterSidebar() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            start();
+            stop();
+        });
+        flushEdt();
+
+        verifyNoInteractions(toolbar);
+    }
+
+    @Test
+    void onGameTick_loginSnapshot_reachesSidebarThroughSessionListener() throws Exception {
+        start();
+        clientThread.drain();
+        AutopilotPanel panel = panel();
+        SwingUtilities.invokeAndWait(() -> assertTrue(hasLabel(panel, "Offline")));
+
+        changeGameState(GameState.LOGGED_IN);
+        tick();
+
+        SwingUtilities.invokeAndWait(() -> {
+            assertFalse(hasLabel(panel, "Offline"));
+            assertTrue(hasLabel(panel, "Open bank once to sync"));
+            assertTrue(hasLabel(panel, snapshot().getActiveTask().orElseThrow().getTitle()));
+        });
+    }
+
+    @Test
+    void onConfigChanged_almostReadySetting_updatesDrawerOnEdt() throws Exception {
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        SwingUtilities.invokeAndWait(() -> {
+            panel.showSuggestionsTab();
+            button(panel, "Filters").doClick(0);
+            assertTrue(button(panel, "Almost ready (1 away)").isSelected());
+        });
+        config.almostReady = false;
+
+        postConfig(CONFIG_GROUP, KEY_INCLUDE_ALMOST_READY);
+
+        assertEquals(0, clientThread.pending());
+        SwingUtilities.invokeAndWait(() -> {
+            assertFalse(button(panel, "Almost ready (1 away)").isSelected());
+            assertEquals("Filters (1)", button(panel, "Filters (1)").getText());
+        });
+    }
+
+    @Test
+    void clickAlmostReady_sidebarAction_persistsPreferenceOnClientThread() throws Exception {
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        SwingUtilities.invokeAndWait(() -> {
+            panel.showSuggestionsTab();
+            button(panel, "Filters").doClick(0);
+            button(panel, "Almost ready (1 away)").doClick(0);
+        });
+        verify(configManager, never()).setConfiguration(CONFIG_GROUP, KEY_INCLUDE_ALMOST_READY, false);
+        assertEquals(1, clientThread.pending());
+
+        clientThread.runNext();
+
+        verify(configManager).setConfiguration(CONFIG_GROUP, KEY_INCLUDE_ALMOST_READY, false);
+    }
+
+    @Test
+    void clickSkip_sidebarAction_changesSessionOnlyWhenClientThreadRuns() throws Exception {
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        String taskId = snapshot().getActiveTask().orElseThrow().getId();
+        SwingUtilities.invokeAndWait(() -> button(panel, "Skip").doClick(0));
+        assertFalse(session().getCurrentAccountState().isSkipped(taskId));
+        assertEquals(1, clientThread.pending());
+
+        clientThread.runNext();
+
+        assertTrue(session().getCurrentAccountState().isSkipped(taskId));
+    }
+
+    @Test
+    void clickSkip_queuedAndNewActionsAfterShutdown_leaveDetachedSessionUntouched() throws Exception {
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        AutopilotSession stopped = session();
+        AutopilotSnapshot initial = snapshot();
+        SwingUtilities.invokeAndWait(() -> {
+            button(panel, "Skip").doClick(0);
+            stop();
+            button(panel, "Skip").doClick(0);
+        });
+
+        assertEquals(2, clientThread.pending());
+        clientThread.runNext();
+
+        assertSame(initial, stopped.getLatestSnapshot().orElseThrow());
+    }
+
+    @Test
+    void updateSidebar_queuedSnapshotAndConfigAfterShutdown_leaveDetachedPanelUntouched() throws Exception {
+        startLoggedIn();
+        AutopilotPanel panel = panel();
+        SwingUtilities.invokeAndWait(() -> {
+            panel.showSuggestionsTab();
+            button(panel, "Filters").doClick(0);
+            config.almostReady = false;
+            postConfig(CONFIG_GROUP, KEY_INCLUDE_ALMOST_READY);
+            changeGameState(GameState.LOGIN_SCREEN);
+            stop();
+        });
+
+        SwingUtilities.invokeAndWait(() -> {
+            assertFalse(hasLabel(panel, "Offline"));
+            assertTrue(button(panel, "Almost ready (1 away)").isSelected());
+        });
     }
 
     @Test
@@ -406,6 +583,21 @@ final class IronmanAutopilotPluginLifecycleTest {
         return plugin.getSession().orElseThrow();
     }
 
+    private NavigationButton navigationButton() throws Exception {
+        flushEdt();
+        ArgumentCaptor<NavigationButton> capture = ArgumentCaptor.forClass(NavigationButton.class);
+        verify(toolbar).addNavigation(capture.capture());
+        return capture.getValue();
+    }
+
+    private AutopilotPanel panel() throws Exception {
+        return (AutopilotPanel) navigationButton().getPanel();
+    }
+
+    private static void flushEdt() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {});
+    }
+
     private AutopilotSnapshot snapshot() {
         return session().getLatestSnapshot().orElseThrow();
     }
@@ -428,6 +620,7 @@ final class IronmanAutopilotPluginLifecycleTest {
     private static final class MutableConfig implements IronmanAutopilotConfig {
         private String routeId = IronmanAutopilotConfig.super.activeRouteId();
         private boolean shortestPathEnabled = true;
+        private boolean almostReady = true;
 
         @Override
         public String activeRouteId() {
@@ -437,6 +630,11 @@ final class IronmanAutopilotPluginLifecycleTest {
         @Override
         public boolean enableShortestPathInterop() {
             return shortestPathEnabled;
+        }
+
+        @Override
+        public boolean includeAlmostReadySuggestions() {
+            return almostReady;
         }
     }
 
