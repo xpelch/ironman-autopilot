@@ -15,6 +15,8 @@ import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.widgets.Widget;
 
 public final class RuneLiteClientStateReader implements ClientStateReader {
     private final Client client;
@@ -27,6 +29,12 @@ public final class RuneLiteClientStateReader implements ClientStateReader {
     @Override
     public boolean isLoggedIn() {
         return client.getGameState() == GameState.LOGGED_IN;
+    }
+
+    @Override
+    public boolean isBankOpen() {
+        Widget bankItems = client.getWidget(InterfaceID.Bankmain.ITEMS);
+        return bankItems != null && !bankItems.isHidden();
     }
 
     @Override

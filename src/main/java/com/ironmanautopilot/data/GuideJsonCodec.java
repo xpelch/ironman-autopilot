@@ -201,6 +201,8 @@ public final class GuideJsonCodec {
         fields.optional("radius", GuideJsonObject::integer).ifPresent(builder::radius);
         fields.optional("targetLevel", GuideJsonObject::integer).ifPresent(builder::targetLevel);
         fields.optional("locationHint", GuideJsonObject::string).ifPresent(builder::locationHint);
+        fields.optional("completion", entry -> context.<Requirement>deserialize(entry, Requirement.class))
+            .ifPresent(builder::completion);
 
         return builder
             .npcIds(fields.optionalArray("npcIds", GuideJsonObject::integer))

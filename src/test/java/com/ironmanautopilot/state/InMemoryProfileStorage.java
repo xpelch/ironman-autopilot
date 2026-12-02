@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-final class InMemoryProfileStorage implements ProfileStorage {
+public final class InMemoryProfileStorage implements ProfileStorage {
     private final Map<String, String> values = new HashMap<>();
 
     @Override

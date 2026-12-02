@@ -133,6 +133,7 @@ final class GuideJsonCodecTest {
         assertEquals(1, task.getSteps().size());
         assertEquals(StepType.NOTE, task.getSteps().get(0).getType());
         assertEquals("Check off the task", task.getSteps().get(0).getDescription());
+        assertEquals(Optional.empty(), task.getSteps().get(0).getCompletion());
     }
 
     @Test
@@ -160,7 +161,7 @@ final class GuideJsonCodecTest {
             "{\"type\":\"TALK_TO_NPC\",\"description\":\"Talk to Hans\",\"npcIds\":[" + NpcID.HANS + "],"
                 + "\"dialogHints\":[\"Hello\",\"Goodbye\"]}",
             "{\"type\":\"INTERACT_OBJECT\",\"description\":\"Inspect the well\",\"objectIds\":["
-                + ObjectID.WELL + "],\"action\":\"Inspect\"}",
+                + ObjectID.WELL + "," + ObjectID.BANKBOOTH + "," + ObjectID.WELL + "],\"action\":\"Inspect\"}",
             "{\"type\":\"SKILL_UNTIL\",\"description\":\"Train Mining\",\"skill\":\"MINING\",\"targetLevel\":12}",
             "{\"type\":\"DO_QUEST\",\"description\":\"Finish Waterfall Quest\",\"quest\":\"WATERFALL_QUEST\"}",
             "{\"type\":\"WITHDRAW_BANK\",\"description\":\"Withdraw supplies\",\"items\":[{\"itemId\":"
@@ -187,7 +188,7 @@ final class GuideJsonCodecTest {
         assertEquals(List.of("Hello", "Goodbye"), talk.getDialogHints());
 
         StepDefinition interact = decoded.get(2);
-        assertEquals(List.of(ObjectID.WELL), interact.getObjectIds());
+        assertEquals(List.of(ObjectID.WELL, ObjectID.BANKBOOTH), interact.getObjectIds());
         assertEquals(Optional.of("Inspect"), interact.getAction());
 
         StepDefinition train = decoded.get(3);
@@ -198,6 +199,18 @@ final class GuideJsonCodecTest {
         assertEquals(
             List.of(new ItemRequirement(ItemID.COINS, 25), new ItemRequirement(ItemID.TINDERBOX, 2)),
             decoded.get(5).getItems());
+    }
+
+    @Test
+    void readTasks_stepCompletion_decodesRequirement() {
+        String steps = "[{\"type\":\"NOTE\",\"description\":\"Finish the diary\","
+            + "\"completion\":{\"type\":\"VARBIT\",\"varbitId\":4458,\"minValue\":1}}]";
+
+        StepDefinition step = readTask(MANUAL_COMPLETION + ",\"steps\":" + steps).getSteps().get(0);
+
+        VarbitRequirement completion = assertInstanceOf(VarbitRequirement.class, step.getCompletion().orElseThrow());
+        assertEquals(4458, completion.getVarbitId());
+        assertEquals(1, completion.getMinValue());
     }
 
     @Test

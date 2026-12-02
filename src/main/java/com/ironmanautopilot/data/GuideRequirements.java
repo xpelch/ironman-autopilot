@@ -1,7 +1,9 @@
 package com.ironmanautopilot.data;
 
 import com.ironmanautopilot.model.Requirement;
+import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskCompletedRequirement;
+import com.ironmanautopilot.model.TaskDefinition;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -9,11 +11,19 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 final class GuideRequirements {
     private GuideRequirements() {
+    }
+
+    static Stream<Requirement> roots(TaskDefinition task) {
+        return Stream.concat(
+            Stream.of(task.getPrerequisites(), task.getCompletion()),
+            task.getSteps().stream().map(StepDefinition::getCompletion).flatMap(Optional::stream));
     }
 
     static List<Requirement> flatten(Requirement root) {

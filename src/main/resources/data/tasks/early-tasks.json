@@ -41,7 +41,8 @@
       },
       {
         "type": "NOTE",
-        "description": "Complete the Ardougne Easy Diary tasks. Use the diary in Quest Helper to track them."
+        "description": "Complete the Ardougne Easy Diary tasks. Use the diary in Quest Helper to track them.",
+        "completion": { "type": "VARBIT", "varbitId": 4458, "minValue": 1 }
       },
       {
         "type": "TALK_TO_NPC",

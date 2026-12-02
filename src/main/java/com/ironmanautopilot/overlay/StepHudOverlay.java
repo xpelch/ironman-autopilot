@@ -37,8 +37,7 @@ public final class StepHudOverlay extends OverlayPanel {
         }
 
         if (snapshot != renderedSnapshot) {
-            StepHudModel model =
-                    StepHudModel.from(snapshot, session.getCurrentAccountState()).orElseThrow();
+            StepHudModel model = StepHudModel.from(snapshot, session.getCurrentAccountState());
             renderModel(model);
             renderedSnapshot = snapshot;
         }

@@ -13,17 +13,19 @@ final class MissingItemIndex {
     private final int hashShift;
 
     MissingItemIndex(List<MissingItem> missingItems) {
-        Map<Integer, MissingItem> firstById = new HashMap<>();
+        Map<Integer, MissingItem> largestShortageById = new HashMap<>();
 
         for (MissingItem missing : missingItems) {
-            firstById.putIfAbsent(missing.getRequirement().getItemId(), missing);
+            largestShortageById.merge(
+                missing.getRequirement().getItemId(),
+                missing,
+                (previous, next) -> previous.getMissingQuantity() >= next.getMissingQuantity() ? previous : next);
         }
 
-        int capacity = Math.max(MINIMUM_CAPACITY, Integer.highestOneBit(firstById.size()) << 2);
+        int capacity = Math.max(MINIMUM_CAPACITY, Integer.highestOneBit(largestShortageById.size()) << 2);
         entries = new Entry[capacity];
         hashShift = Integer.numberOfLeadingZeros(capacity) + 1;
-        Map<Integer, MissingItem> immutableItems = Map.copyOf(firstById);
-        immutableItems.forEach(
+        largestShortageById.forEach(
                 (itemId, missing) -> entries[findSlot(itemId)] = new Entry(itemId, missing));
     }
 

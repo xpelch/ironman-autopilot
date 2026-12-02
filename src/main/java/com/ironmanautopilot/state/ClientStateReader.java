@@ -10,6 +10,8 @@ import net.runelite.api.Skill;
 public interface ClientStateReader {
     boolean isLoggedIn();
 
+    boolean isBankOpen();
+
     int getRealSkillLevel(Skill skill);
 
     int getSkillExperience(Skill skill);

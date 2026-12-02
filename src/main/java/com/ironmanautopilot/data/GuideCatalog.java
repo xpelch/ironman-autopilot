@@ -101,7 +101,7 @@ public final class GuideCatalog {
 
     private Stream<Requirement> allRequirements() {
         return allTasks.stream()
-            .flatMap(task -> Stream.of(task.getPrerequisites(), task.getCompletion()))
+            .flatMap(GuideRequirements::roots)
             .flatMap(root -> GuideRequirements.flatten(root).stream());
     }
 

@@ -178,7 +178,7 @@ public final class StepHudModelTest {
                                 .focusedTaskId(SUGGESTION_ID)
                                 .build());
 
-        StepHudModel model = StepHudModel.from(snapshot, accountState).orElseThrow();
+        StepHudModel model = StepHudModel.from(snapshot, accountState);
 
         assertEquals(suggestion.getTitle(), model.getTaskTitle());
         assertEquals(NOTE.getDescription(), model.getStepText());
@@ -188,7 +188,7 @@ public final class StepHudModelTest {
         AutopilotEngine engine = engine(task);
         AutopilotSnapshot snapshot =
                 engine.evaluate(AutopilotRequest.builder(ROUTE_ID, accountState).build());
-        return StepHudModel.from(snapshot, accountState).orElseThrow();
+        return StepHudModel.from(snapshot, accountState);
     }
 
     private static AutopilotEngine engine(TaskDefinition... tasks) {

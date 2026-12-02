@@ -111,6 +111,7 @@ public final class GuideValidator {
     }
 
     private static void validateStep(StepDefinition step, String context, List<String> errors) {
+        step.getCompletion().ifPresent(requirement -> validateRequirement(requirement, context + "completion: ", errors));
         check(!step.getDescription().isBlank(), context + "description must not be blank", errors);
         check(step.getRadius() >= 0, context + "radius must be non-negative", errors);
         check(step.getNpcIds().stream().allMatch(npcId -> npcId >= 0), context + "npcIds must be non-negative", errors);
@@ -205,8 +206,8 @@ public final class GuideValidator {
     }
 
     private static Set<String> validateTaskDependencies(TaskDefinition task, Set<String> taskIds, List<String> errors) {
-        Set<String> dependencies = GuideRequirements.taskDependencies(task.getPrerequisites());
-        dependencies.addAll(GuideRequirements.taskDependencies(task.getCompletion()));
+        Set<String> dependencies = new LinkedHashSet<>();
+        GuideRequirements.roots(task).forEach(root -> dependencies.addAll(GuideRequirements.taskDependencies(root)));
         Set<String> knownDependencies = new LinkedHashSet<>();
 
         for (String dependency : dependencies) {

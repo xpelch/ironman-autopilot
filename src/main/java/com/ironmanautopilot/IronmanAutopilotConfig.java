@@ -7,9 +7,11 @@ import net.runelite.client.config.ConfigItem;
 @ConfigGroup(IronmanAutopilotConfig.CONFIG_GROUP)
 public interface IronmanAutopilotConfig extends Config {
     String CONFIG_GROUP = "ironman-autopilot";
+    String KEY_ACTIVE_ROUTE_ID = "activeRouteId";
+    String KEY_ENABLE_SHORTEST_PATH = "enableShortestPathInterop";
 
     @ConfigItem(
-        keyName = "activeRouteId",
+        keyName = KEY_ACTIVE_ROUTE_ID,
         name = "Active route",
         description = "The ID of the guide route to follow",
         position = 0
@@ -19,7 +21,7 @@ public interface IronmanAutopilotConfig extends Config {
     }
 
     @ConfigItem(
-        keyName = "enableShortestPathInterop",
+        keyName = KEY_ENABLE_SHORTEST_PATH,
         name = "Shortest Path integration",
         description = "Send the active step's destination to the Shortest Path plugin",
         position = 1

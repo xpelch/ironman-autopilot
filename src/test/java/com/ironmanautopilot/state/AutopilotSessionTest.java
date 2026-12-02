@@ -5,6 +5,7 @@ import static com.ironmanautopilot.TestFixtures.task;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -18,13 +19,10 @@ import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.WorldLocation;
-import com.ironmanautopilot.overlay.ShortestPathBridge;
 
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
-import net.runelite.api.coords.WorldPoint;
-import net.runelite.client.events.PluginMessage;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -40,7 +38,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 public final class AutopilotSessionTest {
@@ -59,7 +56,7 @@ public final class AutopilotSessionTest {
     private static final Clock CLOCK = Clock.fixed(Instant.ofEpochSecond(10), ZoneOffset.UTC);
 
     private final FakeClientStateReader client = new FakeClientStateReader();
-    private final List<PluginMessage> messages = new ArrayList<>();
+    private final RecordingNavigationTargets navigation = new RecordingNavigationTargets();
     private final Gson gson = new GsonBuilder().create();
     private final InMemoryProfileStorage storage = new InMemoryProfileStorage();
     private final TaskOverrideStore overrides = new TaskOverrideStore(storage, gson);
@@ -74,8 +71,8 @@ public final class AutopilotSessionTest {
         session.onGameTick();
 
         assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
-        assertEquals(List.of("path"), messageNames());
-        assertEquals(Map.of("target", new WorldPoint(3200, 3200, 0)), messages.get(0).getData());
+        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(true), navigation.enabledValues);
     }
 
     @Test
@@ -87,7 +84,7 @@ public final class AutopilotSessionTest {
         session.configure(PRIMARY_ROUTE, true);
 
         assertTrue(session.getLatestSnapshot().isEmpty());
-        assertTrue(messages.isEmpty());
+        assertTrue(navigation.targets.isEmpty());
     }
 
     @Test
@@ -98,7 +95,7 @@ public final class AutopilotSessionTest {
         session.onGameTick();
 
         assertSame(before, snapshot(session));
-        assertEquals(List.of("path"), messageNames());
+        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
     }
 
     @Test
@@ -111,19 +108,34 @@ public final class AutopilotSessionTest {
         session.onGameTick();
 
         assertEquals(Optional.of(NOTE), snapshot(session).getActiveStep());
-        assertEquals(List.of("path", "clear"), messageNames());
+        assertEquals(List.of(Optional.of(DESTINATION), Optional.empty(), Optional.empty()), navigation.targets);
     }
 
     @Test
     void onLoggedIn_afterRegionLoading_preservesCursorAndFocus() {
+        client.location = Optional.of(new WorldLocation(3210, 3210, 0));
         loginAndSync();
         session.focusTask(SUGGESTED_TASK);
         session.advanceStep();
+        AccountState liveState = session.getCurrentAccountState();
+        AutopilotSnapshot before = snapshot(session);
 
         session.onLoggedIn();
 
-        assertTrue(snapshot(session).isUsingFocusedTask());
-        assertTrue(snapshot(session).getActiveStep().isEmpty());
+        assertSame(liveState, session.getCurrentAccountState());
+        assertSame(before, snapshot(session));
+
+        WorldLocation nextLocation = new WorldLocation(3211, 3210, 0);
+        client.location = Optional.of(nextLocation);
+        session.onGameTick();
+
+        AutopilotSnapshot after = snapshot(session);
+        assertNotSame(before, after);
+        assertEquals(Optional.of(nextLocation), session.getCurrentAccountState().getPlayerLocation());
+        assertTrue(after.isUsingFocusedTask());
+        assertEquals(SUGGESTED_TASK, activeTaskId());
+        assertEquals(before.getNextStepCursor(), after.getNextStepCursor());
+        assertTrue(after.getActiveStep().isEmpty());
     }
 
     @Test
@@ -194,7 +206,7 @@ public final class AutopilotSessionTest {
         emptySession.onGameTick();
 
         assertTrue(emptySession.getLatestSnapshot().isEmpty());
-        assertTrue(messages.isEmpty());
+        assertTrue(navigation.targets.isEmpty());
     }
 
     @Test
@@ -214,8 +226,59 @@ public final class AutopilotSessionTest {
 
         session.configure(PRIMARY_ROUTE, false);
 
-        assertEquals(List.of("path", "clear"), messageNames());
+        assertEquals(List.of(Optional.of(DESTINATION), Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(true, false), navigation.enabledValues);
         assertEquals(Optional.of(DESTINATION), snapshot(session).getNavigationTarget());
+    }
+
+    @Test
+    void configure_unchangedRouteAndInterop_reusesSnapshot() {
+        loginAndSync();
+        AutopilotSnapshot before = snapshot(session);
+
+        session.configure(PRIMARY_ROUTE, true);
+
+        assertSame(before, snapshot(session));
+        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+    }
+
+    @Test
+    void onTargetConsumerAvailable_loggedIn_replaysSnapshotWithoutReevaluating() {
+        loginAndSync();
+        session.onTargetConsumerUnavailable();
+        AutopilotSnapshot before = snapshot(session);
+
+        session.onTargetConsumerAvailable();
+
+        assertSame(before, snapshot(session));
+        assertEquals(List.of(Optional.of(DESTINATION), Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(List.of(true, true), navigation.enabledValues);
+        assertEquals(0, navigation.clearCalls);
+    }
+
+    @Test
+    void onTargetConsumerAvailable_interopDisabled_doesNotReplay() {
+        loginAndSync();
+        session.configure(PRIMARY_ROUTE, false);
+
+        session.onTargetConsumerAvailable();
+
+        assertEquals(List.of(true, false), navigation.enabledValues);
+    }
+
+    @Test
+    void onGameTick_afterConsumerBecomesAvailableDuringLoading_replaysTargetWhenLoggedIn() {
+        loginAndSync();
+        session.onTargetConsumerUnavailable();
+        client.loggedIn = false;
+        session.onTargetConsumerAvailable();
+        session.onGameTick();
+        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+        client.loggedIn = true;
+
+        session.onGameTick();
+
+        assertEquals(List.of(Optional.of(DESTINATION), Optional.of(DESTINATION)), navigation.targets);
     }
 
     @ParameterizedTest
@@ -243,7 +306,7 @@ public final class AutopilotSessionTest {
         session.rewindStepCursor();
 
         assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
-        assertEquals(List.of("path", "clear", "path"), messageNames());
+        assertEquals(List.of(Optional.of(DESTINATION), Optional.empty(), Optional.of(DESTINATION)), navigation.targets);
     }
 
     @ParameterizedTest
@@ -270,7 +333,8 @@ public final class AutopilotSessionTest {
 
         assertTrue(session.getLatestSnapshot().isEmpty());
         assertTrue(session.getCurrentAccountState().getPlayerLocation().isEmpty());
-        assertEquals(List.of("path", "clear"), messageNames());
+        assertEquals(List.of(Optional.of(DESTINATION)), navigation.targets);
+        assertEquals(1, navigation.clearCalls);
     }
 
     private void loginAndSync() {
@@ -281,10 +345,6 @@ public final class AutopilotSessionTest {
 
     private String activeTaskId() {
         return snapshot(session).getActiveTask().orElseThrow().getId();
-    }
-
-    private List<String> messageNames() {
-        return messages.stream().map(PluginMessage::getName).collect(Collectors.toList());
     }
 
     private AutopilotSession createSession(GuideCatalog catalog) {
@@ -298,7 +358,7 @@ public final class AutopilotSessionTest {
                 catalog,
                 new AutopilotEngine(catalog, new RequirementEvaluator(catalog)),
                 new AutopilotSession.RuntimeCollaborators(
-                        tracker, new ShortestPathBridge(messages::add)));
+                        tracker, navigation));
     }
 
     private static AutopilotSnapshot snapshot(AutopilotSession session) {
@@ -342,6 +402,31 @@ public final class AutopilotSessionTest {
         return Stream.of(AutopilotSession::onLoggedOut, AutopilotSession::shutDown);
     }
 
+    private static final class RecordingNavigationTargets implements NavigationTargetSink {
+        private final List<Optional<WorldLocation>> targets = new ArrayList<>();
+        private final List<Boolean> enabledValues = new ArrayList<>();
+        private int clearCalls;
+
+        @Override
+        public void syncTarget(Optional<WorldLocation> target, boolean enabled) {
+            targets.add(target);
+            enabledValues.add(enabled);
+        }
+
+        @Override
+        public void clear() {
+            clearCalls++;
+        }
+
+        @Override
+        public void onTargetConsumerUnavailable() {
+        }
+
+        @Override
+        public void onTargetConsumerAvailable() {
+        }
+    }
+
     private static final class FakeClientStateReader implements ClientStateReader {
         private Optional<WorldLocation> location = Optional.empty();
         private boolean loggedIn = true;
@@ -349,6 +434,11 @@ public final class AutopilotSessionTest {
         @Override
         public boolean isLoggedIn() {
             return loggedIn;
+        }
+
+        @Override
+        public boolean isBankOpen() {
+            return false;
         }
 
         @Override

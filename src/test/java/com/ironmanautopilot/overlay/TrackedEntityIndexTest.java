@@ -3,6 +3,8 @@ package com.ironmanautopilot.overlay;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.ironmanautopilot.model.StepDefinition;
+import com.ironmanautopilot.model.StepType;
 import net.runelite.api.gameval.NpcID;
 
 import org.junit.jupiter.api.Test;
@@ -25,27 +27,30 @@ public final class TrackedEntityIndexTest {
 
         assertEquals(
                 npcId == NpcID.GOBLIN ? List.of() : List.of("nearby"),
-                index.findByIds(List.of(npcId)));
+                index.findByDistinctIds(List.of(npcId)));
     }
 
     @Test
     void remove_sameIdDifferentEntities_removesOnlyDespawnedEntity() {
         index.add(BANKER, "first");
         index.add(BANKER, "second");
-        assertEquals(Set.of("first", "second"), Set.copyOf(index.findByIds(List.of(BANKER))));
+        assertEquals(Set.of("first", "second"), Set.copyOf(index.findByDistinctIds(List.of(BANKER))));
 
         index.remove(BANKER, "first");
 
-        assertEquals(List.of("second"), index.findByIds(List.of(BANKER)));
+        assertEquals(List.of("second"), index.findByDistinctIds(List.of(BANKER)));
     }
 
     @Test
-    void findByIds_repeatedIds_preservesFirstRequestedIdOrder() {
+    void findByDistinctIds_stepWithRepeatedIds_preservesFirstRequestedIdOrder() {
         index.add(NpcID.BOB, "shopkeeper");
         index.add(BANKER, "banker");
         index.add(BANKER, "banker");
 
-        List<String> matches = index.findByIds(List.of(BANKER, NpcID.GOBLIN, NpcID.BOB, BANKER));
+        StepDefinition step = StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to a guide")
+                .npcIds(List.of(BANKER, NpcID.GOBLIN, NpcID.BOB, BANKER)).build();
+
+        List<String> matches = index.findByDistinctIds(step.getNpcIds());
 
         assertEquals(List.of("banker", "shopkeeper"), matches);
     }
@@ -68,8 +73,8 @@ public final class TrackedEntityIndexTest {
 
         index.clear();
 
-        assertTrue(index.findByIds(List.of(NpcID.BOB, BANKER)).isEmpty());
+        assertTrue(index.findByDistinctIds(List.of(NpcID.BOB, BANKER)).isEmpty());
         index.add(BANKER, "new banker");
-        assertEquals(List.of("new banker"), index.findByIds(List.of(BANKER)));
+        assertEquals(List.of("new banker"), index.findByDistinctIds(List.of(BANKER)));
     }
 }

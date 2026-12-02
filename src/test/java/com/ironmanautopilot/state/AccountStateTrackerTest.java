@@ -74,6 +74,7 @@ public final class AccountStateTrackerTest {
         client.varps.put(VARP, 10);
         client.containers.put(InventoryID.INV, Map.of(ItemID.COINS, 12));
         client.containers.put(InventoryID.WORN, Map.of(ItemID.BRONZE_AXE, 1));
+        client.bankOpen = true;
         client.location = Optional.of(LOCATION);
         tracker.onLoggedIn();
 
@@ -92,7 +93,8 @@ public final class AccountStateTrackerTest {
         assertEquals(List.of(VARP), client.varpReads);
         assertEquals(12, current.getInventoryQuantity(ItemID.COINS));
         assertEquals(1, current.getEquipmentQuantity(ItemID.BRONZE_AXE));
-        assertEquals(List.of(InventoryID.INV, InventoryID.WORN, InventoryID.BANK), client.containerReads);
+        assertEquals(Set.of(InventoryID.INV, InventoryID.WORN, InventoryID.BANK), Set.copyOf(client.containerReads));
+        assertEquals(3, client.containerReads.size());
         assertEquals(500, current.getBankQuantity(ItemID.COINS));
         assertEquals(10, current.getLastBankSyncEpochMs());
         assertEquals(cachedBank, bankCacheStore.load());
@@ -105,6 +107,7 @@ public final class AccountStateTrackerTest {
     void onGameTick_firstTickWithLoadedEmptyBank_replacesCachedContents() {
         bankCacheStore.save(new BankSnapshot(Map.of(ItemID.COINS, 500), 10));
         client.containers.put(InventoryID.BANK, Map.of());
+        client.bankOpen = true;
         tracker.onLoggedIn();
 
         AccountState current = tracker.onGameTick().orElseThrow();
@@ -112,6 +115,22 @@ public final class AccountStateTrackerTest {
         assertEquals(0, current.getBankQuantity(ItemID.COINS));
         assertTrue(current.hasBankSnapshot());
         assertEquals(new BankSnapshot(Map.of(), CLOCK.millis()), bankCacheStore.load());
+    }
+
+    @Test
+    void onGameTick_firstTickWithClosedBank_skipsReadingBankContainer() {
+        BankSnapshot cachedBank = new BankSnapshot(Map.of(ItemID.COINS, 500), 10);
+        bankCacheStore.save(cachedBank);
+        client.containers.put(InventoryID.BANK, Map.of());
+        tracker.onLoggedIn();
+
+        AccountState current = tracker.onGameTick().orElseThrow();
+
+        assertEquals(Set.of(InventoryID.INV, InventoryID.WORN), Set.copyOf(client.containerReads));
+        assertEquals(2, client.containerReads.size());
+        assertEquals(500, current.getBankQuantity(ItemID.COINS));
+        assertEquals(10, current.getLastBankSyncEpochMs());
+        assertEquals(cachedBank, bankCacheStore.load());
     }
 
     @Test
@@ -239,6 +258,7 @@ public final class AccountStateTrackerTest {
     @Test
     void onItemContainerChanged_bank_persistsSnapshotWithClockTimestamp() {
         loginAndSync();
+        client.bankOpen = true;
         Map<Integer, Integer> items = Map.of(ItemID.COINS, 200);
 
         tracker.onItemContainerChanged(InventoryID.BANK, items);
@@ -247,6 +267,33 @@ public final class AccountStateTrackerTest {
         assertEquals(200, current.getBankQuantity(ItemID.COINS));
         assertEquals(CLOCK.millis(), current.getLastBankSyncEpochMs());
         assertEquals(new BankSnapshot(items, CLOCK.millis()), bankCacheStore.load());
+    }
+
+    @Test
+    void onItemContainerChanged_emptyBankAfterClose_keepsCachedSnapshot() {
+        BankSnapshot cachedBank = new BankSnapshot(Map.of(ItemID.COINS, 500), 10);
+        bankCacheStore.save(cachedBank);
+        AccountState first = loginAndSync();
+
+        tracker.onItemContainerChanged(InventoryID.BANK, Map.of());
+
+        assertTrue(tracker.onGameTick().isEmpty());
+        assertSame(first, tracker.getCurrentState());
+        assertEquals(cachedBank, bankCacheStore.load());
+    }
+
+    @Test
+    void onItemContainerChanged_emptyOpenBank_persistsEmptySnapshotWithTimestamp() {
+        bankCacheStore.save(new BankSnapshot(Map.of(ItemID.COINS, 500), 10));
+        loginAndSync();
+        client.bankOpen = true;
+
+        tracker.onItemContainerChanged(InventoryID.BANK, Map.of());
+
+        AccountState current = tracker.onGameTick().orElseThrow();
+        assertEquals(0, current.getBankQuantity(ItemID.COINS));
+        assertEquals(CLOCK.millis(), current.getLastBankSyncEpochMs());
+        assertEquals(new BankSnapshot(Map.of(), CLOCK.millis()), bankCacheStore.load());
     }
 
     @Test
@@ -434,10 +481,16 @@ public final class AccountStateTrackerTest {
         private final List<Integer> containerReads = new ArrayList<>();
         private Optional<WorldLocation> location = Optional.empty();
         private boolean loggedIn = true;
+        private boolean bankOpen;
 
         @Override
         public boolean isLoggedIn() {
             return loggedIn;
+        }
+
+        @Override
+        public boolean isBankOpen() {
+            return bankOpen;
         }
 
         @Override

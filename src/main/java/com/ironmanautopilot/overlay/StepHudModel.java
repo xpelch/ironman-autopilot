@@ -41,12 +41,10 @@ public final class StepHudModel {
         showBankSyncNotice = !accountState.hasBankSnapshot() && !missingItemLines.isEmpty();
     }
 
-    public static Optional<StepHudModel> from(
-            AutopilotSnapshot snapshot, AccountState accountState) {
-        return Optional.of(
-                new StepHudModel(
-                        Objects.requireNonNull(snapshot, "snapshot"),
-                        Objects.requireNonNull(accountState, "accountState")));
+    public static StepHudModel from(AutopilotSnapshot snapshot, AccountState accountState) {
+        return new StepHudModel(
+                Objects.requireNonNull(snapshot, "snapshot"),
+                Objects.requireNonNull(accountState, "accountState"));
     }
 
     private static Optional<String> getHint(StepDefinition step, AccountState accountState) {
@@ -63,8 +61,15 @@ public final class StepHudModel {
                                                 + step.getTargetLevel()
                                                 + " "
                                                 + skill.getName());
-            default:
+            case GO_TO:
+            case TALK_TO_NPC:
+            case INTERACT_OBJECT:
+            case WITHDRAW_BANK:
+            case BUY_SHOP:
+            case NOTE:
                 return Optional.empty();
+            default:
+                throw new IllegalArgumentException("Unsupported step type: " + step.getType());
         }
     }
 

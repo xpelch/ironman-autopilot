@@ -17,6 +17,7 @@ import com.ironmanautopilot.model.SkillRequirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.AccountState;
 import java.util.List;
@@ -38,6 +39,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 public final class AutopilotEngineTest {
     private static final String ROUTE_ID = "test-route";
@@ -249,22 +251,37 @@ public final class AutopilotEngineTest {
         assertEquals(60, missing.getMissingQuantity());
     }
 
-    @Test
-    void findMissingItem_duplicateIdsAndAbsentId_returnsFirstMatchOnly() {
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void findMissingItem_duplicateIds_returnsLargestShortageRegardlessOfOrder(boolean largerFirst) {
         ItemRequirement coins = new ItemRequirement(ItemID.COINS, 40);
         ItemRequirement moreCoins = new ItemRequirement(ItemID.COINS, 100);
         ItemRequirement axe = new ItemRequirement(ItemID.BRONZE_AXE, 1);
-        TaskDefinition task =
-                task(TASK_ID).recommendedItems(List.of(coins, moreCoins, axe)).build();
-        AutopilotEngine engine = engine(route(ROUTE_ID, TASK_ID), task);
+        List<ItemRequirement> items = largerFirst ? List.of(moreCoins, coins, axe) : List.of(coins, moreCoins, axe);
+        StepDefinition withdraw = StepDefinition.builder(StepType.WITHDRAW_BANK, "Withdraw supplies").items(items).build();
+        AutopilotEngine engine = engineWithSteps(withdraw);
         AutopilotSnapshot snapshot = evaluate(engine, EMPTY_STATE);
 
         Optional<MissingItem> foundCoins = snapshot.findMissingItem(ItemID.COINS);
 
-        assertEquals(coins, foundCoins.orElseThrow().getRequirement());
+        assertEquals(moreCoins, foundCoins.orElseThrow().getRequirement());
+        assertEquals(100, foundCoins.orElseThrow().getMissingQuantity());
         assertEquals(
                 axe, snapshot.findMissingItem(ItemID.BRONZE_AXE).orElseThrow().getRequirement());
         assertTrue(snapshot.findMissingItem(ItemID.SHARK).isEmpty());
+    }
+
+    @Test
+    void evaluate_destinationReachedWithUnmetExplicitCompletion_keepsTravelStepActive() {
+        StepDefinition travel = StepDefinition.builder(StepType.GO_TO, "Walk to the target")
+            .worldPoint(DESTINATION)
+            .completion(new VarbitRequirement(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, 1))
+            .build();
+        AutopilotEngine engine = engineWithSteps(travel, NOTE);
+
+        AutopilotSnapshot snapshot = evaluate(engine, at(DESTINATION));
+
+        assertEquals(Optional.of(travel), snapshot.getActiveStep());
     }
 
     @Test
@@ -531,31 +548,38 @@ public final class AutopilotEngineTest {
         assertEquals(arrived.getNextStepCursor(), snapshot.getNextStepCursor());
     }
 
-    @ParameterizedTest(name = "Ardougne Easy reward {0} selects {1}")
-    @CsvSource({"0, unlock_ardougne_cloak_1, ACTIVE", "1, unlock_fairy_rings, COMPLETED"})
-    void evaluate_ardougneDiaryDone_advancesOnlyAfterRewardClaim(
+    @ParameterizedTest
+    @CsvSource({
+        "0, 0, unlock_ardougne_cloak_1, ACTIVE, 1",
+        "1, 0, unlock_ardougne_cloak_1, ACTIVE, 2",
+        "1, 1, unlock_fairy_rings, COMPLETED, 0"
+    })
+    void evaluate_ardougneDiaryProgress_advancesToClaimStepBeforeCompletingTask(
+        int diaryValue,
         int rewardValue,
         String expectedTaskId,
-        RouteTaskStatus expectedCloakStatus) {
+        RouteTaskStatus expectedCloakStatus,
+        int expectedStepIndex) {
         String cloakTaskId = "unlock_ardougne_cloak_1";
         GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
         AutopilotEngine engine = new AutopilotEngine(catalog, new RequirementEvaluator(catalog));
         AccountState state = AccountState.builder()
             .questStates(Map.of(Quest.WATERFALL_QUEST, QuestState.FINISHED))
-            .varbits(Map.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, 1, VarbitID.ARDOUGNE_EASY_REWARD, rewardValue))
+            .varbits(Map.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, diaryValue, VarbitID.ARDOUGNE_EASY_REWARD, rewardValue))
             .build();
         AutopilotRequest request = AutopilotRequest.builder("bruhsailer-ch1", state)
-            .stepCursor(Optional.of(new TaskStepCursor(cloakTaskId, 2)))
+            .stepCursor(Optional.of(new TaskStepCursor(cloakTaskId, 1)))
             .build();
 
         AutopilotSnapshot snapshot = engine.evaluate(request);
 
         assertEquals(expectedTaskId, snapshot.getActiveTask().orElseThrow().getId());
         assertEquals(expectedCloakStatus, snapshot.getRouteEntries().get(1).getStatus());
-        assertEquals(
-            rewardValue == 0 ? List.of(NpcID.ARDY_TWOPINTS_DIARY) : List.of(),
-            snapshot.getHighlightNpcIds());
-        assertEquals(rewardValue == 0 ? 2 : 0, snapshot.getActiveStepIndex());
+        boolean claimStep = expectedStepIndex == 2;
+        assertEquals(claimStep ? List.of(NpcID.ARDY_TWOPINTS_DIARY) : List.of(), snapshot.getHighlightNpcIds());
+        assertEquals(claimStep ? Optional.of(new WorldLocation(2574, 3323, 0)) : Optional.empty(),
+            snapshot.getNavigationTarget());
+        assertEquals(expectedStepIndex, snapshot.getActiveStepIndex());
     }
 
     @Test

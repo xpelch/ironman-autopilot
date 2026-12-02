@@ -7,11 +7,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.EnumMap;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
@@ -121,43 +119,45 @@ public final class AccountStateTracker {
                 }
                 break;
             case InventoryID.BANK:
-                saveBankSnapshot(items);
+                if (clientReader.isBankOpen()) {
+                    saveBankSnapshot(items);
+                }
                 break;
             default:
                 break;
         }
     }
 
+    public static boolean isTrackedContainer(int containerId) {
+        return containerId == InventoryID.INV || containerId == InventoryID.WORN || containerId == InventoryID.BANK;
+    }
+
+    public boolean isSessionActive() {
+        return sessionActive;
+    }
+
     public void markTaskCompleted(String taskId) {
-        saveOverrides(new TaskOverrideState(
-            changeTaskIds(overrides.getManualCompletedTaskIds(), taskId, true),
-            overrides.getSkippedTaskIds()));
+        saveOverrides(overrides.markCompleted(taskId));
     }
 
     public void unmarkTaskCompleted(String taskId) {
-        saveOverrides(new TaskOverrideState(
-            changeTaskIds(overrides.getManualCompletedTaskIds(), taskId, false),
-            overrides.getSkippedTaskIds()));
+        saveOverrides(overrides.unmarkCompleted(taskId));
     }
 
     public void skipTask(String taskId) {
-        saveOverrides(new TaskOverrideState(
-            overrides.getManualCompletedTaskIds(),
-            changeTaskIds(overrides.getSkippedTaskIds(), taskId, true)));
+        saveOverrides(overrides.skip(taskId));
     }
 
     public void unskipTask(String taskId) {
-        saveOverrides(new TaskOverrideState(
-            overrides.getManualCompletedTaskIds(),
-            changeTaskIds(overrides.getSkippedTaskIds(), taskId, false)));
+        saveOverrides(overrides.unskip(taskId));
     }
 
     public void resetSkippedTasks() {
-        saveOverrides(new TaskOverrideState(overrides.getManualCompletedTaskIds(), Set.of()));
+        saveOverrides(overrides.resetSkipped());
     }
 
     public Optional<AccountState> onGameTick() {
-        if (!sessionActive || !clientReader.isLoggedIn()) {
+        if (!isLoggedIn()) {
             return Optional.empty();
         }
 
@@ -200,6 +200,10 @@ public final class AccountStateTracker {
         return currentState;
     }
 
+    boolean isLoggedIn() {
+        return sessionActive && clientReader.isLoggedIn();
+    }
+
     private void fullSync() {
         for (Skill skill : Skill.values()) {
             skillLevels.put(skill, clientReader.getRealSkillLevel(skill));
@@ -212,7 +216,10 @@ public final class AccountStateTracker {
         catalog.getReferencedVarpIds().forEach(varpId -> varps.put(varpId, clientReader.getVarpValue(varpId)));
         inventory = clientReader.readItemContainer(InventoryID.INV).map(Map::copyOf).orElseGet(Map::of);
         equipment = clientReader.readItemContainer(InventoryID.WORN).map(Map::copyOf).orElseGet(Map::of);
-        clientReader.readItemContainer(InventoryID.BANK).ifPresent(this::saveBankSnapshot);
+        if (clientReader.isBankOpen()) {
+            clientReader.readItemContainer(InventoryID.BANK).ifPresent(this::saveBankSnapshot);
+        }
+
         fullSyncPending = false;
     }
 
@@ -237,7 +244,7 @@ public final class AccountStateTracker {
     }
 
     private void saveOverrides(TaskOverrideState state) {
-        if (!sessionActive || overrides.equals(state)) {
+        if (!sessionActive || overrides == state) {
             return;
         }
 
@@ -246,18 +253,6 @@ public final class AccountStateTracker {
         dirty = true;
     }
 
-    private static Set<String> changeTaskIds(Set<String> previous, String taskId, boolean include) {
-        Objects.requireNonNull(taskId, "taskId");
-        Set<String> updated = new HashSet<>(previous);
-
-        if (include) {
-            updated.add(taskId);
-        } else {
-            updated.remove(taskId);
-        }
-
-        return updated;
-    }
 
     public static final class ProfileDependencies {
         private final BankCacheStore bankCacheStore;

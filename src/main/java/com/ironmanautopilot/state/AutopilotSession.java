@@ -7,7 +7,6 @@ import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.TaskStepCursor;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
-import com.ironmanautopilot.overlay.ShortestPathBridge;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -20,11 +19,12 @@ public final class AutopilotSession {
     private final GuideCatalog catalog;
     private final AutopilotEngine engine;
     private final AccountStateTracker tracker;
-    private final ShortestPathBridge shortestPathBridge;
+    private final NavigationTargetSink navigationTargets;
 
     private Optional<String> activeRouteId = Optional.empty();
     private Optional<RouteDefinition> activeRoute;
     private boolean shortestPathEnabled;
+    private boolean navigationReplayPending;
     private Optional<String> focusedTaskId = Optional.empty();
     private Optional<TaskStepCursor> stepCursor = Optional.empty();
     private boolean loggedIn;
@@ -36,25 +36,25 @@ public final class AutopilotSession {
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.engine = Objects.requireNonNull(engine, "engine");
         tracker = collaborators.tracker;
-        shortestPathBridge = collaborators.shortestPathBridge;
+        navigationTargets = collaborators.navigationTargets;
         activeRoute = catalog.getAllRoutes().stream().findFirst();
     }
 
     public void configure(String routeId, boolean shortestPathEnabled) {
         Objects.requireNonNull(routeId, "routeId");
 
-        if (activeRouteId.filter(routeId::equals).isEmpty()) {
+        boolean routeChanged = activeRouteId.filter(routeId::equals).isEmpty();
+        if (!routeChanged && this.shortestPathEnabled == shortestPathEnabled) {
+            return;
+        }
+
+        if (routeChanged) {
             activeRouteId = Optional.of(routeId);
             activeRoute = catalog.findRoute(routeId).or(() -> fallbackRoute(routeId));
             stepCursor = Optional.empty();
         }
 
         this.shortestPathEnabled = shortestPathEnabled;
-
-        if (!shortestPathEnabled) {
-            shortestPathBridge.clear();
-        }
-
         evaluateCurrentState();
     }
 
@@ -70,11 +70,12 @@ public final class AutopilotSession {
     public void onLoggedOut() {
         loggedIn = false;
         accountSynced = false;
+        navigationReplayPending = false;
         stepCursor = Optional.empty();
         focusedTaskId = Optional.empty();
         latestSnapshot = Optional.empty();
         tracker.onLoggedOut();
-        shortestPathBridge.clear();
+        navigationTargets.clear();
     }
 
     public void onGameTick() {
@@ -84,6 +85,21 @@ public final class AutopilotSession {
 
         if (refreshAccountState() || latestSnapshot.isEmpty()) {
             evaluateCurrentState();
+        } else if (navigationReplayPending) {
+            replayNavigationTarget();
+        }
+    }
+
+    public void onTargetConsumerUnavailable() {
+        navigationReplayPending = false;
+        navigationTargets.onTargetConsumerUnavailable();
+    }
+
+    public void onTargetConsumerAvailable() {
+        navigationTargets.onTargetConsumerAvailable();
+        navigationReplayPending = loggedIn && shortestPathEnabled;
+        if (navigationReplayPending) {
+            replayNavigationTarget();
         }
     }
 
@@ -202,18 +218,28 @@ public final class AutopilotSession {
         }
 
         latestSnapshot = Optional.of(snapshot);
-        shortestPathBridge.syncTarget(snapshot.getNavigationTarget(), shortestPathEnabled);
+        syncNavigationTarget(snapshot);
+    }
+
+    private void replayNavigationTarget() {
+        if (tracker.isLoggedIn()) {
+            latestSnapshot.ifPresent(this::syncNavigationTarget);
+        }
+    }
+
+    private void syncNavigationTarget(AutopilotSnapshot snapshot) {
+        navigationReplayPending = false;
+        navigationTargets.syncTarget(snapshot.getNavigationTarget(), shortestPathEnabled);
     }
 
     public static final class RuntimeCollaborators {
         private final AccountStateTracker tracker;
-        private final ShortestPathBridge shortestPathBridge;
+        private final NavigationTargetSink navigationTargets;
 
         public RuntimeCollaborators(
-                AccountStateTracker tracker, ShortestPathBridge shortestPathBridge) {
+                AccountStateTracker tracker, NavigationTargetSink navigationTargets) {
             this.tracker = Objects.requireNonNull(tracker, "tracker");
-            this.shortestPathBridge =
-                    Objects.requireNonNull(shortestPathBridge, "shortestPathBridge");
+            this.navigationTargets = Objects.requireNonNull(navigationTargets, "navigationTargets");
         }
     }
 }

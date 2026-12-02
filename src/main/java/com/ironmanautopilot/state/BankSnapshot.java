@@ -30,8 +30,4 @@ public final class BankSnapshot {
     public static BankSnapshot empty() {
         return EMPTY;
     }
-
-    public boolean isSynced() {
-        return lastSyncEpochMs > 0;
-    }
 }

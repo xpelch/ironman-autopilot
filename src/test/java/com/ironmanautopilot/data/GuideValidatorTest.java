@@ -275,11 +275,28 @@ public final class GuideValidatorTest {
         TaskDefinition task = task("first")
             .prerequisites(new AnyOfRequirement(List.of(new TaskCompletedRequirement("missing-prerequisite"))))
             .completion(new AllOfRequirement(List.of(new TaskCompletedRequirement("missing-completion"))))
+            .steps(List.of(step(StepType.NOTE)
+                .completion(new AnyOfRequirement(List.of(new TaskCompletedRequirement("missing-step-completion"))))
+                .build()))
             .build();
 
         GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
 
-        assertErrorsContain(result, "unknown task ID 'missing-prerequisite'", "unknown task ID 'missing-completion'");
+        assertErrorsContain(
+            result,
+            "unknown task ID 'missing-prerequisite'",
+            "unknown task ID 'missing-completion'",
+            "unknown task ID 'missing-step-completion'");
+    }
+
+    @Test
+    void validate_invalidStepCompletion_reportsStepContext() {
+        TaskDefinition task = task("first").steps(List.of(
+            step(StepType.NOTE).completion(new VarbitRequirement(-1, 1)).build())).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertErrorsContain(result, "Task 'first': step 1: completion: varbitId must be non-negative");
     }
 
     @Test
@@ -296,7 +313,9 @@ public final class GuideValidatorTest {
         TaskDefinition first = task("first").prerequisites(new TaskCompletedRequirement("second")).build();
         TaskDefinition second = task("second").completion(new TaskCompletedRequirement("third")).build();
         TaskDefinition third = task("third")
-            .prerequisites(new AllOfRequirement(List.of(new AnyOfRequirement(List.of(new TaskCompletedRequirement("first"))))))
+            .steps(List.of(step(StepType.NOTE)
+                .completion(new AllOfRequirement(List.of(new AnyOfRequirement(List.of(new TaskCompletedRequirement("first"))))))
+                .build()))
             .build();
 
         GuideValidationResult result = GuideValidator.validate(List.of(first, second, third), List.of());

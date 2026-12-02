@@ -2,7 +2,6 @@ package com.ironmanautopilot.overlay;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,14 +31,14 @@ final class TrackedEntityIndex<Entity> {
         }
     }
 
-    List<Entity> findByIds(Collection<Integer> entityIds) {
+    List<Entity> findByDistinctIds(Collection<Integer> entityIds) {
         if (entityIds.isEmpty()) {
             return List.of();
         }
 
         List<Entity> matches = new ArrayList<>();
 
-        for (int entityId : new LinkedHashSet<>(entityIds)) {
+        for (int entityId : entityIds) {
             Set<Entity> entities = entitiesById.get(entityId);
 
             if (entities != null) {
@@ -51,7 +50,7 @@ final class TrackedEntityIndex<Entity> {
     }
 
     List<Entity> snapshot() {
-        return findByIds(entitiesById.keySet());
+        return findByDistinctIds(entitiesById.keySet());
     }
 
     void clear() {

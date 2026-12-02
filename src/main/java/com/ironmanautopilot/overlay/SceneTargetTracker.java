@@ -50,12 +50,12 @@ public final class SceneTargetTracker {
         }
     }
 
-    public List<NPC> findNpcs(Collection<Integer> npcIds) {
-        return npcs.findByIds(npcIds);
+    public List<NPC> findNpcs(Collection<Integer> distinctNpcIds) {
+        return npcs.findByDistinctIds(distinctNpcIds);
     }
 
-    public List<TileObject> findObjects(Collection<Integer> objectIds) {
-        return objects.findByIds(objectIds);
+    public List<TileObject> findObjects(Collection<Integer> distinctObjectIds) {
+        return objects.findByDistinctIds(distinctObjectIds);
     }
 
     public void onRegionLoading() {

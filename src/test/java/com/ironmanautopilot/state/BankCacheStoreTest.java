@@ -1,7 +1,6 @@
 package com.ironmanautopilot.state;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,7 +28,7 @@ public final class BankCacheStoreTest {
         BankSnapshot loaded = store.load();
 
         assertEquals(snapshot, loaded);
-        assertTrue(loaded.isSynced());
+        assertEquals(snapshot.getLastSyncEpochMs(), loaded.getLastSyncEpochMs());
     }
 
     @Test
@@ -40,7 +39,6 @@ public final class BankCacheStoreTest {
 
         assertEquals(Map.of(), loaded.getItems());
         assertEquals(10, loaded.getLastSyncEpochMs());
-        assertTrue(loaded.isSynced());
     }
 
     @Test
@@ -48,7 +46,7 @@ public final class BankCacheStoreTest {
         BankSnapshot loaded = store.load();
 
         assertEquals(BankSnapshot.empty(), loaded);
-        assertFalse(loaded.isSynced());
+        assertEquals(0, loaded.getLastSyncEpochMs());
     }
 
     @ParameterizedTest
@@ -81,6 +79,8 @@ public final class BankCacheStoreTest {
         "-1, 1",
         "not-an-id, 1",
         "2147483648, 1",
+        "+995, 1",
+        "0995, 1",
         ItemID.COINS + ", 0",
         ItemID.COINS + ", -1",
         ItemID.COINS + ", 1.5",

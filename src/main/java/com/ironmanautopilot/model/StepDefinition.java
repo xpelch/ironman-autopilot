@@ -1,5 +1,6 @@
 package com.ironmanautopilot.model;
 
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,21 +23,23 @@ public final class StepDefinition {
     private final Optional<Skill> skill;
     private final int targetLevel;
     private final Optional<String> locationHint;
+    private final Optional<Requirement> completion;
 
     private StepDefinition(Builder builder) {
         type = builder.type;
         description = builder.description;
         worldPoint = builder.worldPoint;
         radius = builder.radius;
-        npcIds = List.copyOf(builder.npcIds);
+        npcIds = List.copyOf(new LinkedHashSet<>(builder.npcIds));
         dialogHints = List.copyOf(builder.dialogHints);
-        objectIds = List.copyOf(builder.objectIds);
+        objectIds = List.copyOf(new LinkedHashSet<>(builder.objectIds));
         action = builder.action;
         items = List.copyOf(builder.items);
         quest = builder.quest;
         skill = builder.skill;
         targetLevel = builder.targetLevel;
         locationHint = builder.locationHint;
+        completion = builder.completion;
     }
 
     public static Builder builder(StepType type, String description) {
@@ -57,6 +60,7 @@ public final class StepDefinition {
         private Optional<Skill> skill = Optional.empty();
         private int targetLevel;
         private Optional<String> locationHint = Optional.empty();
+        private Optional<Requirement> completion = Optional.empty();
 
         private Builder(StepType type, String description) {
             this.type = Objects.requireNonNull(type, "type");
@@ -115,6 +119,11 @@ public final class StepDefinition {
 
         public Builder locationHint(String locationHint) {
             this.locationHint = Optional.of(locationHint);
+            return this;
+        }
+
+        public Builder completion(Requirement completion) {
+            this.completion = Optional.of(completion);
             return this;
         }
 

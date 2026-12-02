@@ -23,7 +23,7 @@ final class ProfileJson {
 
     ProfileJson(ProfileStorage storage, Gson baseGson) {
         this.storage = Objects.requireNonNull(storage, "storage");
-        gson = Objects.requireNonNull(baseGson, "baseGson").newBuilder().create();
+        gson = Objects.requireNonNull(baseGson, "baseGson");
     }
 
     <Value> Optional<Value> load(String key, Function<JsonObject, Value> decode) {

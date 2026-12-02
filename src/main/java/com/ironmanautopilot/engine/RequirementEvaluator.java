@@ -61,6 +61,14 @@ public final class RequirementEvaluator {
             return new RequirementEvaluation(findMissing(Objects.requireNonNull(requirement, "requirement")));
         }
 
+        AccountState getAccountState() {
+            return state;
+        }
+
+        boolean isSatisfied(Requirement requirement) {
+            return findMissing(requirement).isEmpty();
+        }
+
         boolean isTaskSkipped(TaskDefinition task) {
             return state.isSkipped(task.getId());
         }
@@ -82,7 +90,7 @@ public final class RequirementEvaluator {
             }
 
             try {
-                boolean satisfied = state.isManuallyCompleted(taskId) || findMissing(task.getCompletion()).isEmpty();
+                boolean satisfied = state.isManuallyCompleted(taskId) || isSatisfied(task.getCompletion());
                 completionByTaskId.put(taskId, satisfied);
                 return satisfied;
             } finally {

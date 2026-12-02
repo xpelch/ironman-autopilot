@@ -2,6 +2,7 @@ package com.ironmanautopilot.engine;
 
 import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.model.ItemRequirement;
+import com.ironmanautopilot.model.Requirement;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
@@ -47,7 +48,7 @@ public final class AutopilotEngine {
                 .filter(cursor -> cursor.getTaskId().equals(task.getId()))
                 .map(TaskStepCursor::getStepIndex)
                 .orElse(0);
-            int stepIndex = findActiveStepIndex(task.getSteps(), startIndex, state);
+            int stepIndex = findActiveStepIndex(task.getSteps(), startIndex, evaluation);
 
             snapshot.activeStepIndex(stepIndex)
                 .missingItems(findMissingItems(requiredItems(task, stepIndex), state));
@@ -95,7 +96,8 @@ public final class AutopilotEngine {
         return active ? RouteTaskStatus.ACTIVE : RouteTaskStatus.UPCOMING;
     }
 
-    private static int findActiveStepIndex(List<StepDefinition> steps, int startIndex, AccountState state) {
+    private static int findActiveStepIndex(
+        List<StepDefinition> steps, int startIndex, RequirementEvaluator.Evaluation evaluation) {
         if (steps.isEmpty() || startIndex == steps.size()) {
             return AutopilotSnapshot.NO_ACTIVE_STEP;
         }
@@ -103,7 +105,7 @@ public final class AutopilotEngine {
         int effectiveStartIndex = Math.min(startIndex, steps.size() - 1);
 
         for (int index = effectiveStartIndex; index < steps.size(); index++) {
-            if (!isStepCompleted(steps.get(index), state)) {
+            if (!isStepCompleted(steps.get(index), evaluation)) {
                 return index;
             }
         }
@@ -112,7 +114,13 @@ public final class AutopilotEngine {
         return AutopilotSnapshot.NO_ACTIVE_STEP;
     }
 
-    private static boolean isStepCompleted(StepDefinition step, AccountState state) {
+    private static boolean isStepCompleted(StepDefinition step, RequirementEvaluator.Evaluation evaluation) {
+        Optional<Requirement> completion = step.getCompletion();
+        if (completion.isPresent()) {
+            return evaluation.isSatisfied(completion.get());
+        }
+
+        AccountState state = evaluation.getAccountState();
         switch (step.getType()) {
             case WITHDRAW_BANK:
                 return step.getItems().stream().allMatch(

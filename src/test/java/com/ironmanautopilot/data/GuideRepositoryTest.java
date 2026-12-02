@@ -66,7 +66,7 @@ public final class GuideRepositoryTest {
         assertEquals(List.of(NpcID.ARDY_TWOPINTS_DIARY), claimCloak.getNpcIds());
         assertEquals(Optional.of(new WorldLocation(2574, 3323, 0)), claimCloak.getWorldPoint());
         assertEquals(
-            Set.of(VarbitID.ARDOUGNE_EASY_REWARD, VarbitID.FAIRY2_QUEENCURE_QUEST),
+            Set.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, VarbitID.ARDOUGNE_EASY_REWARD, VarbitID.FAIRY2_QUEENCURE_QUEST),
             catalog.getReferencedVarbitIds());
     }
 
@@ -105,16 +105,19 @@ public final class GuideRepositoryTest {
     }
 
     @Test
-    void of_nestedVarRequirements_indexesBothRequirementTrees() {
+    void of_nestedVarRequirements_indexesTaskAndStepRequirements() {
         TaskDefinition task = task("first")
             .prerequisites(new AllOfRequirement(List.of(new VarbitRequirement(10, 1), new VarpRequirement(20, 2))))
             .completion(new AnyOfRequirement(List.of(new VarbitRequirement(11, 1), new VarpRequirement(21, 2))))
+            .steps(List.of(StepDefinition.builder(StepType.NOTE, "Complete the step")
+                .completion(new AllOfRequirement(List.of(new VarbitRequirement(12, 1), new VarpRequirement(22, 2))))
+                .build()))
             .build();
 
         GuideCatalog catalog = GuideRepository.of(List.of(task), List.of());
 
-        assertEquals(Set.of(10, 11), catalog.getReferencedVarbitIds());
-        assertEquals(Set.of(20, 21), catalog.getReferencedVarpIds());
+        assertEquals(Set.of(10, 11, 12), catalog.getReferencedVarbitIds());
+        assertEquals(Set.of(20, 21, 22), catalog.getReferencedVarpIds());
     }
 
     @Test
@@ -122,17 +125,20 @@ public final class GuideRepositoryTest {
         Quest prerequisiteQuest = Quest.COOKS_ASSISTANT;
         Quest completionQuest = Quest.DORICS_QUEST;
         Quest stepQuest = Quest.WATERFALL_QUEST;
+        Quest stepCompletionQuest = Quest.RUNE_MYSTERIES;
         TaskDefinition task = task("quest-index")
             .prerequisites(new AllOfRequirement(List.of(new QuestRequirement(prerequisiteQuest, QuestState.FINISHED))))
             .completion(new AnyOfRequirement(List.of(new QuestRequirement(completionQuest, QuestState.FINISHED))))
             .steps(List.of(
                 StepDefinition.builder(StepType.DO_QUEST, "Do the quest").quest(stepQuest).build(),
-                StepDefinition.builder(StepType.DO_QUEST, "Finish the quest").quest(completionQuest).build()))
+                StepDefinition.builder(StepType.DO_QUEST, "Finish the quest").quest(completionQuest).build(),
+                StepDefinition.builder(StepType.NOTE, "Check the quest")
+                    .completion(new QuestRequirement(stepCompletionQuest, QuestState.FINISHED)).build()))
             .build();
 
         GuideCatalog catalog = GuideRepository.of(List.of(task), List.of());
 
-        assertEquals(Set.of(prerequisiteQuest, completionQuest, stepQuest), catalog.getReferencedQuests());
+        assertEquals(Set.of(prerequisiteQuest, completionQuest, stepQuest, stepCompletionQuest), catalog.getReferencedQuests());
         assertThrows(UnsupportedOperationException.class, () -> catalog.getReferencedQuests().clear());
     }
 
