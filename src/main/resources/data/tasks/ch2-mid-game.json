@@ -10,7 +10,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Win enough votes in Rellekka. Craft a lyre or get one as a drop.",
+        "description": "The Fremennik Trials. Win enough votes in Rellekka. Craft a lyre or get one as a drop.",
         "quest": "THE_FREMENNIK_TRIALS"
       }
     ]
@@ -26,7 +26,6 @@
       "type": "ALL_OF",
       "conditions": [
         {"type": "TASK_COMPLETED", "taskId": "quest_fremennik_trials"},
-        {"type": "SKILL", "skill": "AGILITY", "level": 40},
         {"type": "SKILL", "skill": "CONSTRUCTION", "level": 20},
         {"type": "SKILL", "skill": "CRAFTING", "level": 46},
         {"type": "SKILL", "skill": "WOODCUTTING", "level": 56}
@@ -36,7 +35,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Support Neitiznot during the troll conflict and claim the helm.",
+        "description": "The Fremennik Isles. Support Neitiznot during the troll conflict and claim the helm.",
         "quest": "THE_FREMENNIK_ISLES"
       }
     ]
@@ -53,7 +52,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Collect the map pieces, prepare an anti-dragon shield and defeat Elvarg.",
+        "description": "Dragon Slayer I. Collect the map pieces, prepare an anti-dragon shield and defeat Elvarg.",
         "quest": "DRAGON_SLAYER_I"
       }
     ]
@@ -88,17 +87,17 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Find a partner from the other Varrock gang and turn in both certificate halves.",
+        "description": "Shield of Arrav. Find a partner from the other Varrock gang and turn in both certificate halves.",
         "quest": "SHIELD_OF_ARRAV"
       },
       {
         "type": "DO_QUEST",
-        "description": "Free Merlin and obtain Excalibur for the Camelot quests.",
+        "description": "Merlin's Crystal. Free Merlin and obtain Excalibur for the Camelot quests.",
         "quest": "MERLINS_CRYSTAL"
       },
       {
         "type": "DO_QUEST",
-        "description": "Bring the Heroes' Guild its three trophies.",
+        "description": "Heroes' Quest. Bring the Heroes' Guild its three trophies.",
         "quest": "HEROES_QUEST"
       }
     ]
@@ -138,12 +137,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Earn the court's approval and open the kingdom resource interface.",
+        "description": "Throne of Miscellania. Earn the court's approval and open the kingdom resource interface.",
         "quest": "THRONE_OF_MISCELLANIA"
       },
       {
         "type": "DO_QUEST",
-        "description": "Investigate the dispute under the islands and upgrade the kingdom workforce.",
+        "description": "Royal Trouble. Investigate the dispute under the islands and upgrade the kingdom workforce.",
         "quest": "ROYAL_TROUBLE"
       }
     ]
@@ -160,7 +159,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Find the missing 10th Squad and defeat the jungle demon to open Daga's shop.",
+        "description": "Monkey Madness I. Find the missing 10th Squad and defeat the jungle demon to open Daga's shop.",
         "quest": "MONKEY_MADNESS_I"
       }
     ]
@@ -194,7 +193,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Trufitus identify the jungle herbs needed for his ritual.",
+        "description": "Jungle Potion. Help Trufitus identify the jungle herbs needed for his ritual.",
         "quest": "JUNGLE_POTION"
       },
       {
@@ -240,7 +239,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Survey the Kharazi Jungle and complete the Legends' Guild initiation.",
+        "description": "Legends' Quest. Survey the Kharazi Jungle and complete the Legends' Guild initiation.",
         "quest": "LEGENDS_QUEST"
       }
     ]
@@ -250,35 +249,14 @@
     "title": "Earn Barrows gloves",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
-    "estimatedMinutes": 210,
+    "estimatedMinutes": 35,
     "impactWeight": 98,
     "prerequisites": {
       "type": "ALL_OF",
       "conditions": [
-        {"type": "TASK_COMPLETED", "taskId": "quest_cooks_assistant"},
-        {"type": "TASK_COMPLETED", "taskId": "quest_monkey_madness_i"},
-        {"type": "QUEST", "quest": "GERTRUDES_CAT", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "SHADOW_OF_THE_STORM", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "NATURE_SPIRIT", "state": "FINISHED"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_rfd_late_subquests"},
         {"type": "QUEST", "quest": "DESERT_TREASURE_I", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "FISHING_CONTEST", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "WITCHS_HOUSE", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "BIOHAZARD", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "DEMON_SLAYER", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "LEGENDS_QUEST", "state": "IN_PROGRESS"},
-        {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "CRAFTING", "level": 42},
-            {"type": "QUEST", "quest": "RUM_DEAL", "state": "IN_PROGRESS"}
-          ]
-        },
-        {"type": "SKILL", "skill": "COOKING", "level": 70},
-        {"type": "SKILL", "skill": "AGILITY", "level": 48},
-        {"type": "SKILL", "skill": "FIREMAKING", "level": 20},
-        {"type": "SKILL", "skill": "FLETCHING", "level": 5},
-        {"type": "SKILL", "skill": "RANGED", "level": 30},
-        {"type": "SKILL", "skill": "WOODCUTTING", "level": 30}
+        {"type": "VARP", "varpId": 101, "minValue": 175}
       ]
     },
     "completion": {
@@ -290,78 +268,8 @@
     },
     "steps": [
       {
-        "type": "DO_QUEST",
-        "description": "Choose a new armour colour for the Goblin Village generals.",
-        "quest": "GOBLIN_DIPLOMACY"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Use Rantz's ogre bow to hunt a chompy in Feldip Hills.",
-        "quest": "BIG_CHOMPY_BIRD_HUNTING"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Identify the culprit at Sinclair Mansion.",
-        "quest": "MURDER_MYSTERY"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Bring the Lumbridge cook the banquet ingredients.",
-        "quest": "RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Prepare the dwarven guest's favourite rock cake.",
-        "quest": "RECIPE_FOR_DISASTER__MOUNTAIN_DWARF"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Make a meal for the two goblin generals.",
-        "quest": "RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Use the diving equipment to prepare Pirate Pete's dish.",
-        "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Identify the ingredients for the Lumbridge Guide's cake.",
-        "quest": "RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Use your grown cat to catch hell-rats and match Dave's stew.",
-        "quest": "RECIPE_FOR_DISASTER__EVIL_DAVE"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Hunt the required bird for Skrach Uglogwee.",
-        "quest": "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Make the brulee for Sir Amik Varze.",
-        "quest": "RECIPE_FOR_DISASTER__SIR_AMIK_VARZE"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Prepare the stuffed snake on Ape Atoll.",
-        "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Collect the bar crawl signatures for access to the lighthouse.",
-        "quest": "ALFRED_GRIMHANDS_BARCRAWL"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Help at the lighthouse and defeat the dagannoth mother.",
-        "quest": "HORROR_FROM_THE_DEEP"
-      },
-      {
         "type": "NOTE",
-        "description": "Reach 175 quest points before entering the final fight.",
+        "description": "Finish the preceding route's quest groups to reach 175 quest points before the final fight.",
         "completion": {"type": "VARP", "varpId": 101, "minValue": 175}
       },
       {
@@ -386,491 +294,13 @@
     "prerequisites": {
       "type": "ANY_OF",
       "conditions": [
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 31},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 99}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 32},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 98}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 33},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 97}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 34},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 96}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 35},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 95}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 36},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 94}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 37},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 93}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 38},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 92}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 39},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 91}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 40},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 90}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 41},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 89}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 42},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 88}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 43},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 87}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 44},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 86}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 45},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 85}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 46},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 84}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 47},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 83}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 48},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 82}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 49},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 81}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 50},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 80}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 51},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 79}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 52},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 78}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 53},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 77}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 54},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 76}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 55},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 75}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 56},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 74}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 57},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 73}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 58},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 72}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 59},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 71}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 60},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 70}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 61},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 69}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 62},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 68}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 63},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 67}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 64},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 66}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 65},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 65}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 66},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 64}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 67},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 63}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 68},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 62}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 69},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 61}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 70},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 60}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 71},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 59}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 72},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 58}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 73},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 57}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 74},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 56}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 75},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 55}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 76},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 54}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 77},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 53}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 78},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 52}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 79},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 51}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 80},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 50}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 81},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 49}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 82},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 48}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 83},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 47}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 84},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 46}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 85},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 45}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 86},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 44}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 87},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 43}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 88},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 42}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 89},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 41}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 90},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 40}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 91},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 39}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 92},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 38}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 93},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 37}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 94},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 36}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 95},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 35}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 96},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 34}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 97},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 33}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 98},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 32}
-          ]
-        },
-        {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "ATTACK", "level": 99},
-            {"type": "SKILL", "skill": "STRENGTH", "level": 31}
-          ]
-        },
         {"type": "SKILL", "skill": "ATTACK", "level": 99},
-        {"type": "SKILL", "skill": "STRENGTH", "level": 99}
+        {"type": "SKILL", "skill": "STRENGTH", "level": 99},
+        {
+          "type": "COMBINED_SKILL",
+          "skills": ["ATTACK", "STRENGTH"],
+          "level": 130
+        }
       ]
     },
     "completion": {
@@ -890,28 +320,13 @@
         {"type": "ITEM_OWNED", "itemId": 27553, "quantity": 1}
       ]
     },
-    "recommendedItems": [{"itemId": 8851, "quantity": 100, "label": "Warriors' Guild tokens"}],
+    "recommendedItems": [
+      {"itemId": 8851, "quantity": 100, "label": "Warriors' Guild tokens"}
+    ],
     "steps": [
       {
         "type": "NOTE",
-        "description": "Earn Warriors' Guild tokens, work up to a rune defender upstairs and fight the basement cyclopes for dragon.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 12954, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 19722, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 20463, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 24143, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 27008, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 22322, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 22441, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 24186, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 27550, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 27551, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 27552, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 27553, "quantity": 1}
-          ]
-        }
+        "description": "Earn Warriors' Guild tokens, work up to a rune defender upstairs and fight the basement cyclopes for dragon."
       }
     ]
   },
@@ -942,36 +357,15 @@
             {"type": "ITEM_OWNED", "itemId": 26718, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 26384, "quantity": 1}
           ]
-        }
+        },
+        {"type": "ITEM_OWNED", "itemId": 28256, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 30303, "quantity": 1}
       ]
     },
     "steps": [
       {
         "type": "NOTE",
-        "description": "Defeat the Penance Queen and earn 375 points in each role. Spend the points on the fighter torso.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 10551, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20513, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24175, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33520, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33522, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 11832, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26718, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26384, "quantity": 1}
-              ]
-            }
-          ]
-        }
+        "description": "Defeat the Penance Queen and earn 375 points in each role. Spend the points on the fighter torso."
       }
     ]
   },
@@ -1008,22 +402,22 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Willow assemble her team and open the Ruins of Camdozaal.",
+        "description": "Below Ice Mountain. Help Willow assemble her team and open the Ruins of Camdozaal.",
         "quest": "BELOW_ICE_MOUNTAIN"
       },
       {
         "type": "DO_QUEST",
-        "description": "Resolve Romeo and Juliet's dispute in Varrock.",
+        "description": "Romeo & Juliet. Resolve Romeo and Juliet's dispute in Varrock.",
         "quest": "ROMEO__JULIET"
       },
       {
         "type": "DO_QUEST",
-        "description": "Investigate the Chaos altar for Rat Burgiss.",
+        "description": "What Lies Below. Investigate the Chaos altar for Rat Burgiss.",
         "quest": "WHAT_LIES_BELOW"
       },
       {
         "type": "DO_QUEST",
-        "description": "Follow the shield's trail and investigate the armoured zombies beneath the city.",
+        "description": "Defender of Varrock. Follow the shield's trail and investigate the armoured zombies beneath the city.",
         "quest": "DEFENDER_OF_VARROCK"
       }
     ]
@@ -1036,17 +430,11 @@
     "estimatedMinutes": 210,
     "impactWeight": 90,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_defender_of_varrock"},
-    "completion": {
-      "type": "ANY_OF",
-      "conditions": [
-        {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1},
-        {"type": "ITEM_OWNED", "itemId": 28813, "quantity": 1}
-      ]
-    },
+    "completion": {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1},
     "steps": [
       {
         "type": "NOTE",
-        "description": "Kill armoured zombies for a broken axe. Repair it at an anvil at 70 Smithing before equipping it at 65 Attack.",
+        "description": "Kill armoured zombies until a broken zombie axe drops.",
         "completion": {
           "type": "ANY_OF",
           "conditions": [
@@ -1054,6 +442,11 @@
             {"type": "ITEM_OWNED", "itemId": 28813, "quantity": 1}
           ]
         }
+      },
+      {
+        "type": "NOTE",
+        "description": "Repair the broken axe at an anvil at 70 Smithing. Equip it at 65 Attack.",
+        "completion": {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1}
       }
     ]
   },
@@ -1089,12 +482,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Brimstail identify the creature infiltrating the Stronghold.",
+        "description": "The Eyes of Glouphrie. Help Brimstail identify the creature infiltrating the Stronghold.",
         "quest": "THE_EYES_OF_GLOUPHRIE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Track the impostor to the Poison Waste dungeon.",
+        "description": "The Path of Glouphrie. Track the impostor to the Poison Waste dungeon.",
         "quest": "THE_PATH_OF_GLOUPHRIE"
       }
     ]
@@ -1114,17 +507,11 @@
         {"type": "SKILL", "skill": "MAGIC", "level": 62}
       ]
     },
-    "completion": {
-      "type": "ANY_OF",
-      "conditions": [
-        {"type": "ITEM_OWNED", "itemId": 28585, "quantity": 1},
-        {"type": "ITEM_OWNED", "itemId": 28583, "quantity": 1}
-      ]
-    },
+    "completion": {"type": "ITEM_OWNED", "itemId": 28585, "quantity": 1},
     "steps": [
       {
         "type": "NOTE",
-        "description": "Fight warped terrorbirds or tortoises and charge their sceptre drop with chaos and earth runes.",
+        "description": "Fight warped terrorbirds or tortoises until a warped sceptre drops.",
         "completion": {
           "type": "ANY_OF",
           "conditions": [
@@ -1132,6 +519,11 @@
             {"type": "ITEM_OWNED", "itemId": 28583, "quantity": 1}
           ]
         }
+      },
+      {
+        "type": "NOTE",
+        "description": "Charge the sceptre with chaos and earth runes. It requires 62 Magic to wield.",
+        "completion": {"type": "ITEM_OWNED", "itemId": 28585, "quantity": 1}
       }
     ]
   },
@@ -1163,17 +555,17 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help the Varlamorian delegation and open travel to Varlamore.",
+        "description": "Children of the Sun. Help the Varlamorian delegation and open travel to Varlamore.",
         "quest": "CHILDREN_OF_THE_SUN"
       },
       {
         "type": "DO_QUEST",
-        "description": "Resolve the trouble in Civitas illa Fortis and unlock the quetzal network.",
+        "description": "Twilight's Promise. Resolve the trouble in Civitas illa Fortis and unlock the quetzal network.",
         "quest": "TWILIGHTS_PROMISE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Meet Eyatlalli and defeat the three Moons beneath Ralos' Rise.",
+        "description": "Perilous Moons. Meet Eyatlalli and defeat the three Moons beneath Ralos' Rise.",
         "quest": "PERILOUS_MOONS"
       }
     ]
@@ -1201,7 +593,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Work through the requests from Shilo to Seers' Village and claim the two lamps.",
+        "description": "One Small Favour. Work through the requests from Shilo to Seers' Village and claim the two lamps.",
         "quest": "ONE_SMALL_FAVOUR"
       }
     ]
@@ -1231,7 +623,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help the Wise Old Man defend the Piscatoris Fishing Colony.",
+        "description": "Swan Song. Help the Wise Old Man defend the Piscatoris Fishing Colony.",
         "quest": "SWAN_SONG"
       }
     ]
@@ -1274,22 +666,22 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Follow Redbeard Frank's clue to the buried pirate treasure.",
+        "description": "Pirate's Treasure. Follow Redbeard Frank's clue to the buried pirate treasure.",
         "quest": "PIRATES_TREASURE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Investigate the undead ogres and learn to make brutal arrows.",
+        "description": "Zogre Flesh Eaters. Investigate the undead ogres and learn to make brutal arrows.",
         "quest": "ZOGRE_FLESH_EATERS"
       },
       {
         "type": "DO_QUEST",
-        "description": "Repair the brewing operation and collect the holy wrench.",
+        "description": "Rum Deal. Repair the brewing operation and collect the holy wrench.",
         "quest": "RUM_DEAL"
       },
       {
         "type": "DO_QUEST",
-        "description": "Crew the pirate ship and unlock Mos Le'Harmless.",
+        "description": "Cabin Fever. Crew the pirate ship and unlock Mos Le'Harmless.",
         "quest": "CABIN_FEVER"
       }
     ]
@@ -1329,7 +721,7 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Use Excalibur to reach the Fisher Realm and recover the Grail.",
+        "description": "Holy Grail. Use Excalibur to reach the Fisher Realm and recover the Grail.",
         "quest": "HOLY_GRAIL"
       },
       {
@@ -1387,17 +779,17 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Find the Myreque hideout under the Hollows.",
+        "description": "In Search of the Myreque. Find the Myreque hideout under the Hollows.",
         "quest": "IN_SEARCH_OF_THE_MYREQUE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Set up the Burgh de Rott refuge.",
+        "description": "In Aid of the Myreque. Set up the Burgh de Rott refuge.",
         "quest": "IN_AID_OF_THE_MYREQUE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Find the Myreque contacts in Meiyerditch.",
+        "description": "Darkness of Hallowvale. Find the Myreque contacts in Meiyerditch.",
         "quest": "DARKNESS_OF_HALLOWVALE"
       }
     ]
@@ -1424,7 +816,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Make the Ivandis flail and finish the Myreque mission for the medallion.",
+        "description": "A Taste of Hope. Make the Ivandis flail and finish the Myreque mission for the medallion.",
         "quest": "A_TASTE_OF_HOPE"
       }
     ]
@@ -1459,12 +851,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Defeat Count Draynor with a stake and hammer.",
+        "description": "Vampyre Slayer. Defeat Count Draynor with a stake and hammer.",
         "quest": "VAMPYRE_SLAYER"
       },
       {
         "type": "DO_QUEST",
-        "description": "Follow the Darkmeyer infiltration and defeat Vanstrom Klause.",
+        "description": "Sins of the Father. Follow the Darkmeyer infiltration and defeat Vanstrom Klause.",
         "quest": "SINS_OF_THE_FATHER"
       }
     ]
@@ -1524,7 +916,12 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Complete the Harmony Island quest to use its allotment.",
+        "description": "Lair of Tarn Razorlor. Defeat Tarn to unlock the Terror Dogs for Morytania Medium.",
+        "quest": "LAIR_OF_TARN_RAZORLOR"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "The Great Brain Robbery. Complete the Harmony Island quest to use its allotment.",
         "quest": "THE_GREAT_BRAIN_ROBBERY"
       },
       {
@@ -1536,7 +933,7 @@
         "type": "TALK_TO_NPC",
         "description": "Speak to Le-sabrè to collect the hard reward.",
         "npcIds": [5521],
-        "worldPoint": {"x": 3464, "y": 3480, "plane": 0},
+        "worldPoint": {"x": 3465, "y": 3478, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4529, "minValue": 1}
       }
     ]
@@ -1557,17 +954,31 @@
         {"type": "SKILL", "skill": "CONSTRUCTION", "level": 50},
         {"type": "SKILL", "skill": "FARMING", "level": 68},
         {"type": "SKILL", "skill": "FIREMAKING", "level": 60},
-        {"type": "SKILL", "skill": "HUNTER", "level": 66},
         {"type": "SKILL", "skill": "MAGIC", "level": 54},
         {"type": "SKILL", "skill": "PRAYER", "level": 52},
-        {"type": "SKILL", "skill": "WOODCUTTING", "level": 60}
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 60},
+        {"type": "VARBIT", "varbitId": 3637, "minValue": 153},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "HUNTER", "level": 69},
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 10071, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 10074, "quantity": 1}
+              ]
+            },
+            {"type": "ITEM_OWNED", "itemId": 10127, "quantity": 2}
+          ]
+        }
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4521, "minValue": 1},
     "steps": [
       {
         "type": "NOTE",
-        "description": "Complete Varrock Hard, including the Ancient Magicks teleport and the Hunter task.",
+        "description": "Reach 153 museum Kudos and catch two dashing kebbits for a spottier cape. Finish the Varrock Hard checklist.",
         "completion": {"type": "VARBIT", "varbitId": 4481, "minValue": 1}
       },
       {
@@ -1592,7 +1003,6 @@
         {"type": "TASK_COMPLETED", "taskId": "diary_lumbridge_easy"},
         {"type": "TASK_COMPLETED", "taskId": "unlock_fairy_rings"},
         {"type": "QUEST", "quest": "LOST_CITY", "state": "FINISHED"},
-        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST", "state": "FINISHED"},
         {"type": "SKILL", "skill": "AGILITY", "level": 46},
         {"type": "SKILL", "skill": "CRAFTING", "level": 70},
         {"type": "SKILL", "skill": "FARMING", "level": 63},
@@ -1600,30 +1010,37 @@
         {"type": "SKILL", "skill": "MAGIC", "level": 60},
         {"type": "SKILL", "skill": "PRAYER", "level": 52},
         {"type": "SKILL", "skill": "RUNECRAFT", "level": 59},
-        {"type": "SKILL", "skill": "WOODCUTTING", "level": 57}
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 57},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__CULINAROMANCER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "ANIMAL_MAGNETISM", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_GIANT_DWARF", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "RANGED", "level": 50},
+        {"type": "COMBAT_LEVEL", "level": 70},
+        {"type": "VARBIT", "varbitId": 1505, "minValue": 1}
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1},
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Open the Dorgeshuun mine under Lumbridge Castle.",
+        "description": "The Lost Tribe. Open the Dorgeshuun mine under Lumbridge Castle.",
         "quest": "THE_LOST_TRIBE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Help Zanik uncover the H.A.M. plot.",
+        "description": "Death to the Dorgeshuun. Help Zanik uncover the H.A.M. plot.",
         "quest": "DEATH_TO_THE_DORGESHUUN"
       },
       {
         "type": "DO_QUEST",
-        "description": "Open the Dorgesh-Kaan–Keldagrim train route.",
+        "description": "Another Slice of H.A.M.. Open the Dorgesh-Kaan–Keldagrim train route.",
         "quest": "ANOTHER_SLICE_OF_HAM"
       },
       {
-        "type": "DO_QUEST",
-        "description": "Ask Juna about the Tears of Guthix for the diary.",
-        "quest": "TEARS_OF_GUTHIX"
+        "type": "NOTE",
+        "description": "Unlock Bones to Peaches at the Mage Training Arena and cast it for Lumbridge Hard.",
+        "completion": {"type": "VARBIT", "varbitId": 1505, "minValue": 1}
       },
       {
         "type": "NOTE",
@@ -1632,9 +1049,9 @@
       },
       {
         "type": "TALK_TO_NPC",
-        "description": "Speak to Hatius Cosaintus to collect the hard reward.",
+        "description": "Speak to Mikasi to collect the hard reward.",
         "npcIds": [16804],
-        "worldPoint": {"x": 3235, "y": 3213, "plane": 0},
+        "worldPoint": {"x": 3233, "y": 3214, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1}
       }
     ]
@@ -1662,21 +1079,26 @@
         {"type": "SKILL", "skill": "SMITHING", "level": 75},
         {"type": "SKILL", "skill": "STRENGTH", "level": 50},
         {"type": "SKILL", "skill": "THIEVING", "level": 53},
-        {"type": "SKILL", "skill": "WOODCUTTING", "level": 60}
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 60},
+        {"type": "QUEST", "quest": "BARBARIAN_TRAINING", "state": "FINISHED"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 4516, "minValue": 1},
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "QUEST", "quest": "ELEMENTAL_WORKSHOP_I", "state": "FINISHED"},
+                {"type": "QUEST", "quest": "ELEMENTAL_WORKSHOP_II", "state": "FINISHED"},
+                {"type": "SKILL", "skill": "RANGED", "level": 40}
+              ]
+            }
+          ]
+        }
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1},
     "steps": [
-      {
-        "type": "DO_QUEST",
-        "description": "Finish the Tai Bwo Wannai trade route for barbarian smithing supplies.",
-        "quest": "TAI_BWO_WANNAI_TRIO"
-      },
-      {
-        "type": "DO_QUEST",
-        "description": "Unlock the barbarian fishing, firemaking and smithing methods with Otto.",
-        "quest": "BARBARIAN_TRAINING"
-      },
       {
         "type": "NOTE",
         "description": "Finish the Kandarin tiers through Hard, including the barbarian skills and Piety tasks.",
@@ -1686,7 +1108,7 @@
         "type": "TALK_TO_NPC",
         "description": "Speak to the 'Wedge' to collect the hard reward.",
         "npcIds": [5517],
-        "worldPoint": {"x": 2760, "y": 3476, "plane": 0},
+        "worldPoint": {"x": 2759, "y": 3476, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1}
       }
     ]
@@ -1711,23 +1133,174 @@
         {"type": "SKILL", "skill": "MINING", "level": 60},
         {"type": "SKILL", "skill": "PRAYER", "level": 70},
         {"type": "SKILL", "skill": "HERBLORE", "level": 52},
-        {"type": "SKILL", "skill": "RUNECRAFT", "level": 56},
         {"type": "SKILL", "skill": "SLAYER", "level": 72},
         {"type": "SKILL", "skill": "THIEVING", "level": 58},
-        {"type": "SKILL", "skill": "WOODCUTTING", "level": 71}
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 71},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "ATTACK", "level": 99},
+            {"type": "SKILL", "skill": "STRENGTH", "level": 99},
+            {
+              "type": "COMBINED_SKILL",
+              "skills": ["ATTACK", "STRENGTH"],
+              "level": 130
+            }
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "RUNECRAFT", "level": 56},
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "RUNECRAFT", "level": 42},
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {
+                      "type": "ALL_OF",
+                      "conditions": [
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26850, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26858, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26864, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26870, "quantity": 1}
+                          ]
+                        },
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26852, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26860, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26866, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26872, "quantity": 1}
+                          ]
+                        },
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26854, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26862, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26868, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26874, "quantity": 1}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "conditions": [
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26850, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26858, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26864, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26870, "quantity": 1}
+                          ]
+                        },
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26852, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26860, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26866, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26872, "quantity": 1}
+                          ]
+                        },
+                        {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1}
+                      ]
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "conditions": [
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26850, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26858, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26864, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26870, "quantity": 1}
+                          ]
+                        },
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26854, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26862, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26868, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26874, "quantity": 1}
+                          ]
+                        },
+                        {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1}
+                      ]
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "conditions": [
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26852, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26860, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26866, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26872, "quantity": 1}
+                          ]
+                        },
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26854, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26862, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26868, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26874, "quantity": 1}
+                          ]
+                        },
+                        {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1}
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 4504, "minValue": 1},
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "QUEST", "quest": "THE_KNIGHTS_SWORD", "state": "FINISHED"},
+                {"type": "QUEST", "quest": "DORICS_QUEST", "state": "FINISHED"},
+                {"type": "QUEST", "quest": "SKIPPY_AND_THE_MOGRES", "state": "FINISHED"},
+                {"type": "QUEST", "quest": "RATCATCHERS", "state": "IN_PROGRESS"}
+              ]
+            }
+          ]
+        }
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1},
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Pass the initiation tests for the Temple Knights.",
+        "description": "Recruitment Drive. Pass the initiation tests for the Temple Knights.",
         "quest": "RECRUITMENT_DRIVE"
       },
-      {"type": "DO_QUEST", "description": "Track Solus Dellagar for the Temple Knights.", "quest": "WANTED"},
       {
         "type": "DO_QUEST",
-        "description": "Complete the Temple Knight questline to equip proselyte.",
+        "description": "Wanted!. Track Solus Dellagar for the Temple Knights.",
+        "quest": "WANTED"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "The Slug Menace. Complete the Temple Knight questline to equip proselyte.",
         "quest": "THE_SLUG_MENACE"
       },
       {
@@ -1737,14 +1310,14 @@
       },
       {
         "type": "NOTE",
-        "description": "Use the Falador checklists through Hard. Bring a prospector helmet and equipment for a skeletal wyvern.",
+        "description": "Clear Falador through Hard. For the air-rune task, use 56 Runecraft or 42 with at least three Raiments of the Eye.",
         "completion": {"type": "VARBIT", "varbitId": 4464, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Sir Rebral to collect the hard reward.",
         "npcIds": [5524],
-        "worldPoint": {"x": 2977, "y": 3346, "plane": 0},
+        "worldPoint": {"x": 2978, "y": 3347, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1}
       }
     ]
@@ -1776,7 +1349,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Build the ceremonial outfit and complete the Lunar Isle dream challenges.",
+        "description": "Lunar Diplomacy. Build the ceremonial outfit and complete the Lunar Isle dream challenges.",
         "quest": "LUNAR_DIPLOMACY"
       }
     ]
@@ -1800,7 +1373,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Eadgar substitute for the trolls' intended meal.",
+        "description": "Eadgar's Ruse. Help Eadgar substitute for the trolls' intended meal.",
         "quest": "EADGARS_RUSE"
       }
     ]
@@ -1816,14 +1389,15 @@
       "type": "ALL_OF",
       "conditions": [
         {"type": "TASK_COMPLETED", "taskId": "quest_lunar_diplomacy"},
-        {"type": "TASK_COMPLETED", "taskId": "quest_eadgars_ruse"}
+        {"type": "TASK_COMPLETED", "taskId": "quest_eadgars_ruse"},
+        {"type": "COMBAT_LEVEL", "level": 85}
       ]
     },
     "completion": {"type": "QUEST", "quest": "DREAM_MENTOR", "state": "FINISHED"},
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Cyrisus recover and defeat the dream bosses. The quest starts at 85 combat.",
+        "description": "Dream Mentor. Help Cyrisus recover and defeat the dream bosses. The quest starts at 85 combat.",
         "quest": "DREAM_MENTOR"
       }
     ]
@@ -1842,14 +1416,32 @@
         {"type": "QUEST", "quest": "THE_FEUD", "state": "FINISHED"},
         {"type": "QUEST", "quest": "JUNGLE_POTION", "state": "FINISHED"},
         {"type": "SKILL", "skill": "WOODCUTTING", "level": 10},
-        {"type": "SKILL", "skill": "FARMING", "level": 29}
+        {"type": "SKILL", "skill": "FARMING", "level": 29},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 907, "minValue": 60},
+            {"type": "QUEST", "quest": "MY_ARMS_BIG_ADVENTURE", "state": "IN_PROGRESS"}
+          ]
+        }
       ]
     },
     "completion": {"type": "QUEST", "quest": "MY_ARMS_BIG_ADVENTURE", "state": "FINISHED"},
     "steps": [
       {
+        "type": "NOTE",
+        "description": "Earn 60% Tai Bwo Wannai Cleanup favour before starting the quest.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 907, "minValue": 60},
+            {"type": "QUEST", "quest": "MY_ARMS_BIG_ADVENTURE", "state": "IN_PROGRESS"}
+          ]
+        }
+      },
+      {
         "type": "DO_QUEST",
-        "description": "Earn 60% Tai Bwo Wannai Cleanup favour, then teach My Arm to grow herbs.",
+        "description": "My Arm's Big Adventure. Teach My Arm to grow herbs and unlock the Troll Stronghold patch.",
         "quest": "MY_ARMS_BIG_ADVENTURE"
       }
     ]
@@ -1886,12 +1478,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Larry investigate the penguins at the iceberg.",
+        "description": "Cold War. Help Larry investigate the penguins at the iceberg.",
         "quest": "COLD_WAR"
       },
       {
         "type": "DO_QUEST",
-        "description": "Visit Weiss and finish the quest to unlock its herb patch.",
+        "description": "Making Friends with My Arm. Visit Weiss and finish the quest to unlock its herb patch.",
         "quest": "MAKING_FRIENDS_WITH_MY_ARM"
       }
     ]
@@ -1922,12 +1514,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Cross the Underground Pass into Tirannwn and complete the assignment from King Lathas.",
+        "description": "Regicide. Cross the Underground Pass into Tirannwn and complete the assignment from King Lathas.",
         "quest": "REGICIDE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Follow Islwyn and Eluned's lead to recover the consecration seed.",
+        "description": "Roving Elves. Follow Islwyn and Eluned's lead to recover the consecration seed.",
         "quest": "ROVING_ELVES"
       }
     ]
@@ -1959,17 +1551,17 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Drive the marked sheep into the pen outside Ardougne.",
+        "description": "Sheep Herder. Drive the marked sheep into the pen outside Ardougne.",
         "quest": "SHEEP_HERDER"
       },
       {
         "type": "DO_QUEST",
-        "description": "Infiltrate the mourners and help the Lletya elves.",
+        "description": "Mourning's End Part I. Infiltrate the mourners and help the Lletya elves.",
         "quest": "MOURNINGS_END_PART_I"
       },
       {
         "type": "DO_QUEST",
-        "description": "Open the Temple of Light and gain access to the death altar.",
+        "description": "Mourning's End Part II. Open the Temple of Light and gain access to the death altar.",
         "quest": "MOURNINGS_END_PART_II"
       }
     ]
@@ -1978,7 +1570,7 @@
     "id": "train_song_of_the_elves_skills",
     "title": "Meet the eight Song of the Elves skill requirements",
     "category": "SKILL",
-    "tags": ["ACTIVE", "AFK", "MILESTONE"],
+    "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 2400,
     "impactWeight": 96,
     "completion": {
@@ -2071,12 +1663,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Investigate the Ardougne outpost and record its history.",
+        "description": "Making History. Investigate the Ardougne outpost and record its history.",
         "quest": "MAKING_HISTORY"
       },
       {
         "type": "DO_QUEST",
-        "description": "Rally the elves, explore the Grand Library and finish the fight for Prifddinas.",
+        "description": "Song of the Elves. Rally the elves, explore the Grand Library and finish the fight for Prifddinas.",
         "quest": "SONG_OF_THE_ELVES"
       }
     ]
@@ -2101,19 +1693,23 @@
         {"type": "SKILL", "skill": "MAGIC", "level": 66},
         {"type": "SKILL", "skill": "RUNECRAFT", "level": 65},
         {"type": "SKILL", "skill": "SMITHING", "level": 68},
-        {"type": "SKILL", "skill": "THIEVING", "level": 72}
+        {"type": "SKILL", "skill": "THIEVING", "level": 72},
+        {"type": "QUEST", "quest": "WATCHTOWER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TOWER_OF_LIFE", "state": "FINISHED"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "QUEST", "quest": "THE_HAND_IN_THE_SAND", "state": "FINISHED"},
+            {"type": "VARBIT", "varbitId": 4500, "minValue": 1}
+          ]
+        }
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4501, "minValue": 1},
     "steps": [
       {
-        "type": "DO_QUEST",
-        "description": "Finish Watchtower to use its teleport for the diary.",
-        "quest": "WATCHTOWER"
-      },
-      {
         "type": "NOTE",
-        "description": "Finish Ardougne Medium and Hard, including the death altar task unlocked by the elven quests.",
+        "description": "Complete Ardougne Medium and Hard. Ultimate Ironmen fill a bucket at Bert's sandpit in place of claiming a delivery.",
         "completion": {"type": "VARBIT", "varbitId": 4460, "minValue": 1}
       },
       {
@@ -2135,7 +1731,6 @@
     "prerequisites": {
       "type": "ALL_OF",
       "conditions": [
-        {"type": "TASK_COMPLETED", "taskId": "quest_mournings_end"},
         {"type": "QUEST", "quest": "MONKEY_MADNESS_I", "state": "FINISHED"},
         {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI", "state": "FINISHED"},
         {"type": "QUEST", "quest": "BIG_CHOMPY_BIRD_HUNTING", "state": "FINISHED"},
@@ -2151,7 +1746,11 @@
         {"type": "SKILL", "skill": "MAGIC", "level": 64},
         {"type": "SKILL", "skill": "MINING", "level": 70},
         {"type": "SKILL", "skill": "THIEVING", "level": 75},
-        {"type": "SKILL", "skill": "WOODCUTTING", "level": 50}
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 50},
+        {"type": "QUEST", "quest": "MOURNINGS_END_PART_I", "state": "IN_PROGRESS"},
+        {"type": "QUEST", "quest": "SWAN_SONG", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "EAGLES_PEAK", "state": "FINISHED"},
+        {"type": "COMBAT_LEVEL", "level": 100}
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4513, "minValue": 1},
@@ -2165,8 +1764,548 @@
         "type": "TALK_TO_NPC",
         "description": "Speak to the Elder Gnome child to collect the hard reward.",
         "npcIds": [5518],
-        "worldPoint": {"x": 2466, "y": 3460, "plane": 0},
+        "worldPoint": {"x": 2467, "y": 3459, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4513, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "quest_dorgeshuun_preparation",
+    "title": "Meet the Consortium in Keldagrim",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 55,
+    "impactWeight": 52,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "CRAFTING", "level": 12},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 16},
+        {"type": "SKILL", "skill": "MAGIC", "level": 33},
+        {"type": "SKILL", "skill": "THIEVING", "level": 14}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "THE_GIANT_DWARF", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "The Giant Dwarf. Take the boat to Keldagrim and resolve the Consortium statue dispute.",
+        "quest": "THE_GIANT_DWARF"
+      }
+    ]
+  },
+  {
+    "id": "quest_kandarin_workshops",
+    "title": "Open the Elemental Workshop",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 50,
+    "impactWeight": 52,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "MINING", "level": 20},
+        {"type": "SKILL", "skill": "SMITHING", "level": 30},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 20},
+        {"type": "SKILL", "skill": "MAGIC", "level": 20}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "ELEMENTAL_WORKSHOP_I", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "ELEMENTAL_WORKSHOP_II", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Elemental Workshop I. Open the Seers' Village workshop and make an elemental shield.",
+        "quest": "ELEMENTAL_WORKSHOP_I"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Elemental Workshop II. Make a mind helmet for Kandarin Medium.",
+        "quest": "ELEMENTAL_WORKSHOP_II"
+      }
+    ]
+  },
+  {
+    "id": "quest_tai_bwo_wannai_trio",
+    "title": "Reunite the Tai Bwo Wannai brothers",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 65,
+    "impactWeight": 52,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "JUNGLE_POTION", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 15},
+        {"type": "SKILL", "skill": "FISHING", "level": 5},
+        {"type": "SKILL", "skill": "COOKING", "level": 30}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "TAI_BWO_WANNAI_TRIO", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Tai Bwo Wannai Trio. Finish the brothers' errands to unlock karambwan fishing and barbarian smithing supplies.",
+        "quest": "TAI_BWO_WANNAI_TRIO"
+      }
+    ]
+  },
+  {
+    "id": "quest_falador_diary_preparation",
+    "title": "Open Falador's lower diary activities",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 75,
+    "impactWeight": 52,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "SMITHING", "level": 10},
+        {"type": "SKILL", "skill": "SLAYER", "level": 32},
+        {"type": "QUEST", "quest": "GERTRUDES_CAT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "ICTHLARINS_LITTLE_HELPER", "state": "FINISHED"}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_KNIGHTS_SWORD", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DORICS_QUEST", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "SKIPPY_AND_THE_MOGRES", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RATCATCHERS", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "The Knight's Sword. Help the squire replace Sir Vyvin's sword.",
+        "quest": "THE_KNIGHTS_SWORD"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Doric's Quest. Take the requested ores and clay to Doric.",
+        "quest": "DORICS_QUEST"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Skippy and the Mogres. Help Skippy recover so you can lure mogres at Mudskipper Point.",
+        "quest": "SKIPPY_AND_THE_MOGRES"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Ratcatchers. Finish the quest and unlock the Port Sarim rat pits.",
+        "quest": "RATCATCHERS"
+      }
+    ]
+  },
+  {
+    "id": "quest_ardougne_diary_preparation",
+    "title": "Open the Tower of Life and Bert's sand service",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 75,
+    "impactWeight": 52,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "CONSTRUCTION", "level": 10},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 49},
+        {"type": "SKILL", "skill": "THIEVING", "level": 17}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TOWER_OF_LIFE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_HAND_IN_THE_SAND", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Help finish the tower and unlock its creature creation basement.",
+        "quest": "TOWER_OF_LIFE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "The Hand in the Sand. Investigate Bert's discovery in Yanille.",
+        "quest": "THE_HAND_IN_THE_SAND"
+      }
+    ]
+  },
+  {
+    "id": "quest_watchtower",
+    "title": "Open the Yanille Watchtower teleport",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 65,
+    "impactWeight": 52,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "MAGIC", "level": 14},
+        {"type": "SKILL", "skill": "THIEVING", "level": 15},
+        {"type": "SKILL", "skill": "AGILITY", "level": 25},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 14},
+        {"type": "SKILL", "skill": "MINING", "level": 40}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "WATCHTOWER", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Recover the crystals to activate the Yanille teleport.",
+        "quest": "WATCHTOWER"
+      }
+    ]
+  },
+  {
+    "id": "quest_eagles_peak",
+    "title": "Learn to use box traps at Eagles' Peak",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 30,
+    "impactWeight": 52,
+    "prerequisites": {"type": "SKILL", "skill": "HUNTER", "level": 27},
+    "completion": {"type": "QUEST", "quest": "EAGLES_PEAK", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Get Nickolaus down from the ledge to unlock box traps and eagle travel.",
+        "quest": "EAGLES_PEAK"
+      }
+    ]
+  },
+  {
+    "id": "quest_fremennik_diary_preparation",
+    "title": "Prepare the Fremennik Medium diary",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 75,
+    "impactWeight": 52,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_FREMENNIK_TRIALS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_GIANT_DWARF", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DWARF_CANNON", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 40},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 50},
+        {"type": "SKILL", "skill": "DEFENCE", "level": 30},
+        {"type": "SKILL", "skill": "MINING", "level": 40},
+        {"type": "SKILL", "skill": "SMITHING", "level": 50}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "OLAFS_QUEST", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "BETWEEN_A_ROCK", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Olaf's Quest. Help Olaf investigate the underground wreck below the coast.",
+        "quest": "OLAFS_QUEST"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Between a Rock.... Investigate the gold mine with Dondakan and make a gold helmet.",
+        "quest": "BETWEEN_A_ROCK"
+      }
+    ]
+  },
+  {
+    "id": "quest_rfd_early_subquests",
+    "title": "Open the Recipe for Disaster banquet and rescue three guests",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 85,
+    "impactWeight": 65,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_cooks_assistant"},
+        {"type": "QUEST", "quest": "FISHING_CONTEST", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "COOKING", "level": 31},
+        {"type": "SKILL", "skill": "FLETCHING", "level": 5},
+        {"type": "SKILL", "skill": "RANGED", "level": 30}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "GOBLIN_DIPLOMACY", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "BIG_CHOMPY_BIRD_HUNTING", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "MURDER_MYSTERY", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__MOUNTAIN_DWARF", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Goblin Diplomacy. Choose a new armour colour for the Goblin Village generals.",
+        "quest": "GOBLIN_DIPLOMACY"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Big Chompy Bird Hunting. Use Rantz's ogre bow to hunt a chompy in Feldip Hills.",
+        "quest": "BIG_CHOMPY_BIRD_HUNTING"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Murder Mystery. Identify the culprit at Sinclair Mansion.",
+        "quest": "MURDER_MYSTERY"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "RFD – Another Cook's Quest. Bring the Lumbridge cook the banquet ingredients.",
+        "quest": "RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "RFD – Mountain Dwarf. Prepare the dwarven guest's favourite rock cake.",
+        "quest": "RECIPE_FOR_DISASTER__MOUNTAIN_DWARF"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "RFD – Wartface & Bentnoze. Make a meal for the two goblin generals.",
+        "quest": "RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Use the diving equipment to prepare Pirate Pete's dish.",
+        "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE"
+      }
+    ]
+  },
+  {
+    "id": "quest_rfd_late_subquests",
+    "title": "Rescue the remaining Recipe for Disaster guests",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 115,
+    "impactWeight": 68,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_rfd_early_subquests"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_monkey_madness_i"},
+        {"type": "QUEST", "quest": "GERTRUDES_CAT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "SHADOW_OF_THE_STORM", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "NATURE_SPIRIT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "WITCHS_HOUSE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "BIOHAZARD", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DEMON_SLAYER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "LEGENDS_QUEST", "state": "IN_PROGRESS"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "CRAFTING", "level": 42},
+            {"type": "QUEST", "quest": "RUM_DEAL", "state": "IN_PROGRESS"}
+          ]
+        },
+        {"type": "SKILL", "skill": "COOKING", "level": 70},
+        {"type": "SKILL", "skill": "AGILITY", "level": 48},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 20},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 30}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__EVIL_DAVE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__SIR_AMIK_VARZE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "ALFRED_GRIMHANDS_BARCRAWL", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "HORROR_FROM_THE_DEEP", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Identify the ingredients for the Lumbridge Guide's cake.",
+        "quest": "RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "RFD – Evil Dave. Use your grown cat to catch hell-rats and match Dave's stew.",
+        "quest": "RECIPE_FOR_DISASTER__EVIL_DAVE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Hunt the required bird for Skrach Uglogwee.",
+        "quest": "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Make the brulee for Sir Amik Varze.",
+        "quest": "RECIPE_FOR_DISASTER__SIR_AMIK_VARZE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "RFD – King Awowogei. Prepare the stuffed snake on Ape Atoll.",
+        "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Alfred Grimhand's Barcrawl. Collect the bar crawl signatures for access to the lighthouse.",
+        "quest": "ALFRED_GRIMHANDS_BARCRAWL"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Horror from the Deep. Help at the lighthouse and defeat the dagannoth mother.",
+        "quest": "HORROR_FROM_THE_DEEP"
+      }
+    ]
+  },
+  {
+    "id": "quest_asgarnia_quest_points",
+    "title": "Finish short quests around Varrock, Lumbridge and Asgarnia",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 60,
+    "impactWeight": 56,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "SHEEP_SHEARER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "WITCHS_POTION", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_CORSAIR_CURSE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "MISTHALIN_MYSTERY", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "IMP_CATCHER", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Sheep Shearer. Spin twenty balls of wool for Fred.",
+        "quest": "SHEEP_SHEARER"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Witch's Potion. Find the ingredients for Hetty's potion in Rimmington.",
+        "quest": "WITCHS_POTION"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "The Corsair Curse. Investigate the curse affecting Captain Tock's crew.",
+        "quest": "THE_CORSAIR_CURSE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Misthalin Mystery. Solve the murder at the manor.",
+        "quest": "MISTHALIN_MYSTERY"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Imp Catcher. Gather four coloured beads for Wizard Mizgog.",
+        "quest": "IMP_CATCHER"
+      }
+    ]
+  },
+  {
+    "id": "quest_kandarin_quest_points",
+    "title": "Finish short quests around Ardougne and Seers' Village",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 60,
+    "impactWeight": 56,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "CLOCK_TOWER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "MONKS_FRIEND", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "OBSERVATORY_QUEST", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TRIBAL_TOTEM", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Clock Tower. Return the four missing cogs to Brother Kojo's clock.",
+        "quest": "CLOCK_TOWER"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Monk's Friend. Recover the blanket and bring water to Brother Omad.",
+        "quest": "MONKS_FRIEND"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Observatory Quest. Repair the telescope and observe a constellation.",
+        "quest": "OBSERVATORY_QUEST"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Tribal Totem. Help Kangai Mau retrieve the totem in Ardougne.",
+        "quest": "TRIBAL_TOTEM"
+      }
+    ]
+  },
+  {
+    "id": "suggest_tears_of_guthix",
+    "title": "Open the weekly Tears of Guthix cave",
+    "category": "QUEST",
+    "tags": ["QUICK_WIN", "ACTIVE"],
+    "estimatedMinutes": 20,
+    "impactWeight": 70,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "VARP", "varpId": 101, "minValue": 43},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 49},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 20},
+        {"type": "SKILL", "skill": "MINING", "level": 20}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Bring a light source and tell Juna a story to unlock the weekly experience reward.",
+        "quest": "TEARS_OF_GUTHIX"
+      }
+    ]
+  },
+  {
+    "id": "suggest_barbarian_training",
+    "title": "Learn Otto's barbarian skills",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 70,
+    "impactWeight": 66,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TAI_BWO_WANNAI_TRIO", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "FISHING", "level": 55},
+        {"type": "SKILL", "skill": "AGILITY", "level": 15},
+        {"type": "SKILL", "skill": "STRENGTH", "level": 35},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 35},
+        {"type": "SKILL", "skill": "SMITHING", "level": 5},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 4},
+        {"type": "SKILL", "skill": "FARMING", "level": 15},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 11}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "BARBARIAN_TRAINING", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Barbarian Training. Work through Otto's lessons to unlock extra fishing, firemaking, smithing and farming methods.",
+        "quest": "BARBARIAN_TRAINING"
       }
     ]
   }

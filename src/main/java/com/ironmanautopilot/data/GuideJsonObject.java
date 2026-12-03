@@ -97,6 +97,14 @@ final class GuideJsonObject {
         }
     }
 
+    static boolean bool(JsonElement value) {
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
+            throw new JsonParseException("Expected a boolean");
+        }
+
+        return value.getAsBoolean();
+    }
+
     static <Value extends Enum<Value>> Value enumValue(JsonElement value, Function<String, Value> fromName) {
         String name = string(value);
 

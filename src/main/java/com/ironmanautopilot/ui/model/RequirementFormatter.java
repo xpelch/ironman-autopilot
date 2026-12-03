@@ -1,6 +1,8 @@
 package com.ironmanautopilot.ui.model;
 
 import com.ironmanautopilot.data.GuideCatalog;
+import com.ironmanautopilot.model.CombatLevelRequirement;
+import com.ironmanautopilot.model.CombinedSkillRequirement;
 import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.QuestRequirement;
 import com.ironmanautopilot.model.Requirement;
@@ -25,6 +27,15 @@ public final class RequirementFormatter {
         switch (requirement.getType()) {
             case SKILL:
                 return formatSkill((SkillRequirement) requirement, state);
+            case COMBAT_LEVEL:
+                CombatLevelRequirement combat = (CombatLevelRequirement) requirement;
+                return textOnly(formatLevel("Combat", combat.getLevel(), combat.currentLevel(state::getSkillLevel)));
+            case COMBINED_SKILL:
+                CombinedSkillRequirement combined = (CombinedSkillRequirement) requirement;
+                String skillNames = combined.getSkills().stream().map(Skill::getName).collect(Collectors.joining(" + "));
+                return textOnly(formatLevel(skillNames, combined.getLevel(), combined.currentLevel(state::getSkillLevel)));
+            case ALL_QUESTS:
+                return textOnly("Complete all current quests");
             case QUEST:
                 return textOnly(formatQuest((QuestRequirement) requirement));
             case VARBIT:
@@ -56,10 +67,12 @@ public final class RequirementFormatter {
         Skill skill = requirement.getSkill();
         int currentLevel = state.getSkillLevel(skill);
         int targetLevel = requirement.getLevel();
-        String targetText = skill.getName() + " " + targetLevel;
-        String text = currentLevel >= targetLevel ? targetText : targetText + " (now " + currentLevel + ")";
+        return new FormattedRequirement(formatLevel(skill.getName(), targetLevel, currentLevel), Optional.of(skill));
+    }
 
-        return new FormattedRequirement(text, Optional.of(skill));
+    private static String formatLevel(String name, int targetLevel, int currentLevel) {
+        String targetText = name + " " + targetLevel;
+        return currentLevel >= targetLevel ? targetText : targetText + " (now " + currentLevel + ")";
     }
 
     private static String formatQuest(QuestRequirement requirement) {

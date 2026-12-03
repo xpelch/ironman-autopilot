@@ -1,9 +1,11 @@
 package com.ironmanautopilot.data;
 
+import com.ironmanautopilot.model.AllQuestsRequirement;
 import com.ironmanautopilot.model.Requirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskCompletedRequirement;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.VarbitRequirement;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -46,6 +48,16 @@ final class GuideRequirements {
             .map(TaskCompletedRequirement.class::cast)
             .map(TaskCompletedRequirement::getTaskId)
             .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    static Stream<Integer> varbitIds(Requirement requirement) {
+        if (requirement instanceof VarbitRequirement) {
+            return Stream.of(((VarbitRequirement) requirement).getVarbitId());
+        }
+        if (requirement instanceof AllQuestsRequirement) {
+            return ((AllQuestsRequirement) requirement).getVarbitIds().stream();
+        }
+        return Stream.empty();
     }
 
     static Map<String, Set<String>> dependentsByTask(Map<String, Set<String>> dependenciesByTask) {

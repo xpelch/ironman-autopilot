@@ -6,7 +6,6 @@ import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
-import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.VarpRequirement;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -51,9 +50,7 @@ public final class GuideCatalog {
             .collect(Collectors.toUnmodifiableMap(RouteDefinition::getId, Function.identity()));
 
         referencedVarbitIds = allRequirements()
-            .filter(VarbitRequirement.class::isInstance)
-            .map(VarbitRequirement.class::cast)
-            .map(VarbitRequirement::getVarbitId)
+            .flatMap(GuideRequirements::varbitIds)
             .collect(Collectors.toUnmodifiableSet());
         referencedVarpIds = allRequirements()
             .filter(VarpRequirement.class::isInstance)

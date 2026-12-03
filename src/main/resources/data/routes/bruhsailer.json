@@ -1,7 +1,7 @@
 {
   "id": "bruhsailer",
-  "name": "BRUHsailer Ironman Guide",
-  "source": "Inspired by the BRUHsailer Ironman Progression Guide",
+  "name": "BRUHsailer Route (Adapted)",
+  "source": "Inspired by the BRUHsailer Ironman Guide by So Iron BRUH & ParasailerOSRS",
   "chapters": [
     {
       "id": "ch1-1",
@@ -73,8 +73,11 @@
         "quest_throne_of_miscellania",
         "quest_monkey_madness_i",
         "quest_legends_preparation",
+        "quest_asgarnia_quest_points",
+        "quest_kandarin_quest_points",
         "quest_legends",
-        "quest_recipe_for_disaster",
+        "quest_rfd_early_subquests",
+        "quest_rfd_late_subquests",
         "unlock_dragon_defender",
         "unlock_fighter_torso",
         "quest_defender_of_varrock",
@@ -93,13 +96,20 @@
         "quest_rum_deal_and_cabin_fever",
         "unlock_piety",
         "quest_darkness_of_hallowvale",
+        "quest_recipe_for_disaster",
         "quest_a_taste_of_hope",
         "quest_sins_of_the_father",
         "sepulchre_72_agility",
         "diary_morytania_hard",
         "diary_varrock_hard",
+        "suggest_tears_of_guthix",
+        "quest_dorgeshuun_preparation",
         "diary_lumbridge_hard",
+        "quest_tai_bwo_wannai_trio",
+        "suggest_barbarian_training",
+        "quest_kandarin_workshops",
         "diary_kandarin_hard",
+        "quest_falador_diary_preparation",
         "diary_falador_hard"
       ]
     },
@@ -116,13 +126,16 @@
         "quest_mournings_end",
         "train_song_of_the_elves_skills",
         "quest_song_of_the_elves",
+        "quest_watchtower",
+        "quest_ardougne_diary_preparation",
         "diary_ardougne_hard",
+        "quest_eagles_peak",
         "diary_western_hard"
       ]
     },
     {
       "id": "ch3-1",
-      "title": "3.1 Slayer & The Red Prison",
+      "title": "3.1 Combat Gear & The Red Prison",
       "taskIds": [
         "unlock_slayer_helmet",
         "unlock_fire_cape",
@@ -132,14 +145,7 @@
         "clear_gauntlet",
         "unlock_bowfa",
         "gather_zulrah_blowpipe",
-        "gather_zulrah_magic_fang",
-        "slayer_85",
-        "gather_abyssal_whip",
-        "slayer_87",
-        "gather_trident",
-        "slayer_93",
-        "gather_occult_necklace",
-        "slayer_95_hydra"
+        "gather_zulrah_magic_fang"
       ]
     },
     {
@@ -157,7 +163,15 @@
         "quest_a_night_at_the_theatre",
         "unlock_quest_cape",
         "diary_lumbridge_elite",
+        "quest_fremennik_diary_preparation",
         "diary_fremennik_elite",
+        "slayer_85",
+        "gather_abyssal_whip",
+        "slayer_87",
+        "gather_trident",
+        "slayer_93",
+        "gather_occult_necklace",
+        "slayer_95_hydra",
         "diary_kourend_elite",
         "prepare_endgame_raids"
       ]

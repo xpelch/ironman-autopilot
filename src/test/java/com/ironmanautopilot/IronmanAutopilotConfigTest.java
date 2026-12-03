@@ -14,6 +14,6 @@ final class IronmanAutopilotConfigTest {
         GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
 
         assertEquals("bruhsailer", config.activeRouteId());
-        assertEquals("BRUHsailer Ironman Guide", catalog.findRoute(config.activeRouteId()).orElseThrow().getName());
+        assertEquals("BRUHsailer Route (Adapted)", catalog.findRoute(config.activeRouteId()).orElseThrow().getName());
     }
 }

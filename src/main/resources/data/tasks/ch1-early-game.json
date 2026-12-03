@@ -10,7 +10,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Use Quest Helper to collect the cook's ingredients in and around Lumbridge.",
+        "description": "Cook's Assistant. Use Quest Helper to collect the cook's ingredients in and around Lumbridge.",
         "quest": "COOKS_ASSISTANT"
       }
     ]
@@ -32,12 +32,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Work through Veos's clues and keep the experience lamp for a useful early skill.",
+        "description": "X Marks the Spot. Work through Veos's clues and keep the experience lamp for a useful early skill.",
         "quest": "X_MARKS_THE_SPOT"
       },
       {
         "type": "DO_QUEST",
-        "description": "Deliver the air talisman to unlock rune essence mine access.",
+        "description": "Rune Mysteries. Deliver the air talisman to unlock rune essence mine access.",
         "quest": "RUNE_MYSTERIES"
       }
     ]
@@ -59,12 +59,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Get the ghostspeak amulet and resolve the haunting in Lumbridge.",
+        "description": "The Restless Ghost. Get the ghostspeak amulet and resolve the haunting in Lumbridge.",
         "quest": "THE_RESTLESS_GHOST"
       },
       {
         "type": "DO_QUEST",
-        "description": "Help Drezel at Paterdomus and open the gate into Morytania.",
+        "description": "Priest in Peril. Help Drezel at Paterdomus and open the gate into Morytania.",
         "quest": "PRIEST_IN_PERIL"
       }
     ]
@@ -102,12 +102,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Recover the ball from the witch's shed for an early Hitpoints boost.",
+        "description": "Witch's House. Recover the ball from the witch's shed for an early Hitpoints boost.",
         "quest": "WITCHS_HOUSE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Rescue the prisoners south of Ardougne for Attack experience.",
+        "description": "Fight Arena. Rescue the prisoners south of Ardougne for Attack experience.",
         "quest": "FIGHT_ARENA"
       }
     ]
@@ -129,7 +129,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Recover the village orbs to gain access to spirit trees.",
+        "description": "Tree Gnome Village. Recover the village orbs to gain access to spirit trees.",
         "quest": "TREE_GNOME_VILLAGE"
       },
       {
@@ -162,12 +162,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Enter West Ardougne and unlock Ardougne Teleport for later use.",
+        "description": "Plague City. Enter West Ardougne and unlock Ardougne Teleport for later use.",
         "quest": "PLAGUE_CITY"
       },
       {
         "type": "DO_QUEST",
-        "description": "Continue the investigation to gain regular entry to West Ardougne.",
+        "description": "Biohazard. Continue the investigation to gain regular entry to West Ardougne.",
         "quest": "BIOHAZARD"
       }
     ]
@@ -188,12 +188,16 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4499, "minValue": 1},
-    "recommendedItems": [{"itemId": 995, "quantity": 500, "label": "Coins"}],
+    "recommendedItems": [
+      {"itemId": 995, "quantity": 500, "label": "Coins"}
+    ],
     "steps": [
       {
         "type": "WITHDRAW_BANK",
         "description": "Carry 500 coins for the Ardougne errands and fare.",
-        "items": [{"itemId": 995, "quantity": 500, "label": "Coins"}]
+        "items": [
+          {"itemId": 995, "quantity": 500, "label": "Coins"}
+        ]
       },
       {
         "type": "NOTE",
@@ -213,7 +217,7 @@
     "id": "quest_druidic_ritual",
     "title": "Set up Herblore and Construction",
     "category": "QUEST",
-    "tags": ["QUICK_WIN", "ACTIVE"],
+    "tags": ["ACTIVE"],
     "estimatedMinutes": 35,
     "impactWeight": 84,
     "completion": {
@@ -226,12 +230,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Bring four raw meats to the druids and finish the ritual to unlock Herblore.",
+        "description": "Druidic Ritual. Bring four raw meats to the druids and finish the ritual to unlock Herblore.",
         "quest": "DRUIDIC_RITUAL"
       },
       {
         "type": "DO_QUEST",
-        "description": "Repair Marlo's father's furniture and claim the starter player-owned house.",
+        "description": "Daddy's Home. Repair Marlo's father's furniture and claim the starter player-owned house.",
         "quest": "DADDYS_HOME"
       }
     ]
@@ -266,13 +270,7 @@
     "tags": ["ACTIVE"],
     "estimatedMinutes": 25,
     "impactWeight": 77,
-    "prerequisites": {
-      "type": "ALL_OF",
-      "conditions": [
-        {"type": "SKILL", "skill": "FIREMAKING", "level": 30},
-        {"type": "SKILL", "skill": "FISHING", "level": 10}
-      ]
-    },
+    "prerequisites": {"type": "SKILL", "skill": "FIREMAKING", "level": 30},
     "completion": {
       "type": "ALL_OF",
       "conditions": [
@@ -288,7 +286,7 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Win the Hemenster contest to open the shortcut under White Wolf Mountain.",
+        "description": "Fishing Contest. Win the Hemenster contest to open the shortcut under White Wolf Mountain.",
         "quest": "FISHING_CONTEST"
       }
     ]
@@ -302,7 +300,11 @@
     "impactWeight": 85,
     "completion": {
       "type": "ALL_OF",
-      "conditions": [{"type": "SKILL", "skill": "FISHING", "level": 58}, {"type": "VARP", "varpId": 2934, "minValue": 1}]
+      "conditions": [
+        {"type": "SKILL", "skill": "FISHING", "level": 58},
+        {"type": "VARP", "varpId": 2934, "minValue": 1},
+        {"type": "VARBIT", "varbitId": 3758, "minValue": 1}
+      ]
     },
     "steps": [
       {
@@ -313,14 +315,13 @@
       },
       {
         "type": "NOTE",
-        "description": "Finish a Tempoross round at the Ruins of Unkah. For leaping salmon, speak to Otto and bring 30 Agility and Strength.",
-        "completion": {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "FISHING", "level": 58},
-            {"type": "VARP", "varpId": 2934, "minValue": 1}
-          ]
-        }
+        "description": "Finish a Tempoross round at the Ruins of Unkah.",
+        "completion": {"type": "VARP", "varpId": 2934, "minValue": 1}
+      },
+      {
+        "type": "NOTE",
+        "description": "At 15 Agility and Strength, ask Otto about catching leaping fish and take the rod from under his bed.",
+        "completion": {"type": "VARBIT", "varbitId": 3758, "minValue": 1}
       }
     ]
   },
@@ -532,7 +533,7 @@
       },
       {
         "type": "NOTE",
-        "description": "Trade 260 marks of grace to Grace in the Rogues' Den for all six pieces.",
+        "description": "Trade 260 marks of grace to Grace in the Rogues' Den for all six pieces. Use Mark complete if the set is already stored in your POH wardrobe.",
         "completion": {
           "type": "ALL_OF",
           "conditions": [
@@ -746,12 +747,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Gertrude find her cat and start raising the kitten for later quests.",
+        "description": "Gertrude's Cat. Help Gertrude find her cat and start raising the kitten for later quests.",
         "quest": "GERTRUDES_CAT"
       },
       {
         "type": "DO_QUEST",
-        "description": "Deliver Veos's requests across Great Kourend.",
+        "description": "Client of Kourend. Deliver Veos's requests across Great Kourend.",
         "quest": "CLIENT_OF_KOUREND"
       }
     ]
@@ -781,12 +782,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Follow the Piscarilius investigation to the Warrens.",
+        "description": "The Queen of Thieves. Follow the Piscarilius investigation to the Warrens.",
         "quest": "THE_QUEEN_OF_THIEVES"
       },
       {
         "type": "DO_QUEST",
-        "description": "Find the lost Hosidius heir in the sand-crab caves.",
+        "description": "The Depths of Despair. Find the lost Hosidius heir in the sand-crab caves.",
         "quest": "THE_DEPTHS_OF_DESPAIR"
       }
     ]
@@ -809,7 +810,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help the Mage of Zamorak prepare the scrying orb.",
+        "description": "Enter the Abyss. Help the Mage of Zamorak prepare the scrying orb.",
         "quest": "ENTER_THE_ABYSS"
       },
       {
@@ -858,7 +859,7 @@
       },
       {
         "type": "NOTE",
-        "description": "Run the Rogues' Den maze for five equipment crates and select a different outfit piece from each.",
+        "description": "Run the Rogues' Den maze for five equipment crates and select a different outfit piece from each. Use Mark complete if the set is already in your POH armour case.",
         "completion": {
           "type": "ALL_OF",
           "conditions": [
@@ -909,7 +910,7 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Launch the museum expedition. At 5 Hunter, fit clockwork into log birdhouses and bait the four island spots.",
+        "description": "Bone Voyage. Launch the museum expedition. At 5 Hunter, fit clockwork into log birdhouses and bait the four island spots.",
         "quest": "BONE_VOYAGE"
       },
       {
@@ -946,17 +947,17 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Make a dramen staff to enter Zanaris from the Lumbridge Swamp shed.",
+        "description": "Lost City. Make a dramen staff to enter Zanaris from the Lumbridge Swamp shed.",
         "quest": "LOST_CITY"
       },
       {
         "type": "DO_QUEST",
-        "description": "Help Filliman restore his grotto in Mort Myre Swamp.",
+        "description": "Nature Spirit. Help Filliman restore his grotto in Mort Myre Swamp.",
         "quest": "NATURE_SPIRIT"
       },
       {
         "type": "DO_QUEST",
-        "description": "Use Quest Helper to gather your assigned ingredients and restore the secateurs.",
+        "description": "Fairytale I - Growing Pains. Use Quest Helper to gather your assigned ingredients and restore the secateurs.",
         "quest": "FAIRYTALE_I__GROWING_PAINS"
       }
     ]
@@ -972,9 +973,10 @@
     "completion": {"type": "VARBIT", "varbitId": 2326, "minValue": 40},
     "steps": [
       {
-        "type": "NOTE",
-        "description": "Start Fairytale II and investigate the queen's disappearance until the Fairy Godfather grants ring access.",
-        "completion": {"type": "VARBIT", "varbitId": 2326, "minValue": 40}
+        "type": "DO_QUEST",
+        "description": "Fairytale II - Cure a Queen. Start Fairytale II and investigate the queen's disappearance until the Fairy Godfather grants ring access.",
+        "completion": {"type": "VARBIT", "varbitId": 2326, "minValue": 40},
+        "quest": "FAIRYTALE_II__CURE_A_QUEEN"
       }
     ]
   },
@@ -994,7 +996,8 @@
         {"type": "SKILL", "skill": "FISHING", "level": 20},
         {"type": "SKILL", "skill": "MINING", "level": 15},
         {"type": "SKILL", "skill": "RUNECRAFT", "level": 9},
-        {"type": "SKILL", "skill": "THIEVING", "level": 5}
+        {"type": "SKILL", "skill": "THIEVING", "level": 5},
+        {"type": "VARBIT", "varbitId": 3637, "minValue": 50}
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
@@ -1042,9 +1045,9 @@
       },
       {
         "type": "TALK_TO_NPC",
-        "description": "Speak to Hatius Cosaintus to collect the easy reward.",
+        "description": "Speak to Mikasi to collect the easy reward.",
         "npcIds": [16804],
-        "worldPoint": {"x": 3235, "y": 3213, "plane": 0},
+        "worldPoint": {"x": 3233, "y": 3214, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4535, "minValue": 1}
       }
     ]
@@ -1075,7 +1078,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Auguste launch his balloon from Entrana.",
+        "description": "Enlightened Journey. Help Auguste launch his balloon from Entrana.",
         "quest": "ENLIGHTENED_JOURNEY"
       },
       {
@@ -1110,7 +1113,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Resolve Port Phasmatys's dispute and collect the Ectophial from Velorina.",
+        "description": "Ghosts Ahoy. Resolve Port Phasmatys's dispute and collect the Ectophial from Velorina.",
         "quest": "GHOSTS_AHOY"
       }
     ]
@@ -1140,6 +1143,7 @@
           "type": "ANY_OF",
           "conditions": [
             {"type": "ITEM_OWNED", "itemId": 10499, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13337, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 21914, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 22109, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 24222, "quantity": 1},
@@ -1157,7 +1161,18 @@
             {"type": "ITEM_OWNED", "itemId": 33530, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33524, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33526, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1}
+            {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21898, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21916, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24135, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27361, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27363, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27365, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28830, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28902, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28906, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33532, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33533, "quantity": 1}
           ]
         }
       ]
@@ -1165,12 +1180,12 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Professor Oddenstein restore Ernest at Draynor Manor.",
+        "description": "Ernest the Chicken. Help Professor Oddenstein restore Ernest at Draynor Manor.",
         "quest": "ERNEST_THE_CHICKEN"
       },
       {
         "type": "DO_QUEST",
-        "description": "Gather Ava's supplies and finish the device in Draynor Manor.",
+        "description": "Animal Magnetism. Gather Ava's supplies and finish the device in Draynor Manor.",
         "quest": "ANIMAL_MAGNETISM"
       },
       {
@@ -1186,6 +1201,7 @@
           "type": "ANY_OF",
           "conditions": [
             {"type": "ITEM_OWNED", "itemId": 10499, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13337, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 21914, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 22109, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 24222, "quantity": 1},
@@ -1203,7 +1219,18 @@
             {"type": "ITEM_OWNED", "itemId": 33530, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33524, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33526, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1}
+            {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21898, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21916, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24135, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27361, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27363, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27365, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28830, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28902, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28906, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33532, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33533, "quantity": 1}
           ]
         }
       }
@@ -1228,7 +1255,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Repair the dwarf outpost's defences to unlock multicannon purchases.",
+        "description": "Dwarf Cannon. Repair the dwarf outpost's defences to unlock multicannon purchases.",
         "quest": "DWARF_CANNON"
       },
       {
@@ -1308,12 +1335,12 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Recover Silverlight and stop Delrith in Varrock.",
+        "description": "Demon Slayer. Recover Silverlight and stop Delrith in Varrock.",
         "quest": "DEMON_SLAYER"
       },
       {
         "type": "DO_QUEST",
-        "description": "Return to Uzer with Silverlight and put the combat reward toward a useful skill.",
+        "description": "Shadow of the Storm. Return to Uzer with Silverlight and put the combat reward toward a useful skill.",
         "quest": "SHADOW_OF_THE_STORM"
       }
     ]
@@ -1330,7 +1357,6 @@
       "conditions": [
         {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"},
         {"type": "SKILL", "skill": "THIEVING", "level": 42},
-        {"type": "SKILL", "skill": "RANGED", "level": 40},
         {"type": "SKILL", "skill": "AGILITY", "level": 28}
       ]
     },
@@ -1344,7 +1370,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Navigate the temple and finish either side of the Staff of Armadyl dispute.",
+        "description": "Temple of Ikov. For the Fire Warrior, use a bow at 40 Ranged or bring iron darts or knives.",
         "quest": "TEMPLE_OF_IKOV"
       },
       {
@@ -1379,7 +1405,8 @@
             {"type": "ITEM_OWNED", "itemId": 12658, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33330, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33332, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 33333, "quantity": 1}
+            {"type": "ITEM_OWNED", "itemId": 33333, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 1410, "quantity": 1}
           ]
         }
       ]
@@ -1400,7 +1427,8 @@
             {"type": "ITEM_OWNED", "itemId": 12658, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33330, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 33332, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 33333, "quantity": 1}
+            {"type": "ITEM_OWNED", "itemId": 33333, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 1410, "quantity": 1}
           ]
         }
       }
@@ -1422,16 +1450,17 @@
         {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"},
         {"type": "QUEST", "quest": "PRIEST_IN_PERIL", "state": "FINISHED"},
         {"type": "TASK_COMPLETED", "taskId": "quest_waterfall"},
+        {"type": "SKILL", "skill": "THIEVING", "level": 53},
+        {"type": "SKILL", "skill": "MAGIC", "level": 50},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 50},
         {
           "type": "ANY_OF",
           "conditions": [
-            {"type": "QUEST", "quest": "PLAGUE_CITY", "state": "IN_PROGRESS"},
-            {"type": "SKILL", "skill": "SLAYER", "level": 10}
+            {"type": "SKILL", "skill": "SLAYER", "level": 10},
+            {"type": "ITEM_OWNED", "itemId": 1506, "quantity": 1},
+            {"type": "QUEST", "quest": "PLAGUE_CITY", "state": "FINISHED"}
           ]
-        },
-        {"type": "SKILL", "skill": "THIEVING", "level": 53},
-        {"type": "SKILL", "skill": "MAGIC", "level": 50},
-        {"type": "SKILL", "skill": "FIREMAKING", "level": 50}
+        }
       ]
     },
     "completion": {
@@ -1444,7 +1473,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Gather the four diamonds and reach the altar under the pyramid.",
+        "description": "Desert Treasure I. Gather the four diamonds. Take a gas mask or use a facemask at 10 Slayer for the smoke dungeon.",
         "quest": "DESERT_TREASURE_I"
       },
       {
@@ -1455,7 +1484,7 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Bring combat runes to Kolodion and collect a god cape after the duel.",
+        "description": "Mage Arena I. Bring combat runes to Kolodion and collect a god cape after the duel.",
         "quest": "MAGE_ARENA_I"
       }
     ]
@@ -1478,25 +1507,67 @@
         {"type": "SKILL", "skill": "AGILITY", "level": 30},
         {"type": "SKILL", "skill": "FARMING", "level": 30},
         {"type": "SKILL", "skill": "FIREMAKING", "level": 40},
-        {"type": "SKILL", "skill": "MAGIC", "level": 25}
+        {"type": "VARP", "varpId": 101, "minValue": 32},
+        {"type": "COMBAT_LEVEL", "level": 40},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "MAGIC", "level": 49},
+                {"type": "SKILL", "skill": "CRAFTING", "level": 40},
+                {"type": "VARBIT", "varbitId": 3639, "minValue": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11190, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11191, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11192, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11193, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11194, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "CONSTRUCTION", "level": 82},
+                {"type": "VARBIT", "varbitId": 3639, "minValue": 1}
+              ]
+            }
+          ]
+        }
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4520, "minValue": 1},
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Help Dr Fenkenstrain to open the Garden of Tranquillity quest.",
+        "description": "Creature of Fenkenstrain. Help Dr Fenkenstrain to open the Garden of Tranquillity quest.",
         "quest": "CREATURE_OF_FENKENSTRAIN"
       },
       {
         "type": "DO_QUEST",
-        "description": "Restore the palace garden for the diary's white-tree task.",
+        "description": "Garden of Tranquillity. Restore the palace garden for the diary's white-tree task.",
         "quest": "GARDEN_OF_TRANQUILLITY"
       },
       {
         "type": "DO_QUEST",
         "description": "Finish A Soul's Bane to reach the rift's reward room.",
         "quest": "A_SOULS_BANE"
+      },
+      {
+        "type": "NOTE",
+        "description": "Clean museum finds for the pendant enchantment. Bring a charged Digsite pendant or use a mounted one in your POH.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 3639, "minValue": 1},
+            {"type": "VARBIT", "varbitId": 4480, "minValue": 1}
+          ]
+        }
       },
       {
         "type": "NOTE",
@@ -1516,7 +1587,7 @@
     "id": "farming_62_contracts",
     "title": "Reach 62 Farming for boosted medium contracts",
     "category": "SKILL",
-    "tags": ["AFK", "MILESTONE"],
+    "tags": ["MILESTONE"],
     "estimatedMinutes": 360,
     "impactWeight": 90,
     "completion": {"type": "SKILL", "skill": "FARMING", "level": 62},
@@ -1558,7 +1629,7 @@
         "type": "TALK_TO_NPC",
         "description": "Speak to Elise to collect the easy reward.",
         "npcIds": [8538],
-        "worldPoint": {"x": 1647, "y": 3665, "plane": 0},
+        "worldPoint": {"x": 1648, "y": 3665, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 7929, "minValue": 1}
       }
     ]
@@ -1575,7 +1646,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Bring a cat or kitten to the desert wanderer and work through the Sophanem memories.",
+        "description": "Icthlarin's Little Helper. Bring a cat or kitten to the desert wanderer and work through the Sophanem memories.",
         "quest": "ICTHLARINS_LITTLE_HELPER"
       }
     ]

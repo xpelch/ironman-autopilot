@@ -3,11 +3,14 @@ package com.ironmanautopilot.engine;
 import static com.ironmanautopilot.TestFixtures.task;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
+import com.ironmanautopilot.model.CombatLevelRequirement;
+import com.ironmanautopilot.model.CombinedSkillRequirement;
 import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.ManualRequirement;
 import com.ironmanautopilot.model.QuestRequirement;
@@ -67,6 +70,60 @@ public final class RequirementEvaluatorTest {
         boolean satisfied = evaluator.isSatisfied(requirement, state);
 
         assertEquals(expected, satisfied);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"72, false", "73, true"})
+    void isSatisfied_combatLevel_checksExactLevel85Boundary(int meleeLevel, boolean expected) {
+        CombatLevelRequirement combat = new CombatLevelRequirement(85);
+        AccountState state = AccountState.builder().skillLevels(Map.of(
+            Skill.ATTACK, meleeLevel, Skill.STRENGTH, meleeLevel, Skill.DEFENCE, 60,
+            Skill.HITPOINTS, 70, Skill.PRAYER, 43)).build();
+
+        assertEquals(expected, evaluator.isSatisfied(combat, state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"RANGED, 51, 29", "RANGED, 52, 30", "MAGIC, 51, 29", "MAGIC, 52, 30"})
+    void currentLevel_oddStyleLevel_floorsStyleBeforeCombining(Skill style, int level, int expected) {
+        AccountState state = AccountState.builder().skillLevels(Map.of(style, level, Skill.HITPOINTS, 20)).build();
+
+        assertEquals(expected, new CombatLevelRequirement(3).currentLevel(state::getSkillLevel));
+    }
+
+    @Test
+    void currentLevel_missingSyntheticHitpoints_usesTheStoredDefault() {
+        CombatLevelRequirement combat = new CombatLevelRequirement(3);
+        AccountState fresh = AccountState.builder().skillLevels(Map.of(Skill.HITPOINTS, 10)).build();
+
+        assertEquals(1, combat.currentLevel(EMPTY_STATE::getSkillLevel));
+        assertEquals(3, combat.currentLevel(fresh::getSkillLevel));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2", "127"})
+    void constructor_combatLevelOutOfRange_rejectsThreshold(int level) {
+        assertThrows(IllegalArgumentException.class, () -> new CombatLevelRequirement(level));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"70, 59, false", "70, 60, true", "99, 31, true"})
+    void isSatisfied_combinedSkill_checksTheSum(int attack, int strength, boolean expected) {
+        Requirement combined = new CombinedSkillRequirement(List.of(Skill.ATTACK, Skill.STRENGTH), 130);
+        AccountState state = AccountState.builder().skillLevels(Map.of(Skill.ATTACK, attack, Skill.STRENGTH, strength)).build();
+
+        assertEquals(expected, evaluator.isSatisfied(combined, state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"ATTACK, ATTACK, 130", "ATTACK, STRENGTH, 1", "ATTACK, STRENGTH, 199"})
+    void constructor_invalidCombinedSkillRequirement_rejectsInput(Skill first, Skill second, int level) {
+        assertThrows(IllegalArgumentException.class, () -> new CombinedSkillRequirement(List.of(first, second), level));
+    }
+
+    @Test
+    void constructor_combinedSkillNeedsTwoDistinctSkills_rejectsSingleSkill() {
+        assertThrows(IllegalArgumentException.class, () -> new CombinedSkillRequirement(List.of(Skill.ATTACK), 30));
     }
 
     @Test

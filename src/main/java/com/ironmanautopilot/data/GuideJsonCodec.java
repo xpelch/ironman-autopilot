@@ -9,8 +9,11 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import com.google.gson.stream.MalformedJsonException;
 import com.ironmanautopilot.model.AllOfRequirement;
+import com.ironmanautopilot.model.AllQuestsRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
 import com.ironmanautopilot.model.ChapterDefinition;
+import com.ironmanautopilot.model.CombatLevelRequirement;
+import com.ironmanautopilot.model.CombinedSkillRequirement;
 import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.ManualRequirement;
@@ -117,6 +120,7 @@ public final class GuideJsonCodec {
 
         fields.optional("estimatedMinutes", GuideJsonObject::integer).ifPresent(builder::estimatedMinutes);
         fields.optional("impactWeight", GuideJsonObject::integer).ifPresent(builder::impactWeight);
+        fields.optional("repeatable", GuideJsonObject::bool).ifPresent(builder::repeatable);
         fields.optional("prerequisites", entry -> gson.fromJson(entry, Requirement.class))
             .ifPresent(builder::prerequisites);
 
@@ -159,6 +163,14 @@ public final class GuideJsonCodec {
                 return new SkillRequirement(
                     fields.required("skill", entry -> context.deserialize(entry, Skill.class)),
                     fields.requiredInt("level"));
+            case COMBAT_LEVEL:
+                return new CombatLevelRequirement(fields.requiredInt("level"));
+            case COMBINED_SKILL:
+                return new CombinedSkillRequirement(
+                    fields.requiredArray("skills", entry -> context.deserialize(entry, Skill.class)),
+                    fields.requiredInt("level"));
+            case ALL_QUESTS:
+                return new AllQuestsRequirement();
             case QUEST:
                 return new QuestRequirement(
                     fields.required("quest", entry -> context.deserialize(entry, Quest.class)),

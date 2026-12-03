@@ -293,6 +293,21 @@ public final class AutopilotSessionTest {
     }
 
     @Test
+    void configure_legacyRoute_selectsBruhsailerEvenWhenAnotherRouteIsFirst() {
+        GuideCatalog catalog = GuideCatalog.of(
+            List.of(task(PRIMARY_TASK).build(), task(SECONDARY_TASK).build()),
+            List.of(route(PRIMARY_ROUTE, PRIMARY_TASK), route("bruhsailer", SECONDARY_TASK)));
+        AutopilotSession legacySession = createSession(catalog);
+        legacySession.onLoggedIn();
+
+        legacySession.configure("bruhsailer-ch1", true);
+        legacySession.onGameTick();
+
+        assertEquals(Optional.of("bruhsailer"), legacySession.getViewSnapshot().getActiveRouteId());
+        assertEquals(SECONDARY_TASK, snapshot(legacySession).getActiveTask().orElseThrow().getId());
+    }
+
+    @Test
     void onGameTick_noCatalogRoutes_keepsSnapshotEmpty() {
         AutopilotSession emptySession = createSession(GuideCatalog.of(List.of(), List.of()));
         List<SessionViewSnapshot> views = new ArrayList<>();

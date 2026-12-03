@@ -5,7 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.model.AllOfRequirement;
+import com.ironmanautopilot.model.AllQuestsRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
+import com.ironmanautopilot.model.CombatLevelRequirement;
+import com.ironmanautopilot.model.CombinedSkillRequirement;
 import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.ManualRequirement;
 import com.ironmanautopilot.model.QuestRequirement;
@@ -62,6 +65,7 @@ final class RequirementFormatterTest {
 
         return Stream.of(
             Arguments.of(quest, "Waterfall Quest"),
+            Arguments.of(new AllQuestsRequirement(), "Complete all current quests"),
             Arguments.of(
                 new QuestRequirement(Quest.FAIRYTALE_I__GROWING_PAINS, QuestState.IN_PROGRESS),
                 "Fairytale I - Growing Pains (In progress)"),
@@ -84,6 +88,29 @@ final class RequirementFormatterTest {
             Arguments.of(new AnyOfRequirement(List.of()), "No alternatives"),
             Arguments.of(new AllOfRequirement(List.of(quest, skill)), "(Waterfall Quest and Thieving 5 (now 1))"),
             Arguments.of(new AnyOfRequirement(List.of(quest, skill)), "(Waterfall Quest or Thieving 5 (now 1))"));
+    }
+
+    @ParameterizedTest
+    @MethodSource("combatAndCombinedLevels")
+    void format_combinedLevels_showsCurrentLevelOnlyWhenMissing(
+        Requirement requirement, AccountState state, String expectedText) {
+        assertEquals(new FormattedRequirement(expectedText, Optional.empty()),
+            RequirementFormatter.format(requirement, CATALOG, state));
+    }
+
+    private static Stream<Arguments> combatAndCombinedLevels() {
+        Requirement combat = new CombatLevelRequirement(85);
+        Requirement combined = new CombinedSkillRequirement(List.of(Skill.ATTACK, Skill.STRENGTH), 130);
+        AccountState previousLevels = AccountState.builder().skillLevels(Map.of(
+            Skill.ATTACK, 60, Skill.STRENGTH, 55, Skill.DEFENCE, 60, Skill.HITPOINTS, 60, Skill.PRAYER, 42)).build();
+        AccountState higherLevels = AccountState.builder().skillLevels(Map.of(
+            Skill.ATTACK, 75, Skill.STRENGTH, 70, Skill.DEFENCE, 70, Skill.HITPOINTS, 70, Skill.PRAYER, 43)).build();
+
+        return Stream.of(
+            Arguments.of(combat, previousLevels, "Combat 85 (now 72)"),
+            Arguments.of(combat, higherLevels, "Combat 85"),
+            Arguments.of(combined, previousLevels, "Attack + Strength 130 (now 115)"),
+            Arguments.of(combined, higherLevels, "Attack + Strength 130"));
     }
 
     private static Arguments itemCase(RequirementType type, String suffix) {

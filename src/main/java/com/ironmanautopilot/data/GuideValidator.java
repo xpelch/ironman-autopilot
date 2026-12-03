@@ -101,6 +101,9 @@ public final class GuideValidator {
             case ITEM_BANK:
             case ITEM_OWNED:
             case QUEST:
+            case ALL_QUESTS:
+            case COMBAT_LEVEL:
+            case COMBINED_SKILL:
             case TASK_COMPLETED:
             case ALL_OF:
             case MANUAL:

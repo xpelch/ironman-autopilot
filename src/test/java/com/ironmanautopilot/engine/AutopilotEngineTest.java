@@ -550,22 +550,22 @@ public final class AutopilotEngineTest {
 
     @ParameterizedTest
     @CsvSource({
-        "0, 0, unlock_ardougne_cloak_1, ACTIVE, 1",
-        "1, 0, unlock_ardougne_cloak_1, ACTIVE, 2",
-        "1, 1, quest_druidic_ritual, COMPLETED, 0"
+        "0, 0, ACTIVE, 1",
+        "1, 0, ACTIVE, 2",
+        "1, 1, COMPLETED, -1"
     })
     void evaluate_ardougneDiaryProgress_advancesToClaimStepBeforeCompletingTask(
         int diaryValue,
         int rewardValue,
-        String expectedTaskId,
         RouteTaskStatus expectedCloakStatus,
         int expectedStepIndex) {
         String cloakTaskId = "unlock_ardougne_cloak_1";
         GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
         RouteDefinition route = catalog.findRoute("bruhsailer").orElseThrow();
         AutopilotEngine engine = new AutopilotEngine(catalog, new RequirementEvaluator(catalog));
+        int cloakPosition = route.getOrderedTaskIds().indexOf(cloakTaskId);
         AccountState state = AccountState.builder()
-            .skippedTaskIds(Set.copyOf(route.getOrderedTaskIds().subList(0, route.getOrderedTaskIds().indexOf(cloakTaskId))))
+            .skippedTaskIds(Set.copyOf(route.getOrderedTaskIds().subList(0, cloakPosition)))
             .varbits(Map.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, diaryValue, VarbitID.ARDOUGNE_EASY_REWARD, rewardValue))
             .build();
         AutopilotRequest request = AutopilotRequest.builder(route.getId(), state)
@@ -574,12 +574,18 @@ public final class AutopilotEngineTest {
 
         AutopilotSnapshot snapshot = engine.evaluate(request);
 
-        assertEquals(expectedTaskId, snapshot.getActiveTask().orElseThrow().getId());
+        boolean cloakActive = expectedCloakStatus == RouteTaskStatus.ACTIVE;
+        assertEquals(route.getOrderedTaskIds().get(cloakActive ? cloakPosition : cloakPosition + 1),
+            snapshot.getActiveTask().orElseThrow().getId());
         RouteTaskEntry cloak = snapshot.getRouteEntries().stream()
             .filter(entry -> entry.getTask().getId().equals(cloakTaskId))
             .findFirst()
             .orElseThrow();
         assertEquals(expectedCloakStatus, cloak.getStatus());
+        if (!cloakActive) {
+            return;
+        }
+
         boolean claimStep = expectedStepIndex == 2;
         assertEquals(claimStep ? Set.of(NpcID.ARDY_TWOPINTS_DIARY) : Set.of(), snapshot.getHighlightNpcIds());
         assertEquals(claimStep ? Optional.of(new WorldLocation(2574, 3323, 0)) : Optional.empty(),

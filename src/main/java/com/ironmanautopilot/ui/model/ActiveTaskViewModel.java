@@ -30,6 +30,7 @@ public class ActiveTaskViewModel {
     boolean allPrerequisitesMet;
     boolean canAdvanceStep;
     boolean canRewindSteps;
+    boolean repeatable;
     Optional<UpNextViewModel> upNext;
 
     ActiveTaskViewModel(AutopilotSnapshot snapshot, AccountState state, List<PrerequisiteRow> prerequisites) {
@@ -49,6 +50,7 @@ public class ActiveTaskViewModel {
         allStepsDone = activeStepIndex < 0 && !steps.isEmpty();
         canAdvanceStep = activeStepIndex >= 0 && activeStepIndex < totalStepCount - 1;
         canRewindSteps = activeStepIndex > 0 || allStepsDone;
+        repeatable = task.isRepeatable();
 
         items = snapshot.getRequiredItems().stream()
             .map(requirement -> new ItemChecklistRow(requirement, state))

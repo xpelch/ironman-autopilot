@@ -2,7 +2,10 @@ package com.ironmanautopilot.model;
 
 public enum RequirementType {
     SKILL,
+    COMBAT_LEVEL,
+    COMBINED_SKILL,
     QUEST,
+    ALL_QUESTS,
     VARBIT,
     VARP,
     ITEM_INVENTORY,

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.GsonBuilder;
+import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
 import com.ironmanautopilot.model.ChapterDefinition;
@@ -24,12 +25,13 @@ import com.ironmanautopilot.model.TaskTag;
 import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.VarpRequirement;
 import com.ironmanautopilot.model.WorldLocation;
+import com.ironmanautopilot.state.AccountState;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -37,20 +39,27 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 public final class GuideRepositoryTest {
     private static final String MANIFEST_PATH = "data/manifest.json";
     private static final String TASK_FILE = "tasks/test.json";
     private static final String MINIMAL_TASK = "{\"id\":\"test\",\"title\":\"Test\",\"category\":\"QUEST\",";
     private static final String BRUHSAILER_ROUTE = "bruhsailer";
-    private static final int MIN_CATALOG_TASKS = 100;
-    private static final int MIN_STANDALONE_TASKS = 20;
+    private static final int ROUTE_TASK_COUNT = 119;
+    private static final int STANDALONE_SUGGESTION_COUNT = 25;
+    private static final GuideCatalog BUNDLED = GuideRepository.loadFromClasspath(new GsonBuilder().create());
 
     @Test
     void loadFromClasspath_bundledManifest_loadsAllNineSections() {
@@ -59,8 +68,8 @@ public final class GuideRepositoryTest {
         GuideValidationResult validation = GuideValidator.validate(catalog.getAllTasks(), catalog.getAllRoutes());
 
         assertEquals(List.of(route), catalog.getAllRoutes());
-        assertEquals("BRUHsailer Ironman Guide", route.getName());
-        assertEquals("Inspired by the BRUHsailer Ironman Progression Guide", route.getSource());
+        assertEquals("BRUHsailer Route (Adapted)", route.getName());
+        assertEquals("Inspired by the BRUHsailer Ironman Guide by So Iron BRUH & ParasailerOSRS", route.getSource());
         assertEquals(List.of("ch1-1", "ch1-2", "ch1-3", "ch1-4", "ch2-1", "ch2-2", "ch2-3", "ch3-1", "ch3-2"),
             route.getChapters().stream().map(ChapterDefinition::getId).collect(Collectors.toList()));
         assertEquals(List.of(
@@ -71,11 +80,13 @@ public final class GuideRepositoryTest {
             "2.1 Quests, Combat & Miscellania",
             "2.2 Prayer, Diaries & Sepulchre",
             "2.3 Song of the Elves & Grandmaster Prep",
-            "3.1 Slayer & The Red Prison",
+            "3.1 Combat Gear & The Red Prison",
             "3.2 Quest Cape & Endgame PvM"),
             route.getChapters().stream().map(ChapterDefinition::getTitle).collect(Collectors.toList()));
         assertTrue(route.getChapters().stream().allMatch(chapter -> !chapter.getTaskIds().isEmpty()));
-        assertTrue(catalog.getAllTasks().size() >= MIN_CATALOG_TASKS);
+        assertEquals(ROUTE_TASK_COUNT, route.getOrderedTaskIds().size());
+        List<String> finalChapterTasks = route.getChapters().get(8).getTaskIds();
+        assertEquals("prepare_endgame_raids", finalChapterTasks.get(finalChapterTasks.size() - 1));
         assertTrue(validation.isValid(), () -> String.join("\n", validation.getErrors()));
     }
 
@@ -100,6 +111,21 @@ public final class GuideRepositoryTest {
             Set.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, VarbitID.ARDOUGNE_EASY_REWARD, VarbitID.FAIRY2_QUEENCURE_QUEST)));
     }
 
+    @ParameterizedTest
+    @CsvSource({"39, false", "40, true"})
+    void loadFromClasspath_fairyRingsProgress_agreesForMilestoneAndQuestStep(int progress, boolean unlocked) {
+        GuideCatalog catalog = bundledCatalog();
+        TaskDefinition fairyRings = catalog.getTask("unlock_fairy_rings");
+        StepDefinition step = fairyRings.getSteps().get(0);
+        RequirementEvaluator evaluator = new RequirementEvaluator(catalog);
+        AccountState state = AccountState.builder().varbits(Map.of(VarbitID.FAIRY2_QUEENCURE_QUEST, progress)).build();
+
+        assertEquals(StepType.DO_QUEST, step.getType());
+        assertEquals(Quest.FAIRYTALE_II__CURE_A_QUEEN, step.getQuest().orElseThrow());
+        assertEquals(unlocked, evaluator.isTaskCompleted(fairyRings, state), "Fairy Rings milestone");
+        assertEquals(unlocked, evaluator.isSatisfied(step.getCompletion().orElseThrow(), state), "Fairy Rings step");
+    }
+
     @Test
     void loadFromClasspath_standaloneSuggestions_coverEveryTagAndCategory() {
         GuideCatalog catalog = bundledCatalog();
@@ -108,53 +134,129 @@ public final class GuideRepositoryTest {
             .filter(task -> !routeTasks.contains(task.getId()))
             .collect(Collectors.toList());
 
-        assertTrue(standaloneTasks.size() >= MIN_STANDALONE_TASKS);
+        assertEquals(STANDALONE_SUGGESTION_COUNT, standaloneTasks.size());
         assertTagsAndCategories(catalog.getAllTasks());
         assertTagsAndCategories(standaloneTasks);
     }
 
-    @Test
-    void loadFromClasspath_routeDependencies_pointToEarlierRouteTasks() {
-        GuideCatalog catalog = bundledCatalog();
-        List<String> orderedTasks = catalog.findRoute(BRUHSAILER_ROUTE).orElseThrow().getOrderedTaskIds();
-        Map<String, Integer> positions = new HashMap<>();
-        for (int index = 0; index < orderedTasks.size(); index++) {
-            positions.put(orderedTasks.get(index), index);
-        }
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("routeDependencyCases")
+    void loadFromClasspath_routeDependencies_pointToEarlierRouteTasks(
+        String taskId, Set<String> earlierTasks, Set<Quest> routeQuests, Map<Quest, QuestState> earlierQuests) {
+        TaskDefinition task = BUNDLED.getTask(taskId);
+        Set<String> dependencies = GuideRequirements.roots(task)
+            .flatMap(requirement -> GuideRequirements.taskDependencies(requirement).stream())
+            .collect(Collectors.toSet());
+
+        assertTrue(earlierTasks.containsAll(dependencies),
+            () -> taskId + " has task requirements outside its earlier route tasks: " + dependencies);
+        assertFalse(GuideRequirements.flatten(task.getCompletion()).stream()
+            .anyMatch(requirement -> requirement.getType() == RequirementType.MANUAL), taskId + " task completion");
+        assertTrue(canMeetQuestPrerequisites(task.getPrerequisites(), routeQuests, earlierQuests),
+            () -> taskId + " has unavailable quest prerequisites: " + GuideRequirements.flatten(task.getPrerequisites())
+                .stream().filter(QuestRequirement.class::isInstance).map(QuestRequirement.class::cast)
+                .filter(requirement -> !canMeetQuestPrerequisites(requirement, routeQuests, earlierQuests))
+                .map(requirement -> requirement.getQuest() + " " + requirement.getState())
+                .collect(Collectors.joining(", ")));
+    }
+
+    private static Stream<Arguments> routeDependencyCases() {
+        List<String> orderedTasks = BUNDLED.findRoute(BRUHSAILER_ROUTE).orElseThrow().getOrderedTaskIds();
+        Set<Quest> routeQuests = orderedTasks.stream().map(BUNDLED::getTask).flatMap(task -> task.getSteps().stream())
+            .flatMap(step -> step.getQuest().stream()).collect(Collectors.toSet());
+        Set<String> earlierTasks = new HashSet<>();
+        Map<Quest, QuestState> earlierQuests = new EnumMap<>(Quest.class);
+        List<Arguments> cases = new ArrayList<>();
 
         for (String taskId : orderedTasks) {
-            TaskDefinition task = catalog.getTask(taskId);
-            Set<String> dependencies = GuideRequirements.roots(task)
-                .flatMap(requirement -> GuideRequirements.taskDependencies(requirement).stream())
-                .collect(Collectors.toSet());
-            assertTrue(dependencies.stream().allMatch(dependency ->
-                positions.containsKey(dependency) && positions.get(dependency) < positions.get(taskId)),
-                () -> taskId + " has dependencies outside its earlier route tasks: " + dependencies);
-            assertFalse(GuideRequirements.flatten(task.getCompletion()).stream()
-                .anyMatch(requirement -> requirement.getType() == RequirementType.MANUAL), taskId);
+            cases.add(Arguments.of(taskId, Set.copyOf(earlierTasks), routeQuests, Map.copyOf(earlierQuests)));
+            earlierTasks.add(taskId);
+            BUNDLED.getTask(taskId).getSteps().stream().filter(step -> step.getType() == StepType.DO_QUEST)
+                .forEach(step -> earlierQuests.merge(step.getQuest().orElseThrow(), questStateAfter(step),
+                    (earlier, later) -> earlier == QuestState.FINISHED ? earlier : later));
+        }
+        return cases.stream();
+    }
+
+    private static boolean canMeetQuestPrerequisites(
+        Requirement requirement, Set<Quest> routeQuests, Map<Quest, QuestState> earlierQuests) {
+        switch (requirement.getType()) {
+            case ALL_OF:
+                return requirement.getConditions().stream()
+                    .allMatch(condition -> canMeetQuestPrerequisites(condition, routeQuests, earlierQuests));
+            case ANY_OF:
+                return requirement.getConditions().stream()
+                    .anyMatch(condition -> canMeetQuestPrerequisites(condition, routeQuests, earlierQuests));
+            case QUEST:
+                QuestRequirement quest = (QuestRequirement) requirement;
+                if (!routeQuests.contains(quest.getQuest())) {
+                    return true;
+                }
+                QuestState earlier = earlierQuests.getOrDefault(quest.getQuest(), QuestState.NOT_STARTED);
+                return earlier == quest.getState()
+                    || (earlier == QuestState.FINISHED && quest.getState() == QuestState.IN_PROGRESS);
+            default:
+                return true;
         }
     }
 
-    @Test
-    void loadFromClasspath_bundledTasks_haveActionableStepsAndValidIds() {
-        GuideCatalog catalog = bundledCatalog();
+    static QuestState questStateAfter(StepDefinition step) {
+        return step.getCompletion()
+            .filter(QuestRequirement.class::isInstance)
+            .map(QuestRequirement.class::cast)
+            .filter(requirement -> step.getQuest().filter(requirement.getQuest()::equals).isPresent())
+            .map(QuestRequirement::getState)
+            .orElse(step.getCompletion().isPresent() ? QuestState.IN_PROGRESS : QuestState.FINISHED);
+    }
 
-        for (TaskDefinition task : catalog.getAllTasks()) {
-            String taskId = task.getId();
-            assertFalse(task.getTitle().isBlank(), taskId);
-            assertFalse(task.getSteps().isEmpty(), taskId);
-            assertTrue(task.getRecommendedItems().stream().allMatch(item -> item.getItemId() >= 0), taskId);
-            assertTrue(task.getSteps().stream().allMatch(step ->
-                !step.getDescription().isBlank()
-                    && step.getNpcIds().stream().allMatch(npcId -> npcId >= 0)
-                    && step.getObjectIds().stream().allMatch(objectId -> objectId >= 0)
-                    && step.getItems().stream().allMatch(item -> item.getItemId() >= 0)), taskId);
-            assertTrue(GuideRequirements.roots(task)
-                .flatMap(requirement -> GuideRequirements.flatten(requirement).stream())
-                .filter(ItemQuantityRequirement.class::isInstance)
-                .map(ItemQuantityRequirement.class::cast)
-                .allMatch(requirement -> requirement.getItemId() >= 0), taskId);
-        }
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("taskIds")
+    void loadFromClasspath_bundledTask_hasActionableStepsAndValidIds(String taskId) {
+        TaskDefinition task = BUNDLED.getTask(taskId);
+        assertFalse(task.getTitle().isBlank(), taskId + " title");
+        assertFalse(task.getSteps().isEmpty(), taskId + " steps");
+        assertTrue(task.getRecommendedItems().stream().allMatch(item -> item.getItemId() >= 0),
+            taskId + " recommendedItems.itemId");
+        assertTrue(GuideRequirements.roots(task)
+            .flatMap(requirement -> GuideRequirements.flatten(requirement).stream())
+            .filter(ItemQuantityRequirement.class::isInstance)
+            .map(ItemQuantityRequirement.class::cast)
+            .allMatch(requirement -> requirement.getItemId() >= 0), taskId + " requirement itemId");
+    }
+
+    private static Stream<String> taskIds() {
+        return BUNDLED.getAllTasks().stream().map(TaskDefinition::getId);
+    }
+
+    @ParameterizedTest(name = "{0} step {1}")
+    @MethodSource("taskSteps")
+    void loadFromClasspath_bundledStep_hasDescriptionAndValidIds(String taskId, int index, StepDefinition step) {
+        String context = taskId + " step " + index + " ";
+        assertFalse(step.getDescription().isBlank(), context + "description");
+        assertTrue(step.getNpcIds().stream().allMatch(npcId -> npcId >= 0), context + "npcIds");
+        assertTrue(step.getObjectIds().stream().allMatch(objectId -> objectId >= 0), context + "objectIds");
+        assertTrue(step.getItems().stream().allMatch(item -> item.getItemId() >= 0), context + "items.itemId");
+    }
+
+    private static Stream<Arguments> taskSteps() {
+        return BUNDLED.getAllTasks().stream().flatMap(task ->
+            IntStream.range(0, task.getSteps().size())
+                .mapToObj(index -> Arguments.of(task.getId(), index + 1, task.getSteps().get(index))));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("taskIds")
+    void loadFromClasspath_questCompletion_hasMatchingQuestHandoff(String taskId) {
+        TaskDefinition task = BUNDLED.getTask(taskId);
+        Map<Quest, QuestState> stepOutcomes = new EnumMap<>(Quest.class);
+        task.getSteps().stream().filter(step -> step.getType() == StepType.DO_QUEST)
+            .forEach(step -> stepOutcomes.put(step.getQuest().orElseThrow(), questStateAfter(step)));
+
+        GuideRequirements.flatten(task.getCompletion()).stream()
+            .filter(QuestRequirement.class::isInstance)
+            .map(QuestRequirement.class::cast)
+            .forEach(requirement -> assertEquals(requirement.getState(), stepOutcomes.get(requirement.getQuest()),
+                () -> taskId + " completion " + requirement.getQuest() + " disagrees with quest steps " + stepOutcomes));
     }
 
     @Test
@@ -205,6 +307,12 @@ public final class GuideRepositoryTest {
 
         assertEquals(Set.of(10, 11, 12), catalog.getReferencedVarbitIds());
         assertEquals(Set.of(20, 21, 22), catalog.getReferencedVarpIds());
+    }
+
+    @Test
+    void getReferencedVarbitIds_allQuestsRequirement_watchesBothQuestCounts() {
+        assertTrue(BUNDLED.getReferencedVarbitIds().containsAll(
+            Set.of(VarbitID.QUESTS_COMPLETED_COUNT, VarbitID.QUESTS_TOTAL_COUNT)));
     }
 
     @Test
@@ -345,7 +453,7 @@ public final class GuideRepositoryTest {
     }
 
     private static GuideCatalog bundledCatalog() {
-        return GuideRepository.loadFromClasspath(new GsonBuilder().create());
+        return BUNDLED;
     }
 
     private static void assertTagsAndCategories(List<TaskDefinition> tasks) {

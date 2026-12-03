@@ -1,59 +1,5 @@
 [
   {
-    "id": "suggest_tears_of_guthix",
-    "title": "Open the weekly Tears of Guthix cave",
-    "category": "QUEST",
-    "tags": ["QUICK_WIN", "ACTIVE"],
-    "estimatedMinutes": 20,
-    "impactWeight": 70,
-    "prerequisites": {
-      "type": "ALL_OF",
-      "conditions": [
-        {"type": "VARP", "varpId": 101, "minValue": 43},
-        {"type": "SKILL", "skill": "FIREMAKING", "level": 49},
-        {"type": "SKILL", "skill": "CRAFTING", "level": 20},
-        {"type": "SKILL", "skill": "MINING", "level": 20}
-      ]
-    },
-    "completion": {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
-    "steps": [
-      {
-        "type": "DO_QUEST",
-        "description": "Bring a light source and tell Juna a story to unlock the weekly experience reward.",
-        "quest": "TEARS_OF_GUTHIX"
-      }
-    ]
-  },
-  {
-    "id": "suggest_barbarian_training",
-    "title": "Learn Otto's barbarian skills",
-    "category": "QUEST",
-    "tags": ["ACTIVE", "MILESTONE"],
-    "estimatedMinutes": 70,
-    "impactWeight": 66,
-    "prerequisites": {
-      "type": "ALL_OF",
-      "conditions": [
-        {"type": "QUEST", "quest": "TAI_BWO_WANNAI_TRIO", "state": "FINISHED"},
-        {"type": "SKILL", "skill": "FISHING", "level": 55},
-        {"type": "SKILL", "skill": "AGILITY", "level": 15},
-        {"type": "SKILL", "skill": "STRENGTH", "level": 35},
-        {"type": "SKILL", "skill": "FIREMAKING", "level": 35},
-        {"type": "SKILL", "skill": "SMITHING", "level": 5},
-        {"type": "SKILL", "skill": "HERBLORE", "level": 4},
-        {"type": "SKILL", "skill": "FARMING", "level": 15}
-      ]
-    },
-    "completion": {"type": "QUEST", "quest": "BARBARIAN_TRAINING", "state": "FINISHED"},
-    "steps": [
-      {
-        "type": "DO_QUEST",
-        "description": "Work through Otto's lessons to unlock extra fishing, firemaking, smithing and farming methods.",
-        "quest": "BARBARIAN_TRAINING"
-      }
-    ]
-  },
-  {
     "id": "suggest_giants_foundry",
     "title": "Open Giants' Foundry",
     "category": "QUEST",
@@ -65,7 +11,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Repair the Foundry with Kovac and forge your first commission.",
+        "description": "Sleeping Giants. Repair the Foundry with Kovac and forge your first commission.",
         "quest": "SLEEPING_GIANTS"
       }
     ]
@@ -88,8 +34,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Take contracts from Amy, repair the assigned furniture and spend 350 points on the sack.",
-        "completion": {"type": "ITEM_OWNED", "itemId": 24882, "quantity": 1}
+        "description": "Take contracts from Amy, repair the assigned furniture and spend 350 points on the sack."
       }
     ]
   },
@@ -111,14 +56,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Mine pay-dirt and trade 100 golden nuggets for a coal bag at Motherlode Mine.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 12019, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 24480, "quantity": 1}
-          ]
-        }
+        "description": "Mine pay-dirt and trade 100 golden nuggets for a coal bag at Motherlode Mine."
       }
     ]
   },
@@ -142,16 +80,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Buy the sack for 750 Slayer points or use Tithe Farm points. It requires 58 Herblore to use.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 13226, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 24478, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 33135, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 33137, "quantity": 1}
-          ]
-        }
+        "description": "Buy the sack for 750 Slayer points or use Tithe Farm points. It requires 58 Herblore to use."
       }
     ]
   },
@@ -173,14 +102,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Trade 100 golden nuggets at Motherlode Mine for a gem bag.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 12020, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 24481, "quantity": 1}
-          ]
-        }
+        "description": "Trade 100 golden nuggets at Motherlode Mine for a gem bag."
       }
     ]
   },
@@ -208,20 +130,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Spend 250 Tithe Farm points on the seed box and 50 on auto-weed. Enable auto-weed with the reward shop.",
-        "completion": {
-          "type": "ALL_OF",
-          "conditions": [
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 13639, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24482, "quantity": 1}
-              ]
-            },
-            {"type": "VARBIT", "varbitId": 5557, "minValue": 1}
-          ]
-        }
+        "description": "Spend 250 Tithe Farm points on the seed box and 50 on auto-weed. Enable auto-weed with the reward shop."
       }
     ]
   },
@@ -232,7 +141,24 @@
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 160,
     "impactWeight": 91,
-    "prerequisites": {"type": "VARBIT", "varbitId": 4068, "minValue": 750},
+    "prerequisites": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 24587, "quantity": 1},
+        {"type": "VARBIT", "varbitId": 4068, "minValue": 750},
+        {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "VARP", "varpId": 101, "minValue": 30},
+            {
+              "type": "COMBINED_SKILL",
+              "skills": ["ATTACK", "DEFENCE", "STRENGTH", "HITPOINTS", "RANGED", "PRAYER", "MAGIC", "COOKING", "WOODCUTTING", "FLETCHING", "FISHING", "FIREMAKING", "CRAFTING", "SMITHING", "MINING", "HERBLORE", "AGILITY", "THIEVING", "SLAYER", "FARMING", "RUNECRAFT", "HUNTER", "CONSTRUCTION", "SAILING"],
+              "level": 750
+            }
+          ]
+        }
+      ]
+    },
     "completion": {
       "type": "ANY_OF",
       "conditions": [
@@ -245,16 +171,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Spend 750 Slayer reward points or redeem a rune pouch note bought with Last Man Standing points.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 12791, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 24416, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 27281, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 27509, "quantity": 1}
-          ]
-        }
+        "description": "Redeem a note at a bank, spend 750 Slayer points, or earn 75 LMS points. The LMS shop requires 48 hours of member playtime."
       }
     ]
   },
@@ -302,40 +219,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Spend golden nuggets on all four pieces of Prospector gear at Motherlode Mine.",
-        "completion": {
-          "type": "ALL_OF",
-          "conditions": [
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 12013, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25549, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 12014, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25551, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 12015, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25553, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 12016, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25555, "quantity": 1}
-              ]
-            }
-          ]
-        }
+        "description": "Spend golden nuggets on all four pieces of Prospector gear at Motherlode Mine."
       }
     ]
   },
@@ -350,25 +234,40 @@
     "completion": {
       "type": "ALL_OF",
       "conditions": [
-        {"type": "ITEM_OWNED", "itemId": 10941, "quantity": 1},
-        {"type": "ITEM_OWNED", "itemId": 10939, "quantity": 1},
-        {"type": "ITEM_OWNED", "itemId": 10940, "quantity": 1},
-        {"type": "ITEM_OWNED", "itemId": 10933, "quantity": 1}
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 10941, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28173, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 10939, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28169, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 10940, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28171, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 10933, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28175, "quantity": 1}
+          ]
+        }
       ]
     },
     "steps": [
       {
         "type": "NOTE",
-        "description": "Use Temple Trekking and defeat the undead lumberjacks in the bridge encounter for outfit pieces.",
-        "completion": {
-          "type": "ALL_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 10941, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 10939, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 10940, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 10933, "quantity": 1}
-          ]
-        }
+        "description": "Use Temple Trekking and defeat the undead lumberjacks in the bridge encounter for outfit pieces."
       }
     ]
   },
@@ -416,40 +315,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Earn all four Angler pieces at Fishing Trawler or through aerial fishing.",
-        "completion": {
-          "type": "ALL_OF",
-          "conditions": [
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 13258, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25592, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 13259, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25594, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 13260, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25596, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 13261, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25598, "quantity": 1}
-              ]
-            }
-          ]
-        }
+        "description": "Earn all four Angler pieces at Fishing Trawler or through aerial fishing."
       }
     ]
   },
@@ -540,72 +406,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Play Pest Control and buy the robe top, robe bottom, gloves and one combat helmet.",
-        "completion": {
-          "type": "ALL_OF",
-          "conditions": [
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 8839, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 13072, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20465, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20467, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24177, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24178, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33476, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33478, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33480, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33482, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 8840, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 13073, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20469, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20471, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24179, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24180, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33484, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33486, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33488, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33490, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 8842, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20475, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24182, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33492, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33494, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 11663, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11664, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11665, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20477, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20479, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 20481, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24183, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24184, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 24185, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33464, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33466, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33468, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33470, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33472, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 33474, "quantity": 1}
-              ]
-            }
-          ]
-        }
+        "description": "Play Pest Control and buy the robe top, robe bottom, gloves and one combat helmet."
       }
     ]
   },
@@ -618,7 +419,10 @@
     "impactWeight": 87,
     "prerequisites": {
       "type": "ALL_OF",
-      "conditions": [{"type": "SKILL", "skill": "MAGIC", "level": 50}, {"type": "SKILL", "skill": "PRAYER", "level": 43}]
+      "conditions": [
+        {"type": "SKILL", "skill": "MAGIC", "level": 50},
+        {"type": "SKILL", "skill": "PRAYER", "level": 43}
+      ]
     },
     "completion": {
       "type": "ANY_OF",
@@ -633,17 +437,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Take a powered magic weapon and antipoison into Waterbirth Dungeon, then isolate Rex for the drop.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 6737, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 11773, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 25264, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 26770, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 28307, "quantity": 1}
-          ]
-        }
+        "description": "Take a powered magic weapon and antipoison into Waterbirth Dungeon, then isolate Rex for the drop."
       }
     ]
   },
@@ -714,16 +508,68 @@
           ]
         },
         {
-          "type": "ALL_OF",
+          "type": "ANY_OF",
           "conditions": [
-            {"type": "VARBIT", "varbitId": 3202, "minValue": 1},
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 11864, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11865, "quantity": 1}
-              ]
-            }
+            {"type": "ITEM_OWNED", "itemId": 11864, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11865, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19639, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19641, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19643, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19645, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19647, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19649, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21264, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21266, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21888, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21890, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 23073, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 23075, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24370, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24444, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25177, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25179, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25181, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25183, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25185, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25187, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25189, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25191, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25898, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25900, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25902, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25904, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25906, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25908, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25910, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25912, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25914, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26674, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26675, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26676, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26677, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26678, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26679, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26680, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26681, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26682, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26683, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26684, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 29816, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 29818, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 29820, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 29822, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33066, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33068, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33070, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33072, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33338, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33340, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33439, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33441, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33443, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33445, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33447, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33449, "quantity": 1}
           ]
         }
       ]
@@ -731,74 +577,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Take a light source and a witchwood icon to Mos Le'Harmless and kill cave horrors for a mask.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 8901, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8903, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8905, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8907, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8909, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8911, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8913, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8915, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8917, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8919, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 8921, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11774, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11775, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11776, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11777, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11778, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11779, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11780, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11781, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11782, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11783, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 11784, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25266, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25267, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25268, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25269, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25270, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25271, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25272, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25273, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25274, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25275, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 25276, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26771, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26772, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26773, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26774, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26775, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26776, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26777, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26778, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26779, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26780, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26781, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ALL_OF",
-              "conditions": [
-                {"type": "VARBIT", "varbitId": 3202, "minValue": 1},
-                {
-                  "type": "ANY_OF",
-                  "conditions": [
-                    {"type": "ITEM_OWNED", "itemId": 11864, "quantity": 1},
-                    {"type": "ITEM_OWNED", "itemId": 11865, "quantity": 1}
-                  ]
-                }
-              ]
-            }
-          ]
-        }
+        "description": "Take a light source and a witchwood icon to Mos Le'Harmless and kill cave horrors for a mask."
       }
     ]
   },
@@ -837,7 +616,10 @@
             {"type": "ITEM_OWNED", "itemId": 4964, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 4965, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 4966, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 4967, "quantity": 1}
+            {"type": "ITEM_OWNED", "itemId": 4967, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4896, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4920, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4968, "quantity": 1}
           ]
         },
         {
@@ -855,42 +637,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Open Barrows chests after defeating the brothers until you have Dharok's, Guthan's or Torag's platebody.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 4720, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4728, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4749, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4892, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4893, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4894, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4895, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4916, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4917, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4918, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4919, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4964, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4965, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4966, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 4967, "quantity": 1}
-              ]
-            },
-            {
-              "type": "ANY_OF",
-              "conditions": [
-                {"type": "ITEM_OWNED", "itemId": 11832, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26384, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 26718, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 28256, "quantity": 1},
-                {"type": "ITEM_OWNED", "itemId": 30303, "quantity": 1}
-              ]
-            }
-          ]
-        }
+        "description": "Open Barrows chests after defeating the brothers until you have Dharok's, Guthan's or Torag's platebody. Repair it if it has degraded."
       }
     ]
   },
@@ -898,15 +645,34 @@
     "id": "suggest_hard_farming_contract",
     "title": "Finish a hard Farming Guild contract",
     "category": "GATHER",
-    "tags": ["QUICK_WIN", "AFK"],
-    "estimatedMinutes": 25,
+    "tags": ["AFK"],
+    "estimatedMinutes": 75,
     "impactWeight": 82,
-    "prerequisites": {"type": "SKILL", "skill": "FARMING", "level": 85},
+    "prerequisites": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "VARBIT", "varbitId": 7962, "minValue": 3},
+        {"type": "SKILL", "skill": "FARMING", "level": 85},
+        {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "FARMING", "level": 82},
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 7178, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 7180, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "completion": {"type": "MANUAL"},
     "steps": [
       {
         "type": "NOTE",
-        "description": "Ask Jane for a hard contract, tend the requested crop and collect the seed pack."
+        "description": "Claim your first hard contract seed pack. Pre-planted crops make this faster; a new tree contract can take hours."
       }
     ]
   },
@@ -924,24 +690,11 @@
         {"type": "SKILL", "skill": "FISHING", "level": 65}
       ]
     },
-    "completion": {
-      "type": "ANY_OF",
-      "conditions": [
-        {"type": "ITEM_OWNED", "itemId": 3142, "quantity": 100},
-        {"type": "ITEM_OWNED", "itemId": 3144, "quantity": 100}
-      ]
-    },
+    "completion": {"type": "ITEM_BANK", "itemId": 3142, "quantity": 100},
     "steps": [
       {
         "type": "NOTE",
-        "description": "Catch and bank 100 karambwan using a vessel filled with karambwanji. Fairy rings shorten the trip.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 3142, "quantity": 100},
-            {"type": "ITEM_OWNED", "itemId": 3144, "quantity": 100}
-          ]
-        }
+        "description": "Catch and bank 100 raw karambwan using a vessel filled with karambwanji. Fairy rings shorten the trip."
       }
     ]
   },
@@ -957,20 +710,15 @@
       "type": "ANY_OF",
       "conditions": [
         {"type": "ITEM_OWNED", "itemId": 25539, "quantity": 1},
-        {"type": "ITEM_OWNED", "itemId": 25541, "quantity": 1}
+        {"type": "ITEM_OWNED", "itemId": 25541, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25543, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25545, "quantity": 1}
       ]
     },
     "steps": [
       {
         "type": "NOTE",
-        "description": "Find a crashed star, mine layers your level allows and trade 2,000 stardust for the celestial ring.",
-        "completion": {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "ITEM_OWNED", "itemId": 25539, "quantity": 1},
-            {"type": "ITEM_OWNED", "itemId": 25541, "quantity": 1}
-          ]
-        }
+        "description": "Find a crashed star, mine layers your level allows and trade 2,000 stardust for the celestial ring."
       }
     ]
   },
@@ -1018,8 +766,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Grow twelve giant seaweed underwater on Fossil Island. Pair them with buckets of sand for Superglass Make.",
-        "completion": {"type": "ITEM_OWNED", "itemId": 21504, "quantity": 12}
+        "description": "Grow twelve giant seaweed underwater on Fossil Island. Pair them with buckets of sand for Superglass Make."
       }
     ]
   },
@@ -1030,30 +777,21 @@
     "tags": ["QUICK_WIN"],
     "estimatedMinutes": 5,
     "impactWeight": 66,
-    "prerequisites": {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
-    "completion": {"type": "MANUAL"},
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
+        {"type": "ITEM_OWNED", "itemId": 995, "quantity": 105000}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 4539, "minValue": 1},
     "steps": [
       {
         "type": "NOTE",
-        "description": "Pick up your discounted daily battlestaves in Varrock. Attach charged orbs for Crafting experience and alch the staves."
+        "description": "Buy the daily stock from the barrel in Zaff's shop. Bring 105,000–840,000 coins for the bundle, depending on your diary tier."
       }
-    ]
-  },
-  {
-    "id": "suggest_kingdom_upkeep",
-    "title": "Top up Miscellania and renew approval",
-    "category": "SHOP",
-    "tags": ["QUICK_WIN"],
-    "estimatedMinutes": 8,
-    "impactWeight": 75,
-    "prerequisites": {"type": "QUEST", "quest": "THRONE_OF_MISCELLANIA", "state": "FINISHED"},
-    "completion": {"type": "MANUAL"},
-    "steps": [
-      {
-        "type": "NOTE",
-        "description": "Add coins to the kingdom coffers, raise approval and allocate workers to resources you need."
-      }
-    ]
+    ],
+    "repeatable": true
   },
   {
     "id": "suggest_shrimp",
@@ -1066,8 +804,82 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Net shrimp near Lumbridge, cook them on a range or fire and save fifteen for early quest fights.",
-        "completion": {"type": "ITEM_OWNED", "itemId": 315, "quantity": 15}
+        "description": "Net shrimp near Lumbridge, cook them on a range or fire and save fifteen for early quest fights."
+      }
+    ]
+  },
+  {
+    "id": "suggest_imbue_berserker_ring",
+    "title": "Imbue a berserker ring",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 90,
+    "impactWeight": 48,
+    "prerequisites": {"type": "ITEM_OWNED", "itemId": 6737, "quantity": 1},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 11773, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25264, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 26770, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28307, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Imbue your berserker ring at Nightmare Zone, Soul Wars or the Emir's Arena."
+      }
+    ]
+  },
+  {
+    "id": "suggest_starter_woodcutting",
+    "title": "Cut regular trees to 15 Woodcutting",
+    "category": "SKILL",
+    "tags": ["AFK", "QUICK_WIN"],
+    "estimatedMinutes": 12,
+    "impactWeight": 55,
+    "completion": {"type": "SKILL", "skill": "WOODCUTTING", "level": 15},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Take a bronze axe from the Lumbridge general store and chop regular trees until you can cut oaks.",
+        "skill": "WOODCUTTING",
+        "targetLevel": 15
+      }
+    ]
+  },
+  {
+    "id": "suggest_starter_fishing",
+    "title": "Net shrimp to 10 Fishing",
+    "category": "SKILL",
+    "tags": ["AFK", "QUICK_WIN"],
+    "estimatedMinutes": 12,
+    "impactWeight": 52,
+    "completion": {"type": "SKILL", "skill": "FISHING", "level": 10},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Use a small fishing net south of Lumbridge. Bank the catch or cook it for your first fights.",
+        "skill": "FISHING",
+        "targetLevel": 10
+      }
+    ]
+  },
+  {
+    "id": "suggest_starter_mining",
+    "title": "Mine copper and tin to 10 Mining",
+    "category": "SKILL",
+    "tags": ["QUICK_WIN"],
+    "estimatedMinutes": 10,
+    "impactWeight": 54,
+    "completion": {"type": "SKILL", "skill": "MINING", "level": 10},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Mine copper and tin in Lumbridge Swamp. At 10 Mining you can start on the lowest layer of a shooting star.",
+        "skill": "MINING",
+        "targetLevel": 10
       }
     ]
   }

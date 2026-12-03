@@ -19,7 +19,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import com.google.gson.GsonBuilder;
 import com.ironmanautopilot.data.GuideCatalog;
+import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.engine.AutopilotEngine;
 import com.ironmanautopilot.engine.AutopilotRequest;
 import com.ironmanautopilot.engine.RequirementEvaluator;
@@ -43,6 +45,7 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.Arrays;
 import java.util.List;
@@ -476,6 +479,37 @@ final class AutopilotPanelTest {
             panel.showSuggestionsTab();
             click(panel, "Filters");
             assertLayoutsAndPaints(panel);
+        });
+    }
+
+    @Test
+    void layoutAndPaint_bundledRouteExpanded_fitsViewportAndScrollsToRaids() throws Exception {
+        GuideCatalog bundled = GuideRepository.loadFromClasspath(new GsonBuilder().create());
+        RouteDefinition route = bundled.findRoute("bruhsailer").orElseThrow();
+        RequirementEvaluator bundledEvaluator = new RequirementEvaluator(bundled);
+        AutopilotEngine bundledEngine = new AutopilotEngine(bundled, bundledEvaluator);
+        AccountState state = AccountState.builder().skillLevels(Map.of(Skill.HITPOINTS, 10)).build();
+
+        withRuneLiteLookAndFeel(() -> {
+            AutopilotPanel panel = new AutopilotPanel(bundled, new SuggestionEngine(bundled, bundledEvaluator),
+                new AutopilotPanel.Controls(sprites(), actions));
+            panel.updateState(new SessionViewSnapshot(SessionPhase.SYNCED,
+                Optional.of(bundledEngine.evaluate(AutopilotRequest.builder(route.getId(), state).build())), state));
+            route.getChapters().forEach(chapter -> click(panel, chapter.getTitle()));
+            assertLayoutsAndPaints(panel);
+
+            JScrollPane scroll = panel.getScrollPane();
+            assertTrue(scroll.getVerticalScrollBar().isVisible());
+            assertFalse(scroll.getHorizontalScrollBar().isVisible());
+            assertEquals(scroll.getViewport().getExtentSize().width, scroll.getViewport().getView().getWidth());
+
+            JLabel raids = find(panel, JLabel.class,
+                label -> label.getText() != null && label.getText().contains("Build an endgame raid kit"))
+                .orElseThrow();
+            scroll.getVerticalScrollBar().setValue(scroll.getVerticalScrollBar().getMaximum());
+            Rectangle raidsBounds = SwingUtilities.convertRectangle(raids.getParent(), raids.getBounds(),
+                scroll.getViewport().getView());
+            assertTrue(scroll.getViewport().getViewRect().contains(raidsBounds), raidsBounds::toString);
         });
     }
 

@@ -65,6 +65,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -243,6 +244,21 @@ final class IronmanAutopilotPluginLifecycleTest {
             assertTrue(hasLabel(panel, "Open bank once to sync"));
             assertTrue(hasLabel(panel, snapshot().getActiveTask().orElseThrow().getTitle()));
         });
+    }
+
+    @Test
+    void startUp_savedLegacyRoute_loadsBundledRouteAndRendersFirstTask() throws Exception {
+        config.routeId = "bruhsailer-ch1";
+        client.gameState = GameState.LOGGED_IN;
+
+        plugin.startUp();
+        eventBus.register(plugin);
+        clientThread.drain();
+
+        assertEquals(Optional.of("bruhsailer"), session().getViewSnapshot().getActiveRouteId());
+        assertEquals("quest_cooks_assistant", snapshot().getActiveTask().orElseThrow().getId());
+        AutopilotPanel panel = panel();
+        SwingUtilities.invokeAndWait(() -> assertTrue(hasLabel(panel, "Help the Lumbridge cook")));
     }
 
     @Test

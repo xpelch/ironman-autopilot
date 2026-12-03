@@ -1,6 +1,9 @@
 package com.ironmanautopilot.engine;
 
 import com.ironmanautopilot.data.GuideCatalog;
+import com.ironmanautopilot.model.AllQuestsRequirement;
+import com.ironmanautopilot.model.CombatLevelRequirement;
+import com.ironmanautopilot.model.CombinedSkillRequirement;
 import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.QuestRequirement;
 import com.ironmanautopilot.model.Requirement;
@@ -90,7 +93,8 @@ public final class RequirementEvaluator {
             }
 
             try {
-                boolean satisfied = state.isManuallyCompleted(taskId) || isSatisfied(task.getCompletion());
+                boolean satisfied = (!task.isRepeatable() && state.isManuallyCompleted(taskId))
+                    || isSatisfied(task.getCompletion());
                 completionByTaskId.put(taskId, satisfied);
                 return satisfied;
             } finally {
@@ -101,8 +105,8 @@ public final class RequirementEvaluator {
         private boolean isTaskCompleted(String taskId) {
             Objects.requireNonNull(taskId, "taskId");
 
-            return state.isManuallyCompleted(taskId)
-                || catalog.findTask(taskId).map(this::isTaskCompleted).orElse(false);
+            return catalog.findTask(taskId).map(this::isTaskCompleted)
+                .orElseGet(() -> state.isManuallyCompleted(taskId));
         }
 
         private List<Requirement> findMissing(Requirement requirement) {
@@ -114,6 +118,16 @@ public final class RequirementEvaluator {
                 case SKILL:
                     SkillRequirement skill = (SkillRequirement) requirement;
                     return missingUnlessSatisfied(skill, state.getSkillLevel(skill.getSkill()) >= skill.getLevel());
+                case COMBAT_LEVEL:
+                    CombatLevelRequirement combat = (CombatLevelRequirement) requirement;
+                    return missingUnlessSatisfied(combat, combat.currentLevel(state::getSkillLevel) >= combat.getLevel());
+                case COMBINED_SKILL:
+                    CombinedSkillRequirement combined = (CombinedSkillRequirement) requirement;
+                    return missingUnlessSatisfied(
+                        combined, combined.currentLevel(state::getSkillLevel) >= combined.getLevel());
+                case ALL_QUESTS:
+                    return missingUnlessSatisfied(requirement,
+                        ((AllQuestsRequirement) requirement).isSatisfied(state::getVarbit));
                 case QUEST:
                     return missingUnlessSatisfied(requirement, isQuestSatisfied((QuestRequirement) requirement));
                 case VARBIT:

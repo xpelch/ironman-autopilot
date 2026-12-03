@@ -15,6 +15,7 @@ public final class TaskDefinition {
     private final Set<TaskTag> tags;
     private final int estimatedMinutes;
     private final int impactWeight;
+    private final boolean repeatable;
     private final Requirement prerequisites;
     private final Requirement completion;
     private final List<ItemRequirement> recommendedItems;
@@ -27,6 +28,7 @@ public final class TaskDefinition {
         tags = Set.copyOf(builder.tags);
         estimatedMinutes = builder.estimatedMinutes;
         impactWeight = builder.impactWeight;
+        repeatable = builder.repeatable;
         prerequisites = builder.prerequisites;
         completion = Objects.requireNonNull(builder.completion, "completion");
         recommendedItems = List.copyOf(builder.recommendedItems);
@@ -48,6 +50,7 @@ public final class TaskDefinition {
         private Set<TaskTag> tags = Set.of();
         private int estimatedMinutes;
         private int impactWeight;
+        private boolean repeatable;
         private Requirement prerequisites = new AllOfRequirement(List.of());
         private Requirement completion;
         private List<ItemRequirement> recommendedItems = List.of();
@@ -71,6 +74,11 @@ public final class TaskDefinition {
 
         public Builder impactWeight(int impactWeight) {
             this.impactWeight = impactWeight;
+            return this;
+        }
+
+        public Builder repeatable(boolean repeatable) {
+            this.repeatable = repeatable;
             return this;
         }
 

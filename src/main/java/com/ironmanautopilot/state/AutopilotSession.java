@@ -19,6 +19,9 @@ import java.util.function.Consumer;
 /** Mutations run on the client thread once the session is published. */
 @Slf4j
 public final class AutopilotSession {
+    private static final String LEGACY_BRUHSAILER_ROUTE_ID = "bruhsailer-ch1";
+    private static final String BRUHSAILER_ROUTE_ID = "bruhsailer";
+
     private final GuideCatalog catalog;
     private final AutopilotEngine engine;
     private final AccountStateTracker tracker;
@@ -47,14 +50,15 @@ public final class AutopilotSession {
     public void configure(String routeId, boolean shortestPathEnabled) {
         Objects.requireNonNull(routeId, "routeId");
 
-        boolean routeChanged = activeRouteId.filter(routeId::equals).isEmpty();
+        String configuredRouteId = LEGACY_BRUHSAILER_ROUTE_ID.equals(routeId) ? BRUHSAILER_ROUTE_ID : routeId;
+        boolean routeChanged = activeRouteId.filter(configuredRouteId::equals).isEmpty();
         if (!routeChanged && this.shortestPathEnabled == shortestPathEnabled) {
             return;
         }
 
         if (routeChanged) {
-            activeRouteId = Optional.of(routeId);
-            activeRoute = catalog.findRoute(routeId).or(() -> fallbackRoute(routeId));
+            activeRouteId = Optional.of(configuredRouteId);
+            activeRoute = catalog.findRoute(configuredRouteId).or(() -> fallbackRoute(configuredRouteId));
             stepCursor = Optional.empty();
         }
 
@@ -158,6 +162,10 @@ public final class AutopilotSession {
     }
 
     public void markTaskCompleted(String taskId) {
+        if (catalog.findTask(taskId).filter(TaskDefinition::isRepeatable).isPresent()) {
+            return;
+        }
+
         tracker.markTaskCompleted(taskId);
         refreshAfterOverride();
     }

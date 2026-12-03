@@ -132,7 +132,9 @@ final class ActiveTaskCard extends JPanel {
         }
 
         if (task.isAllStepsDone()) {
-            section.add(wrapped("All steps done — mark task complete.", small("", OSRS_GREEN), CARD_WIDTH - 2));
+            String instructions = task.isRepeatable() ? "Waiting for in-game completion."
+                : "All steps done — mark task complete.";
+            section.add(wrapped(instructions, small("", OSRS_GREEN), CARD_WIDTH - 2));
         }
 
         return section;
@@ -330,9 +332,11 @@ final class ActiveTaskCard extends JPanel {
         if (task.isCanAdvanceStep()) {
             bar.add(button("Next step", Variant.GOLD,
                 () -> actions.run(actions -> actions.advanceStep(task.getTaskId(), task.getActiveStepIndex()))));
-            bar.add(Box.createHorizontalStrut(ROW_GAP));
-            bar.add(button("Done", Variant.STONE, complete));
-        } else {
+            if (!task.isRepeatable()) {
+                bar.add(Box.createHorizontalStrut(ROW_GAP));
+                bar.add(button("Done", Variant.STONE, complete));
+            }
+        } else if (!task.isRepeatable()) {
             bar.add(button("Complete", Variant.GOLD, complete));
         }
 
