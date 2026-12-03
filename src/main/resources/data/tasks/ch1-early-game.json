@@ -1530,13 +1530,8 @@
                 {"type": "ITEM_OWNED", "itemId": 11194, "quantity": 1}
               ]
             },
-            {
-              "type": "ALL_OF",
-              "conditions": [
-                {"type": "SKILL", "skill": "CONSTRUCTION", "level": 82},
-                {"type": "VARBIT", "varbitId": 3639, "minValue": 1}
-              ]
-            }
+            {"type": "VARBIT", "varbitId": 6651, "minValue": 1},
+            {"type": "VARBIT", "varbitId": 4480, "minValue": 1}
           ]
         }
       ]
@@ -1564,7 +1559,12 @@
         "completion": {
           "type": "ANY_OF",
           "conditions": [
-            {"type": "VARBIT", "varbitId": 3639, "minValue": 1},
+            {"type": "ITEM_OWNED", "itemId": 11190, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11191, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11192, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11193, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11194, "quantity": 1},
+            {"type": "VARBIT", "varbitId": 6651, "minValue": 1},
             {"type": "VARBIT", "varbitId": 4480, "minValue": 1}
           ]
         }

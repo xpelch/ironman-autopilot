@@ -1,5 +1,6 @@
 package com.ironmanautopilot.ui;
 
+import static com.ironmanautopilot.TestFixtures.route;
 import static com.ironmanautopilot.TestFixtures.task;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.button;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.find;
@@ -37,6 +38,7 @@ import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
+import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
@@ -69,11 +71,13 @@ import javax.swing.UnsupportedLookAndFeelException;
 import net.runelite.api.Quest;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.ui.laf.RuneLiteLAF;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 final class AutopilotPanelTest {
@@ -298,6 +302,38 @@ final class AutopilotPanelTest {
         });
     }
 
+    @ParameterizedTest
+    @CsvSource({"0, true, false", "1, false, false", "2, false, true"})
+    void updateState_focusedRepeatableTask_waitsForInGameCompletion(
+        int cursor, boolean canAdvance, boolean waiting) throws Exception {
+        TaskDefinition repeatable = task("zaff", TaskCategory.SHOP)
+            .repeatable(true)
+            .completion(new VarbitRequirement(VarbitID.ZAFF_LAST_CLAIMED, 1))
+            .steps(List.of(note("Bring coins"), note("Buy the stock")))
+            .build();
+        GuideCatalog catalog = GuideCatalog.of(List.of(repeatable), List.of(route(MAIN_ROUTE, repeatable.getId())));
+        RequirementEvaluator evaluator = new RequirementEvaluator(catalog);
+        AccountState state = account().build();
+        AutopilotRequest request = AutopilotRequest.builder(MAIN_ROUTE, state)
+            .focusedTaskId(repeatable.getId())
+            .stepCursor(Optional.of(new TaskStepCursor(repeatable.getId(), cursor)))
+            .build();
+        SessionViewSnapshot view = new SessionViewSnapshot(SessionPhase.SYNCED,
+            Optional.of(new AutopilotEngine(catalog, evaluator).evaluate(request)), state);
+
+        SwingUtilities.invokeAndWait(() -> {
+            AutopilotPanel panel = new AutopilotPanel(catalog, new SuggestionEngine(catalog, evaluator),
+                new AutopilotPanel.Controls(sprites(), actions));
+            panel.updateState(view);
+
+            assertTrue(hasLabel(panel, repeatable.getTitle()));
+            assertEquals(canAdvance, hasButton(panel, "Next step"));
+            assertFalse(hasButton(panel, "Done"));
+            assertFalse(hasButton(panel, "Complete"));
+            assertEquals(waiting, hasLabel(panel, "Waiting for in-game completion."));
+        });
+    }
+
     @Test
     void updateState_logoutAfterSkip_clearsUndoBanner() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -496,6 +532,18 @@ final class AutopilotPanelTest {
             panel.updateState(new SessionViewSnapshot(SessionPhase.SYNCED,
                 Optional.of(bundledEngine.evaluate(AutopilotRequest.builder(route.getId(), state).build())), state));
             route.getChapters().forEach(chapter -> click(panel, chapter.getTitle()));
+
+            for (ChapterDefinition chapter : route.getChapters()) {
+                Container renderedChapter = button(panel, chapter.getTitle()).getParent();
+                long rows = Arrays.stream(renderedChapter.getComponents())
+                    .filter(Component::isVisible)
+                    .filter(JComponent.class::isInstance)
+                    .map(JComponent.class::cast)
+                    .filter(component -> component.getComponentPopupMenu() != null)
+                    .count();
+                assertEquals(chapter.getTaskIds().size(), rows, chapter.getTitle());
+            }
+
             assertLayoutsAndPaints(panel);
 
             JScrollPane scroll = panel.getScrollPane();

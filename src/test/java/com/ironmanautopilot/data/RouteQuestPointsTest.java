@@ -4,15 +4,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.GsonBuilder;
+import com.ironmanautopilot.engine.RequirementEvaluator;
+import com.ironmanautopilot.model.Requirement;
+import com.ironmanautopilot.model.RequirementType;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.StepType;
+import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.VarpRequirement;
+import com.ironmanautopilot.state.AccountState;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.gameval.VarPlayerID;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -33,7 +40,7 @@ final class RouteQuestPointsTest {
         Map.entry(Quest.CLOCK_TOWER, 1),
         Map.entry(Quest.COOKS_ASSISTANT, 1),
         Map.entry(Quest.CREATURE_OF_FENKENSTRAIN, 2),
-        Map.entry(Quest.DADDYS_HOME, 1),
+        Map.entry(Quest.DADDYS_HOME, 0),
         Map.entry(Quest.DARKNESS_OF_HALLOWVALE, 2),
         Map.entry(Quest.DEATH_PLATEAU, 1),
         Map.entry(Quest.DEFENDER_OF_VARROCK, 2),
@@ -150,5 +157,37 @@ final class RouteQuestPointsTest {
 
         assertEquals(List.of(requiredPoints), gates, taskId + " readiness gate");
         assertTrue(available >= requiredPoints, () -> taskId + " needs " + requiredPoints + " QP but the route supplies " + available);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"174, false", "175, true"})
+    void bundledRoute_culinaromancer_requires175PointsForBothReadinessAndStep(int questPoints, boolean ready) {
+        GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
+        TaskDefinition task = catalog.getTask("quest_recipe_for_disaster");
+        Requirement stepGate = task.getSteps().get(0).getCompletion().orElseThrow();
+        RequirementEvaluator evaluator = new RequirementEvaluator(catalog);
+        AccountState state = AccountState.builder()
+            .manualCompletedTaskIds(Set.of("quest_rfd_late_subquests"))
+            .questStates(Map.of(Quest.DESERT_TREASURE_I, QuestState.FINISHED))
+            .varps(Map.of(VarPlayerID.QP, questPoints))
+            .build();
+
+        assertEquals(ready, evaluator.isSatisfied(task.getPrerequisites(), state), "task gate");
+        assertEquals(ready, evaluator.isSatisfied(stepGate, state), "step gate");
+    }
+
+    @Test
+    void bundledRoute_dragonSlayerTwo_hasMandatory200PointPrerequisite() {
+        GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
+        Requirement prerequisites = catalog.getTask("quest_dragon_slayer_ii").getPrerequisites();
+        List<Integer> questPointGates = prerequisites.getConditions().stream()
+            .filter(VarpRequirement.class::isInstance)
+            .map(VarpRequirement.class::cast)
+            .filter(requirement -> requirement.getVarpId() == VarPlayerID.QP)
+            .map(VarpRequirement::getMinValue)
+            .collect(Collectors.toList());
+
+        assertEquals(RequirementType.ALL_OF, prerequisites.getType());
+        assertEquals(List.of(200), questPointGates);
     }
 }

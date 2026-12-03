@@ -59,11 +59,28 @@ public final class GuideValidator {
 
         validateRequirement(task.getPrerequisites(), context + "prerequisites: ", errors);
         validateRequirement(task.getCompletion(), context + "completion: ", errors);
+        check(
+            !task.isRepeatable() || !requiresManualCompletion(task.getCompletion()),
+            context + "repeatable task completion must be satisfiable from game state",
+            errors);
 
         List<StepDefinition> steps = task.getSteps();
 
         for (int index = 0; index < steps.size(); index++) {
             validateStep(steps.get(index), context + "step " + (index + 1) + ": ", errors);
+        }
+    }
+
+    private static boolean requiresManualCompletion(Requirement requirement) {
+        switch (requirement.getType()) {
+            case MANUAL:
+                return true;
+            case ALL_OF:
+                return requirement.getConditions().stream().anyMatch(GuideValidator::requiresManualCompletion);
+            case ANY_OF:
+                return requirement.getConditions().stream().allMatch(GuideValidator::requiresManualCompletion);
+            default:
+                return false;
         }
     }
 
@@ -80,9 +97,15 @@ public final class GuideValidator {
                 checkSkillLevel(level, context + "level", errors);
                 break;
             case VARBIT:
+                VarbitRequirement varbit = (VarbitRequirement) requirement;
                 check(
-                    ((VarbitRequirement) requirement).getVarbitId() >= 0,
+                    varbit.getVarbitId() >= 0,
                     context + "varbitId must be non-negative",
+                    errors);
+                Integer maxValue = varbit.getMaxValue();
+                check(
+                    maxValue == null || maxValue >= varbit.getMinValue(),
+                    context + "maxValue must be greater than or equal to minValue",
                     errors);
                 break;
             case VARP:

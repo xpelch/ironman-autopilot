@@ -176,7 +176,10 @@ public final class GuideJsonCodec {
                     fields.required("quest", entry -> context.deserialize(entry, Quest.class)),
                     fields.required("state", entry -> context.deserialize(entry, QuestState.class)));
             case VARBIT:
-                return new VarbitRequirement(fields.requiredInt("varbitId"), fields.requiredInt("minValue"));
+                return new VarbitRequirement(
+                    fields.requiredInt("varbitId"),
+                    fields.requiredInt("minValue"),
+                    fields.optional("maxValue", GuideJsonObject::integer).orElse(null));
             case VARP:
                 return new VarpRequirement(fields.requiredInt("varpId"), fields.requiredInt("minValue"));
             case ITEM_INVENTORY:

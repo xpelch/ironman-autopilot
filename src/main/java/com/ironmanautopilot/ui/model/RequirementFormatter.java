@@ -29,7 +29,7 @@ public final class RequirementFormatter {
                 return formatSkill((SkillRequirement) requirement, state);
             case COMBAT_LEVEL:
                 CombatLevelRequirement combat = (CombatLevelRequirement) requirement;
-                return textOnly(formatLevel("Combat", combat.getLevel(), combat.currentLevel(state::getSkillLevel)));
+                return textOnly(formatLevel("Combat", combat.getLevel(), combat.currentLevel(state)));
             case COMBINED_SKILL:
                 CombinedSkillRequirement combined = (CombinedSkillRequirement) requirement;
                 String skillNames = combined.getSkills().stream().map(Skill::getName).collect(Collectors.joining(" + "));
@@ -39,8 +39,7 @@ public final class RequirementFormatter {
             case QUEST:
                 return textOnly(formatQuest((QuestRequirement) requirement));
             case VARBIT:
-                VarbitRequirement varbit = (VarbitRequirement) requirement;
-                return textOnly("Varbit " + varbit.getVarbitId() + " >= " + varbit.getMinValue());
+                return textOnly(formatVarbit((VarbitRequirement) requirement));
             case VARP:
                 VarpRequirement varp = (VarpRequirement) requirement;
                 return textOnly("Varp " + varp.getVarpId() + " >= " + varp.getMinValue());
@@ -61,6 +60,21 @@ public final class RequirementFormatter {
             default:
                 throw new IllegalArgumentException("Unsupported requirement: " + requirement.getType());
         }
+    }
+
+    private static String formatVarbit(VarbitRequirement requirement) {
+        String name = "Varbit " + requirement.getVarbitId();
+        int minValue = requirement.getMinValue();
+        Integer maxValue = requirement.getMaxValue();
+
+        if (maxValue == null) {
+            return name + " >= " + minValue;
+        }
+        if (minValue == 0) {
+            return name + " <= " + maxValue;
+        }
+
+        return name + " in [" + minValue + ".." + maxValue + "]";
     }
 
     private static FormattedRequirement formatSkill(SkillRequirement requirement, AccountState state) {

@@ -58,8 +58,15 @@ public final class GuideRepositoryTest {
     private static final String MINIMAL_TASK = "{\"id\":\"test\",\"title\":\"Test\",\"category\":\"QUEST\",";
     private static final String BRUHSAILER_ROUTE = "bruhsailer";
     private static final int ROUTE_TASK_COUNT = 119;
-    private static final int STANDALONE_SUGGESTION_COUNT = 25;
+    private static final int STANDALONE_SUGGESTION_COUNT = 26;
     private static final GuideCatalog BUNDLED = GuideRepository.loadFromClasspath(new GsonBuilder().create());
+    private static final List<String> ORDERED_ROUTE_TASKS =
+        BUNDLED.findRoute(BRUHSAILER_ROUTE).orElseThrow().getOrderedTaskIds();
+    private static final Set<Quest> ROUTE_QUESTS = ORDERED_ROUTE_TASKS.stream()
+        .map(BUNDLED::getTask)
+        .flatMap(task -> task.getSteps().stream())
+        .flatMap(step -> step.getQuest().stream())
+        .collect(Collectors.toUnmodifiableSet());
 
     @Test
     void loadFromClasspath_bundledManifest_loadsAllNineSections() {
@@ -69,7 +76,8 @@ public final class GuideRepositoryTest {
 
         assertEquals(List.of(route), catalog.getAllRoutes());
         assertEquals("BRUHsailer Route (Adapted)", route.getName());
-        assertEquals("Inspired by the BRUHsailer Ironman Guide by So Iron BRUH & ParasailerOSRS", route.getSource());
+        assertEquals("Inspired by the BRUHsailer Ironman Guide by So Iron BRUH & ParasailerOSRS"
+            + " (https://osrsper.github.io/BRUHsailer/)", route.getSource());
         assertEquals(List.of("ch1-1", "ch1-2", "ch1-3", "ch1-4", "ch2-1", "ch2-2", "ch2-3", "ch3-1", "ch3-2"),
             route.getChapters().stream().map(ChapterDefinition::getId).collect(Collectors.toList()));
         assertEquals(List.of(
@@ -141,35 +149,33 @@ public final class GuideRepositoryTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("routeDependencyCases")
-    void loadFromClasspath_routeDependencies_pointToEarlierRouteTasks(
-        String taskId, Set<String> earlierTasks, Set<Quest> routeQuests, Map<Quest, QuestState> earlierQuests) {
+    void loadFromClasspath_routeDependencies_pointToEarlierRouteTasks(RouteDependencyCase dependencyCase) {
+        String taskId = dependencyCase.taskId;
+        Map<Quest, QuestState> earlierQuests = dependencyCase.earlierQuests;
         TaskDefinition task = BUNDLED.getTask(taskId);
         Set<String> dependencies = GuideRequirements.roots(task)
             .flatMap(requirement -> GuideRequirements.taskDependencies(requirement).stream())
             .collect(Collectors.toSet());
 
-        assertTrue(earlierTasks.containsAll(dependencies),
+        assertTrue(dependencyCase.earlierTasks.containsAll(dependencies),
             () -> taskId + " has task requirements outside its earlier route tasks: " + dependencies);
         assertFalse(GuideRequirements.flatten(task.getCompletion()).stream()
             .anyMatch(requirement -> requirement.getType() == RequirementType.MANUAL), taskId + " task completion");
-        assertTrue(canMeetQuestPrerequisites(task.getPrerequisites(), routeQuests, earlierQuests),
+        assertTrue(canMeetQuestPrerequisites(task.getPrerequisites(), earlierQuests),
             () -> taskId + " has unavailable quest prerequisites: " + GuideRequirements.flatten(task.getPrerequisites())
                 .stream().filter(QuestRequirement.class::isInstance).map(QuestRequirement.class::cast)
-                .filter(requirement -> !canMeetQuestPrerequisites(requirement, routeQuests, earlierQuests))
+                .filter(requirement -> !canMeetQuestPrerequisites(requirement, earlierQuests))
                 .map(requirement -> requirement.getQuest() + " " + requirement.getState())
                 .collect(Collectors.joining(", ")));
     }
 
-    private static Stream<Arguments> routeDependencyCases() {
-        List<String> orderedTasks = BUNDLED.findRoute(BRUHSAILER_ROUTE).orElseThrow().getOrderedTaskIds();
-        Set<Quest> routeQuests = orderedTasks.stream().map(BUNDLED::getTask).flatMap(task -> task.getSteps().stream())
-            .flatMap(step -> step.getQuest().stream()).collect(Collectors.toSet());
+    private static Stream<RouteDependencyCase> routeDependencyCases() {
         Set<String> earlierTasks = new HashSet<>();
         Map<Quest, QuestState> earlierQuests = new EnumMap<>(Quest.class);
-        List<Arguments> cases = new ArrayList<>();
+        List<RouteDependencyCase> cases = new ArrayList<>();
 
-        for (String taskId : orderedTasks) {
-            cases.add(Arguments.of(taskId, Set.copyOf(earlierTasks), routeQuests, Map.copyOf(earlierQuests)));
+        for (String taskId : ORDERED_ROUTE_TASKS) {
+            cases.add(new RouteDependencyCase(taskId, earlierTasks, earlierQuests));
             earlierTasks.add(taskId);
             BUNDLED.getTask(taskId).getSteps().stream().filter(step -> step.getType() == StepType.DO_QUEST)
                 .forEach(step -> earlierQuests.merge(step.getQuest().orElseThrow(), questStateAfter(step),
@@ -178,18 +184,35 @@ public final class GuideRepositoryTest {
         return cases.stream();
     }
 
+    private static final class RouteDependencyCase {
+        private final String taskId;
+        private final Set<String> earlierTasks;
+        private final Map<Quest, QuestState> earlierQuests;
+
+        private RouteDependencyCase(String taskId, Set<String> earlierTasks, Map<Quest, QuestState> earlierQuests) {
+            this.taskId = taskId;
+            this.earlierTasks = Set.copyOf(earlierTasks);
+            this.earlierQuests = Map.copyOf(earlierQuests);
+        }
+
+        @Override
+        public String toString() {
+            return taskId;
+        }
+    }
+
     private static boolean canMeetQuestPrerequisites(
-        Requirement requirement, Set<Quest> routeQuests, Map<Quest, QuestState> earlierQuests) {
+        Requirement requirement, Map<Quest, QuestState> earlierQuests) {
         switch (requirement.getType()) {
             case ALL_OF:
                 return requirement.getConditions().stream()
-                    .allMatch(condition -> canMeetQuestPrerequisites(condition, routeQuests, earlierQuests));
+                    .allMatch(condition -> canMeetQuestPrerequisites(condition, earlierQuests));
             case ANY_OF:
                 return requirement.getConditions().stream()
-                    .anyMatch(condition -> canMeetQuestPrerequisites(condition, routeQuests, earlierQuests));
+                    .anyMatch(condition -> canMeetQuestPrerequisites(condition, earlierQuests));
             case QUEST:
                 QuestRequirement quest = (QuestRequirement) requirement;
-                if (!routeQuests.contains(quest.getQuest())) {
+                if (!ROUTE_QUESTS.contains(quest.getQuest())) {
                     return true;
                 }
                 QuestState earlier = earlierQuests.getOrDefault(quest.getQuest(), QuestState.NOT_STARTED);
@@ -257,6 +280,37 @@ public final class GuideRepositoryTest {
             .map(QuestRequirement.class::cast)
             .forEach(requirement -> assertEquals(requirement.getState(), stepOutcomes.get(requirement.getQuest()),
                 () -> taskId + " completion " + requirement.getQuest() + " disagrees with quest steps " + stepOutcomes));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "quest_dream_mentor, DREAM_MENTOR",
+        "quest_song_of_the_elves, SONG_OF_THE_ELVES",
+        "quest_dragon_slayer_ii, DRAGON_SLAYER_II",
+        "quest_desert_treasure_ii, DESERT_TREASURE_II__THE_FALLEN_EMPIRE",
+        "quest_while_guthix_sleeps, WHILE_GUTHIX_SLEEPS"
+    })
+    void loadFromClasspath_questMilestone_usesExpectedQuestForHandoffAndCompletion(String taskId, Quest quest) {
+        TaskDefinition task = BUNDLED.getTask(taskId);
+        List<Quest> handoffs = task.getSteps().stream().flatMap(step -> step.getQuest().stream())
+            .collect(Collectors.toList());
+
+        assertEquals(quest, handoffs.get(handoffs.size() - 1));
+        assertTrue(GuideRequirements.flatten(task.getCompletion()).stream()
+            .filter(QuestRequirement.class::isInstance)
+            .map(QuestRequirement.class::cast)
+            .anyMatch(requirement -> requirement.getQuest() == quest && requirement.getState() == QuestState.FINISHED));
+    }
+
+    @Test
+    void isTaskCompleted_desertTreasureIWithAllPrepQuests_doesNotCompleteDesertTreasureII() {
+        AccountState state = AccountState.builder().questStates(Map.of(
+            Quest.DESERT_TREASURE_I, QuestState.FINISHED,
+            Quest.ENAKHRAS_LAMENT, QuestState.FINISHED,
+            Quest.THE_GARDEN_OF_DEATH, QuestState.FINISHED,
+            Quest.HIS_FAITHFUL_SERVANTS, QuestState.FINISHED)).build();
+
+        assertFalse(new RequirementEvaluator(BUNDLED).isTaskCompleted("quest_desert_treasure_ii", state));
     }
 
     @Test

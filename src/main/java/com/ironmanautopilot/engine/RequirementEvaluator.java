@@ -120,21 +120,26 @@ public final class RequirementEvaluator {
                     return missingUnlessSatisfied(skill, state.getSkillLevel(skill.getSkill()) >= skill.getLevel());
                 case COMBAT_LEVEL:
                     CombatLevelRequirement combat = (CombatLevelRequirement) requirement;
-                    return missingUnlessSatisfied(combat, combat.currentLevel(state::getSkillLevel) >= combat.getLevel());
+                    return missingUnlessSatisfied(combat, combat.currentLevel(state) >= combat.getLevel());
                 case COMBINED_SKILL:
                     CombinedSkillRequirement combined = (CombinedSkillRequirement) requirement;
                     return missingUnlessSatisfied(
-                        combined, combined.currentLevel(state::getSkillLevel) >= combined.getLevel());
+                        combined,
+                        combined.currentLevel(state::getSkillLevel) >= combined.getLevel());
                 case ALL_QUESTS:
-                    return missingUnlessSatisfied(requirement,
+                    return missingUnlessSatisfied(
+                        requirement,
                         ((AllQuestsRequirement) requirement).isSatisfied(state::getVarbit));
                 case QUEST:
                     return missingUnlessSatisfied(requirement, isQuestSatisfied((QuestRequirement) requirement));
                 case VARBIT:
                     VarbitRequirement varbit = (VarbitRequirement) requirement;
+                    int value = state.getVarbit(varbit.getVarbitId());
+                    Integer maxValue = varbit.getMaxValue();
+
                     return missingUnlessSatisfied(
                         varbit,
-                        state.getVarbit(varbit.getVarbitId()) >= varbit.getMinValue());
+                        value >= varbit.getMinValue() && (maxValue == null || value <= maxValue));
                 case VARP:
                     VarpRequirement varp = (VarpRequirement) requirement;
                     return missingUnlessSatisfied(varp, state.getVarp(varp.getVarpId()) >= varp.getMinValue());

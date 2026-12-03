@@ -583,6 +583,8 @@ public final class AutopilotEngineTest {
             .orElseThrow();
         assertEquals(expectedCloakStatus, cloak.getStatus());
         if (!cloakActive) {
+            assertFalse(snapshot.getHighlightNpcIds().contains(NpcID.ARDY_TWOPINTS_DIARY));
+            assertFalse(snapshot.getNavigationTarget().filter(new WorldLocation(2574, 3323, 0)::equals).isPresent());
             return;
         }
 

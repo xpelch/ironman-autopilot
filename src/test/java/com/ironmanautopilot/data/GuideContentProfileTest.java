@@ -14,6 +14,7 @@ import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.engine.SuggestionFilter;
 import com.ironmanautopilot.engine.SuggestionReadiness;
 import com.ironmanautopilot.model.ChapterDefinition;
+import com.ironmanautopilot.model.Requirement;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
@@ -34,7 +35,6 @@ import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.gameval.VarbitID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
@@ -128,19 +128,25 @@ final class GuideContentProfileTest {
         assertTrue(evaluator.isTaskCompleted("unlock_piety", account));
     }
 
-    @ParameterizedTest(name = "{0}, item {1} completes: {3}")
+    @ParameterizedTest(name = "{0}")
     @MethodSource("equipmentCompletionCases")
-    void isTaskCompleted_equipmentVariants_matchExpectedMilestone(
-        String taskId, int itemId, Map<Quest, QuestState> quests, boolean completed) {
-        AccountState account = AccountState.builder().equipmentItems(Map.of(itemId, 1)).questStates(quests).build();
+    void isTaskCompleted_equipmentVariants_matchExpectedMilestone(EquipmentCompletionCase completionCase) {
+        AccountState account = AccountState.builder()
+            .equipmentItems(Map.of(completionCase.itemId, 1))
+            .questStates(completionCase.quests)
+            .build();
 
-        assertEquals(completed, evaluator.isTaskCompleted(taskId, account), taskId);
+        assertTrue(evaluator.isTaskCompleted(completionCase.taskId, account));
     }
 
-    private static Stream<Arguments> equipmentCompletionCases() {
-        Map<Quest, QuestState> imbuedCape = Map.of(Quest.MAGE_ARENA_II, QuestState.FINISHED);
-        Map<Quest, QuestState> animalMagnetism = Map.of(Quest.ANIMAL_MAGNETISM, QuestState.FINISHED);
+    @Test
+    void isTaskCompleted_unrelatedEquipment_doesNotCompleteBowfaMilestone() {
+        AccountState account = AccountState.builder().equipmentItems(Map.of(ItemID.COINS, 1)).build();
 
+        assertFalse(evaluator.isTaskCompleted("unlock_bowfa", account));
+    }
+
+    private static Stream<EquipmentCompletionCase> equipmentCompletionCases() {
         return Stream.of(
             equipment("unlock_fire_cape", ItemID.TZHAAR_CAPE_FIRE),
             equipment("unlock_fire_cape", ItemID.INFERNAL_CAPE),
@@ -149,21 +155,27 @@ final class GuideContentProfileTest {
             equipment("unlock_dragon_defender", ItemID.DRAGON_PARRYINGDAGGER),
             equipment("unlock_dragon_defender", ItemID.INFERNAL_DEFENDER_GHOMMAL_6),
             equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INACTIVE),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN),
             equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE),
             equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_ITHELL),
-            Arguments.of("unlock_bowfa", ItemID.COINS, Map.of(), false),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_IORWERTH),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_TRAHAEARN),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_CADARN),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_CRWYS),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_MEILYR),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_AMLODD),
+            equipment("unlock_bowfa", ItemID.BOW_OF_FAERDHINEN_INFINITE_DEADMAN),
             equipment("suggest_rune_pouch", ItemID.BH_RUNE_POUCH),
             equipment("suggest_rune_pouch", ItemID.DIVINE_RUNE_POUCH),
             equipment("unlock_avas_assembler", ItemID.DIZANAS_QUIVER_INFINITE),
             equipment("unlock_avas_assembler", ItemID.SKILLCAPE_MAX_ASSEMBLER),
             equipment("unlock_avas_assembler", ItemID.SKILLCAPE_MAX_ASSEMBLER_MASORI_TROUVER),
             equipment("unlock_avas_assembler", ItemID.SKILLCAPE_MAX_DIZANAS),
-            Arguments.of("quest_animal_magnetism", ItemID.SKILLCAPE_MAX_ANMA, animalMagnetism, true),
-            Arguments.of("quest_animal_magnetism", ItemID.SKILLCAPE_MAX_DIZANAS, animalMagnetism, true),
-            Arguments.of("quest_mage_arena_ii", ItemID.SKILLCAPE_MAX_SARADOMIN2_BROKEN, imbuedCape, true),
-            Arguments.of("quest_mage_arena_ii", ItemID.SKILLCAPE_MAX_ZAROS, imbuedCape, true),
-            Arguments.of("quest_underground_pass", ItemID.BROKENIBANSTAFF,
-                Map.of(Quest.UNDERGROUND_PASS, QuestState.FINISHED), true),
+            equipmentWithQuest("quest_animal_magnetism", ItemID.SKILLCAPE_MAX_ANMA, Quest.ANIMAL_MAGNETISM),
+            equipmentWithQuest("quest_animal_magnetism", ItemID.SKILLCAPE_MAX_DIZANAS, Quest.ANIMAL_MAGNETISM),
+            equipmentWithQuest("quest_mage_arena_ii", ItemID.SKILLCAPE_MAX_SARADOMIN2_BROKEN, Quest.MAGE_ARENA_II),
+            equipmentWithQuest("quest_mage_arena_ii", ItemID.SKILLCAPE_MAX_ZAROS, Quest.MAGE_ARENA_II),
+            equipmentWithQuest("quest_underground_pass", ItemID.BROKENIBANSTAFF, Quest.UNDERGROUND_PASS),
             equipment("unlock_fighter_torso", ItemID.TORVA_CHEST_SANGUINE),
             equipment("unlock_fighter_torso", ItemID.TORVA_CHEST_LEGACY),
             equipment("suggest_black_mask", ItemID.SW_SLAYER_HELM_I),
@@ -174,8 +186,29 @@ final class GuideContentProfileTest {
             equipment("unlock_quest_cape", ItemID.SKILLCAPE_QP_TRIMMED));
     }
 
-    private static Arguments equipment(String taskId, int itemId) {
-        return Arguments.of(taskId, itemId, Map.of(), true);
+    private static EquipmentCompletionCase equipment(String taskId, int itemId) {
+        return new EquipmentCompletionCase(taskId, itemId, Map.of());
+    }
+
+    private static EquipmentCompletionCase equipmentWithQuest(String taskId, int itemId, Quest quest) {
+        return new EquipmentCompletionCase(taskId, itemId, Map.of(quest, QuestState.FINISHED));
+    }
+
+    private static final class EquipmentCompletionCase {
+        private final String taskId;
+        private final int itemId;
+        private final Map<Quest, QuestState> quests;
+
+        private EquipmentCompletionCase(String taskId, int itemId, Map<Quest, QuestState> quests) {
+            this.taskId = taskId;
+            this.itemId = itemId;
+            this.quests = Map.copyOf(quests);
+        }
+
+        @Override
+        public String toString() {
+            return taskId + ", item " + itemId;
+        }
     }
 
     @ParameterizedTest
@@ -218,6 +251,103 @@ final class GuideContentProfileTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"182, 0", "183, 1"})
+    void evaluate_focusedQuestCapeWithoutCape_advancesOnlyWhenEveryQuestIsFinished(
+        int questsFinished, int expectedStep) {
+        String taskId = "unlock_quest_cape";
+        AccountState state = AccountState.builder()
+            .varbits(Map.of(VarbitID.QUESTS_COMPLETED_COUNT, questsFinished, VarbitID.QUESTS_TOTAL_COUNT, 183))
+            .build();
+
+        AutopilotSnapshot snapshot = autopilot.evaluate(
+            AutopilotRequest.builder(ROUTE_ID, state).focusedTaskId(taskId).build());
+
+        assertEquals(taskId, snapshot.getActiveTask().orElseThrow().getId());
+        assertEquals(expectedStep, snapshot.getActiveStepIndex());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"70, 59, false", "70, 60, true", "99, 1, true"})
+    void isSatisfied_dragonDefenderGate_acceptsCombined130OrSingle99(int attack, int strength, boolean ready) {
+        AccountState state = AccountState.builder()
+            .skillLevels(Map.of(Skill.ATTACK, attack, Skill.STRENGTH, strength))
+            .build();
+
+        assertEquals(ready, hasPrerequisites("unlock_dragon_defender", state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"72, false", "73, true"})
+    void isSatisfied_dreamMentorGate_requires85Combat(int meleeLevel, boolean ready) {
+        AccountState state = AccountState.builder()
+            .questStates(Map.of(Quest.LUNAR_DIPLOMACY, QuestState.FINISHED, Quest.EADGARS_RUSE, QuestState.FINISHED))
+            .skillLevels(Map.of(
+                Skill.ATTACK, meleeLevel, Skill.STRENGTH, meleeLevel, Skill.DEFENCE, 60,
+                Skill.HITPOINTS, 70, Skill.PRAYER, 43))
+            .build();
+
+        assertEquals(ready, hasPrerequisites("quest_dream_mentor", state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0, false", "1, 0, true", "0, 1, true"})
+    void isSatisfied_varrockMediumPendantPrep_needsUsableTeleportOrCompletedChecklist(
+        int mounted, int diaryComplete, boolean prepared) {
+        TaskDefinition task = catalog.getTask("diary_varrock_medium");
+        Requirement prep = task.getSteps().get(3).getCompletion().orElseThrow();
+        AccountState state = AccountState.builder()
+            .varbits(Map.of(
+                VarbitID.VM_NECKLACE, 1,
+                VarbitID.POH_NEXUS_DIGSITE, mounted,
+                VarbitID.VARROCK_DIARY_MEDIUM_COMPLETE, diaryComplete))
+            .build();
+
+        assertEquals(prepared, evaluator.isSatisfied(prep, state));
+    }
+
+    @Test
+    void isSatisfied_varrockMediumPendantPrep_acceptsChargedPortablePendant() {
+        TaskDefinition task = catalog.getTask("diary_varrock_medium");
+        Requirement prep = task.getSteps().get(3).getCompletion().orElseThrow();
+        AccountState state = AccountState.builder().inventoryItems(Map.of(ItemID.NECKLACE_OF_DIGSITE_1, 1)).build();
+
+        assertTrue(evaluator.isSatisfied(prep, state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        ItemID.HAT_OF_THE_EYE_RED + ", " + ItemID.HAT_OF_THE_EYE_BLUE + ", false",
+        ItemID.HAT_OF_THE_EYE_RED + ", " + ItemID.ROBE_TOP_OF_THE_EYE + ", true",
+        ItemID.BOOTS_OF_THE_EYE + ", " + ItemID.ROBE_BOTTOM_OF_THE_EYE + ", true"
+    })
+    void isSatisfied_lumbridgeEliteWithMagicLantern_requiresTwoDistinctRaiments(
+        int firstPiece, int secondPiece, boolean ready) {
+        AccountState state = AccountState.builder()
+            .skillLevels(Map.of(
+                Skill.AGILITY, 70, Skill.RANGED, 70, Skill.SMITHING, 88, Skill.STRENGTH, 70,
+                Skill.THIEVING, 78, Skill.WOODCUTTING, 75, Skill.RUNECRAFT, 57))
+            .questStates(Map.of(Quest.DEATH_TO_THE_DORGESHUUN, QuestState.FINISHED))
+            .varbits(Map.of(VarbitID.QUESTS_COMPLETED_COUNT, 183, VarbitID.QUESTS_TOTAL_COUNT, 183,
+                VarbitID.LUMBRIDGE_HARD_REWARD, 1))
+            .bankItems(Map.of(firstPiece, 1, secondPiece, 1, ItemID.ABYSSAL_LANTERN_MAGIC, 1, ItemID.SKILLCAPE_QP, 1))
+            .build();
+
+        assertEquals(ready, hasPrerequisites("diary_lumbridge_elite", state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"41, 0, false", "42, 0, true", "41, 1, true"})
+    void isSatisfied_piratePeteGate_requiresFishbowlAccessInEarlyRfd(int crafting, int fishbowls, boolean ready) {
+        AccountState state = AccountState.builder()
+            .questStates(Map.of(Quest.COOKS_ASSISTANT, QuestState.FINISHED, Quest.FISHING_CONTEST, QuestState.FINISHED))
+            .skillLevels(Map.of(Skill.CRAFTING, crafting, Skill.COOKING, 31, Skill.FLETCHING, 5, Skill.RANGED, 30))
+            .inventoryItems(fishbowls == 0 ? Map.of() : Map.of(ItemID.FISHBOWL_EMPTY, fishbowls))
+            .build();
+
+        assertEquals(ready, hasPrerequisites("quest_rfd_early_subquests", state));
+    }
+
+    @ParameterizedTest
     @CsvSource({"AFK, 2", "QUICK_WIN, 3"})
     void suggest_freshIronman_topReadySuggestionsFitShortSessions(TaskTag tag, int expectedCount) {
         AccountState fresh = AccountState.builder().skillLevels(Map.of(Skill.HITPOINTS, 10)).build();
@@ -247,6 +377,34 @@ final class GuideContentProfileTest {
             .anyMatch(suggestion -> suggestion.getTask().getId().equals(taskId)));
     }
 
+    @ParameterizedTest
+    @CsvSource({"1, 105000", "2, 210000", "3, 420000", "4, 840000"})
+    void suggest_zaffStock_requiresCashForHighestClaimedTier(int highestTier, int price) {
+        String taskId = "suggest_battlestaff_shop";
+        Map<Integer, Integer> varbits = Map.of(
+            VarbitID.VARROCK_EASY_REWARD, 1, VarbitID.VARROCK_MEDIUM_REWARD, highestTier >= 2 ? 1 : 0,
+            VarbitID.VARROCK_HARD_REWARD, highestTier >= 3 ? 1 : 0, VarbitID.VARROCK_ELITE_REWARD, highestTier >= 4 ? 1 : 0);
+        AccountState below = AccountState.builder().varbits(varbits).inventoryItems(Map.of(ItemID.COINS, price - 1)).build();
+        AccountState exact = AccountState.builder().varbits(varbits).inventoryItems(Map.of(ItemID.COINS, price)).build();
+
+        assertFalse(readySuggestions(below).stream().anyMatch(suggestion -> suggestion.getTask().getId().equals(taskId)));
+        assertReadySuggestion(exact, taskId);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"126, 750000, true", "127, 749999, true", "127, 750000, false", "127, 750001, false"})
+    void suggest_kingdomUpkeep_returnsWhenApprovalOrCoffersDrop(int approval, int coffers, boolean expected) {
+        String taskId = "suggest_kingdom_upkeep";
+        AccountState state = AccountState.builder()
+            .questStates(Map.of(Quest.THRONE_OF_MISCELLANIA, QuestState.FINISHED))
+            .varbits(Map.of(VarbitID.MISC_APPROVAL, approval, VarbitID.MISC_COFFERS, coffers))
+            .manualCompletedTaskIds(Set.of(taskId))
+            .build();
+
+        assertEquals(expected, readySuggestions(state).stream()
+            .anyMatch(suggestion -> suggestion.getTask().getId().equals(taskId)));
+    }
+
     @Test
     void isTaskCompleted_mixedForestryAndLumberjackPieces_countAsASet() {
         AccountState state = AccountState.builder().equipmentItems(Map.of(
@@ -264,11 +422,24 @@ final class GuideContentProfileTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"29, false", "30, true"})
-    void isSatisfied_lmsEligibleWithoutSlayerPoints_canEarnRunePouch(int questPoints, boolean ready) {
+    @CsvSource({"94, false", "95, true"})
+    void isTaskCompleted_karambwanStockpile_countsInventoryAndBankTogether(int banked, boolean completed) {
+        AccountState state = AccountState.builder()
+            .inventoryItems(Map.of(ItemID.TBWT_RAW_KARAMBWAN, 5))
+            .bankItems(Map.of(ItemID.TBWT_RAW_KARAMBWAN, banked))
+            .build();
+
+        assertEquals(completed, evaluator.isTaskCompleted("suggest_karambwan", state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"749, 30, false", "750, 29, false", "750, 30, true", "1499, 0, false", "1500, 0, true"})
+    void isSatisfied_lmsEligibleWithoutSlayerPoints_canEarnRunePouch(int totalLevel, int questPoints, boolean ready) {
         Map<Skill, Integer> skills = new EnumMap<>(Skill.class);
+        int skillCount = Skill.values().length;
         for (Skill skill : Skill.values()) {
-            skills.put(skill, 32);
+            int remainderBonus = skill.ordinal() < totalLevel % skillCount ? 1 : 0;
+            skills.put(skill, totalLevel / skillCount + remainderBonus);
         }
         AccountState state = AccountState.builder().skillLevels(skills).varps(Map.of(VarPlayerID.QP, questPoints)).build();
 

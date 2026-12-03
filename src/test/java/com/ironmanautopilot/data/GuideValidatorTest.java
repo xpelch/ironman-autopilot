@@ -31,6 +31,7 @@ import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
+import net.runelite.api.gameval.VarbitID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -107,6 +108,44 @@ public final class GuideValidatorTest {
         GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
 
         assertTrue(result.isValid(), () -> result.getErrors().toString());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("repeatableCompletionCases")
+    void validate_repeatableTask_requiresInGameCompletion(
+        String description, Requirement completion, boolean valid) {
+        TaskDefinition task = task("repeatable").repeatable(true).completion(completion).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertEquals(valid, result.isValid(), () -> description + ": " + result.getErrors());
+        if (!valid) {
+            assertErrorsContain(result, "repeatable task completion must be satisfiable from game state");
+        }
+    }
+
+    private static Stream<Arguments> repeatableCompletionCases() {
+        Requirement manual = new ManualRequirement();
+        Requirement inGame = new VarbitRequirement(VarbitID.ZAFF_LAST_CLAIMED, 1);
+        Requirement mandatoryManual = new AllOfRequirement(List.of(manual, inGame));
+        Requirement optionalManual = new AnyOfRequirement(List.of(manual, inGame));
+
+        return Stream.of(
+            Arguments.of("manual only", manual, false),
+            Arguments.of("all of requires manual", mandatoryManual, false),
+            Arguments.of("any of can avoid manual", optionalManual, true),
+            Arguments.of("any of has only manual paths", new AnyOfRequirement(List.of(manual, mandatoryManual)), false),
+            Arguments.of("all of can avoid nested manual", new AllOfRequirement(List.of(inGame, optionalManual)), true));
+    }
+
+    @Test
+    void validate_varbitMaxBelowMin_rejectsRange() {
+        TaskDefinition task = task("invalid-range").completion(new VarbitRequirement(VarbitID.MISC_APPROVAL, 127, 126))
+            .build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertErrorsContain(result, "maxValue must be greater than or equal to minValue");
     }
 
     private static Stream<Arguments> zeroGameIdTasks() {

@@ -794,7 +794,14 @@
           "type": "ANY_OF",
           "conditions": [
             {"type": "QUEST", "quest": "DESERT_TREASURE_I", "state": "FINISHED"},
-            {"type": "ITEM_OWNED", "itemId": 4657, "quantity": 1}
+            {"type": "ITEM_OWNED", "itemId": 4657, "quantity": 1},
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "QUEST", "quest": "CURSE_OF_THE_EMPTY_LORD", "state": "FINISHED"},
+                {"type": "QUEST", "quest": "THE_GENERALS_SHADOW", "state": "FINISHED"}
+              ]
+            }
           ]
         }
       ]
@@ -942,7 +949,14 @@
           "type": "ANY_OF",
           "conditions": [
             {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
-            {"type": "SKILL", "skill": "FIREMAKING", "level": 49}
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "FIREMAKING", "level": 49},
+                {"type": "SKILL", "skill": "MINING", "level": 20},
+                {"type": "SKILL", "skill": "CRAFTING", "level": 20}
+              ]
+            }
           ]
         }
       ]
@@ -1111,7 +1125,13 @@
                             {"type": "ITEM_OWNED", "itemId": 26872, "quantity": 1}
                           ]
                         },
-                        {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1}
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26846, "quantity": 1}
+                          ]
+                        }
                       ]
                     },
                     {
@@ -1135,7 +1155,13 @@
                             {"type": "ITEM_OWNED", "itemId": 26874, "quantity": 1}
                           ]
                         },
-                        {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1}
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26846, "quantity": 1}
+                          ]
+                        }
                       ]
                     },
                     {
@@ -1159,7 +1185,37 @@
                             {"type": "ITEM_OWNED", "itemId": 26874, "quantity": 1}
                           ]
                         },
-                        {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1}
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26846, "quantity": 1}
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "ALL_OF",
+                      "conditions": [
+                        {"type": "ITEM_OWNED", "itemId": 26856, "quantity": 1},
+                        {"type": "ITEM_OWNED", "itemId": 26846, "quantity": 1},
+                        {
+                          "type": "ANY_OF",
+                          "conditions": [
+                            {"type": "ITEM_OWNED", "itemId": 26850, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26858, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26864, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26870, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26852, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26860, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26866, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26872, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26854, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26862, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26868, "quantity": 1},
+                            {"type": "ITEM_OWNED", "itemId": 26874, "quantity": 1}
+                          ]
+                        }
                       ]
                     }
                   ]
@@ -1213,7 +1269,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Use the quest cape emote at the Wise Old Man. Craft 140 water runes at 76 Runecraft, 57 with three Raiments, or 38 with all four and a lucky roll.",
+        "description": "Use the quest cape emote at the Wise Old Man. Craft 140 water runes at 76 Runecraft, 57 with three Raiments or two and a magic-log Abyssal lantern, or 38 with all four and a lucky roll.",
         "completion": {"type": "VARBIT", "varbitId": 4498, "minValue": 1}
       },
       {
@@ -1257,6 +1313,9 @@
                 {"type": "QUEST", "quest": "HORROR_FROM_THE_DEEP", "state": "FINISHED"},
                 {"type": "QUEST", "quest": "OLAFS_QUEST", "state": "IN_PROGRESS"},
                 {"type": "QUEST", "quest": "BETWEEN_A_ROCK", "state": "IN_PROGRESS"},
+                {"type": "SKILL", "skill": "HERBLORE", "level": 66},
+                {"type": "SKILL", "skill": "HUNTER", "level": 55},
+                {"type": "SKILL", "skill": "MAGIC", "level": 72},
                 {"type": "SKILL", "skill": "THIEVING", "level": 75},
                 {"type": "SKILL", "skill": "MINING", "level": 70},
                 {"type": "SKILL", "skill": "WOODCUTTING", "level": 56},
@@ -1317,6 +1376,9 @@
                 {"type": "QUEST", "quest": "THE_ASCENT_OF_ARCEUUS", "state": "FINISHED"},
                 {"type": "QUEST", "quest": "THE_FORSAKEN_TOWER", "state": "FINISHED"},
                 {"type": "QUEST", "quest": "TALE_OF_THE_RIGHTEOUS", "state": "FINISHED"},
+                {"type": "SKILL", "skill": "HUNTER", "level": 53},
+                {"type": "SKILL", "skill": "AGILITY", "level": 49},
+                {"type": "SKILL", "skill": "FIREMAKING", "level": 50},
                 {"type": "SKILL", "skill": "SMITHING", "level": 70},
                 {"type": "SKILL", "skill": "MINING", "level": 65},
                 {"type": "SKILL", "skill": "THIEVING", "level": 49}

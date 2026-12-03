@@ -16,14 +16,17 @@ import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.engine.AutopilotEngine;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.RequirementEvaluator;
+import com.ironmanautopilot.engine.TaskStepCursor;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.WorldLocation;
 
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
+import net.runelite.api.gameval.VarbitID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -270,6 +273,29 @@ public final class AutopilotSessionTest {
     }
 
     @Test
+    void markTaskCompleted_focusedRepeatableTask_doesNotSaveAnOverride() {
+        TaskDefinition repeatable = task(SUGGESTED_TASK).repeatable(true)
+            .completion(new VarbitRequirement(VarbitID.ZAFF_LAST_CLAIMED, 1))
+            .steps(List.of(NOTE))
+            .build();
+        GuideCatalog catalog = GuideCatalog.of(
+            List.of(task(PRIMARY_TASK).build(), repeatable),
+            List.of(route(PRIMARY_ROUTE, PRIMARY_TASK)));
+        AutopilotSession repeatableSession = createSession(catalog);
+        repeatableSession.configure(PRIMARY_ROUTE, true);
+        repeatableSession.onLoggedIn();
+        repeatableSession.onGameTick();
+        repeatableSession.focusTask(SUGGESTED_TASK);
+
+        repeatableSession.markTaskCompleted(SUGGESTED_TASK);
+
+        assertFalse(repeatableSession.getCurrentAccountState().isManuallyCompleted(SUGGESTED_TASK));
+        assertTrue(storage.read(TaskOverrideStore.KEY).isEmpty());
+        assertTrue(snapshot(repeatableSession).isUsingFocusedTask());
+        assertEquals(SUGGESTED_TASK, snapshot(repeatableSession).getActiveTask().orElseThrow().getId());
+    }
+
+    @Test
     void skipTask_alreadySkippedFocusedSuggestion_returnsToRouteImmediately() {
         loginAndSync();
         session.skipTask(SUGGESTED_TASK);
@@ -305,6 +331,25 @@ public final class AutopilotSessionTest {
 
         assertEquals(Optional.of("bruhsailer"), legacySession.getViewSnapshot().getActiveRouteId());
         assertEquals(SECONDARY_TASK, snapshot(legacySession).getActiveTask().orElseThrow().getId());
+    }
+
+    @Test
+    void configure_legacyAliasForActiveRoute_preservesAdvancedStepCursor() {
+        TaskDefinition task = task(PRIMARY_TASK).steps(List.of(GO_TO, NOTE)).build();
+        GuideCatalog catalog = GuideCatalog.of(List.of(task), List.of(route("bruhsailer", PRIMARY_TASK)));
+        AutopilotSession legacySession = createSession(catalog);
+        legacySession.configure("bruhsailer", true);
+        legacySession.onLoggedIn();
+        legacySession.onGameTick();
+        legacySession.advanceStep(PRIMARY_TASK, 0);
+
+        legacySession.configure("bruhsailer-ch1", true);
+        legacySession.onGameTick();
+
+        AutopilotSnapshot snapshot = snapshot(legacySession);
+        assertEquals("bruhsailer", snapshot.getRoute().getId());
+        assertEquals(Optional.of(NOTE), snapshot.getActiveStep());
+        assertEquals(Optional.of(new TaskStepCursor(PRIMARY_TASK, 1)), snapshot.getNextStepCursor());
     }
 
     @Test

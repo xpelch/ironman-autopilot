@@ -76,6 +76,12 @@ final class RequirementFormatterTest {
                 new VarbitRequirement(VarbitID.STAMINA_ACTIVE, 1),
                 "Varbit " + VarbitID.STAMINA_ACTIVE + " >= 1"),
             Arguments.of(
+                new VarbitRequirement(VarbitID.VARROCK_HARD_REWARD, 0, 0),
+                "Varbit " + VarbitID.VARROCK_HARD_REWARD + " <= 0"),
+            Arguments.of(
+                new VarbitRequirement(VarbitID.MISC_APPROVAL, 127, 127),
+                "Varbit " + VarbitID.MISC_APPROVAL + " in [127..127]"),
+            Arguments.of(
                 new VarpRequirement(VarPlayerID.MCANNON, 3),
                 "Varp " + VarPlayerID.MCANNON + " >= 3"),
             itemCase(RequirementType.ITEM_INVENTORY, " (inv)"),

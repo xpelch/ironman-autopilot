@@ -147,6 +147,11 @@
         {"type": "ITEM_OWNED", "itemId": 24587, "quantity": 1},
         {"type": "VARBIT", "varbitId": 4068, "minValue": 750},
         {
+          "type": "COMBINED_SKILL",
+          "skills": ["ATTACK", "DEFENCE", "STRENGTH", "HITPOINTS", "RANGED", "PRAYER", "MAGIC", "COOKING", "WOODCUTTING", "FLETCHING", "FISHING", "FIREMAKING", "CRAFTING", "SMITHING", "MINING", "HERBLORE", "AGILITY", "THIEVING", "SLAYER", "FARMING", "RUNECRAFT", "HUNTER", "CONSTRUCTION", "SAILING"],
+          "level": 1500
+        },
+        {
           "type": "ALL_OF",
           "conditions": [
             {"type": "VARP", "varpId": 101, "minValue": 30},
@@ -171,7 +176,7 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Redeem a note at a bank, spend 750 Slayer points, or earn 75 LMS points. The LMS shop requires 48 hours of member playtime."
+        "description": "Redeem a note at a bank, spend 750 Slayer points, or earn 75 points in Competitive LMS. Enter with 1,500 total level or 750 total and 30 quest points. The LMS shop also requires 48 hours of member playtime."
       }
     ]
   },
@@ -690,11 +695,11 @@
         {"type": "SKILL", "skill": "FISHING", "level": 65}
       ]
     },
-    "completion": {"type": "ITEM_BANK", "itemId": 3142, "quantity": 100},
+    "completion": {"type": "ITEM_OWNED", "itemId": 3142, "quantity": 100},
     "steps": [
       {
         "type": "NOTE",
-        "description": "Catch and bank 100 raw karambwan using a vessel filled with karambwanji. Fairy rings shorten the trip."
+        "description": "Gather 100 raw karambwan using a vessel filled with karambwanji. Fairy rings shorten the trip. On an Ultimate Ironman, gather them in batches and mark the task complete after catching 100."
       }
     ]
   },
@@ -778,10 +783,42 @@
     "estimatedMinutes": 5,
     "impactWeight": 66,
     "prerequisites": {
-      "type": "ALL_OF",
+      "type": "ANY_OF",
       "conditions": [
-        {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
-        {"type": "ITEM_OWNED", "itemId": 995, "quantity": 105000}
+        {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
+            {"type": "VARBIT", "varbitId": 4520, "minValue": 0, "maxValue": 0},
+            {"type": "VARBIT", "varbitId": 4521, "minValue": 0, "maxValue": 0},
+            {"type": "VARBIT", "varbitId": 4522, "minValue": 0, "maxValue": 0},
+            {"type": "ITEM_OWNED", "itemId": 995, "quantity": 105000}
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 4520, "minValue": 1},
+            {"type": "VARBIT", "varbitId": 4521, "minValue": 0, "maxValue": 0},
+            {"type": "VARBIT", "varbitId": 4522, "minValue": 0, "maxValue": 0},
+            {"type": "ITEM_OWNED", "itemId": 995, "quantity": 210000}
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 4521, "minValue": 1},
+            {"type": "VARBIT", "varbitId": 4522, "minValue": 0, "maxValue": 0},
+            {"type": "ITEM_OWNED", "itemId": 995, "quantity": 420000}
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 4522, "minValue": 1},
+            {"type": "ITEM_OWNED", "itemId": 995, "quantity": 840000}
+          ]
+        }
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4539, "minValue": 1},
@@ -789,6 +826,29 @@
       {
         "type": "NOTE",
         "description": "Buy the daily stock from the barrel in Zaff's shop. Bring 105,000–840,000 coins for the bundle, depending on your diary tier."
+      }
+    ],
+    "repeatable": true
+  },
+  {
+    "id": "suggest_kingdom_upkeep",
+    "title": "Top up Miscellania and renew approval",
+    "category": "SHOP",
+    "tags": ["QUICK_WIN"],
+    "estimatedMinutes": 8,
+    "impactWeight": 75,
+    "prerequisites": {"type": "QUEST", "quest": "THRONE_OF_MISCELLANIA", "state": "FINISHED"},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "VARBIT", "varbitId": 72, "minValue": 127, "maxValue": 127},
+        {"type": "VARBIT", "varbitId": 74, "minValue": 750000}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Top up the kingdom coffers to at least 750,000 coins, raise approval to 100%, and allocate workers to the resources you need."
       }
     ],
     "repeatable": true

@@ -958,6 +958,7 @@
         {"type": "SKILL", "skill": "PRAYER", "level": 52},
         {"type": "SKILL", "skill": "WOODCUTTING", "level": 60},
         {"type": "VARBIT", "varbitId": 3637, "minValue": 153},
+        {"type": "SKILL", "skill": "HUNTER", "level": 66},
         {
           "type": "ANY_OF",
           "conditions": [
@@ -1017,7 +1018,33 @@
         {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
         {"type": "SKILL", "skill": "RANGED", "level": 50},
         {"type": "COMBAT_LEVEL", "level": 70},
-        {"type": "VARBIT", "varbitId": 1505, "minValue": 1}
+        {"type": "VARBIT", "varbitId": 1505, "minValue": 1},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 4536, "minValue": 1},
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "HUNTER", "level": 42},
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {
+                      "type": "ALL_OF",
+                      "conditions": [
+                        {"type": "SKILL", "skill": "SMITHING", "level": 59},
+                        {"type": "SKILL", "skill": "FLETCHING", "level": 59}
+                      ]
+                    },
+                    {"type": "VARBIT", "varbitId": 3764, "minValue": 1},
+                    {"type": "ITEM_OWNED", "itemId": 9419, "quantity": 1}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1},
@@ -1044,7 +1071,7 @@
       },
       {
         "type": "NOTE",
-        "description": "Work through Lumbridge & Draynor Medium and Hard, including the underground and cosmic altar tasks.",
+        "description": "For Medium, catch an impling in Puro-Puro and bring a mith grapple you made or looted in the Ancient Cavern. Finish the Medium and Hard checklists.",
         "completion": {"type": "VARBIT", "varbitId": 4497, "minValue": 1}
       },
       {
@@ -1310,7 +1337,7 @@
       },
       {
         "type": "NOTE",
-        "description": "Clear Falador through Hard. For the air-rune task, use 56 Runecraft or 42 with at least three Raiments of the Eye.",
+        "description": "Clear Falador through Hard. For the 140 mind-rune task, use 56 Runecraft or 42 with at least three Raiments of the Eye.",
         "completion": {"type": "VARBIT", "varbitId": 4464, "minValue": 1}
       },
       {
@@ -2035,7 +2062,17 @@
         {"type": "QUEST", "quest": "FISHING_CONTEST", "state": "FINISHED"},
         {"type": "SKILL", "skill": "COOKING", "level": 31},
         {"type": "SKILL", "skill": "FLETCHING", "level": 5},
-        {"type": "SKILL", "skill": "RANGED", "level": 30}
+        {"type": "SKILL", "skill": "RANGED", "level": 30},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "CRAFTING", "level": 42},
+            {"type": "QUEST", "quest": "RUM_DEAL", "state": "IN_PROGRESS"},
+            {"type": "ITEM_OWNED", "itemId": 6667, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 6673, "quantity": 1},
+            {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE", "state": "FINISHED"}
+          ]
+        }
       ]
     },
     "completion": {
@@ -2083,7 +2120,7 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Use the diving equipment to prepare Pirate Pete's dish.",
+        "description": "RFD – Pirate Pete: Make a fishbowl with 42 Crafting or dismantle one from Rum Deal. Bring it and use the diving equipment to prepare the dish.",
         "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE"
       }
     ]
@@ -2107,13 +2144,6 @@
         {"type": "QUEST", "quest": "BIOHAZARD", "state": "FINISHED"},
         {"type": "QUEST", "quest": "DEMON_SLAYER", "state": "FINISHED"},
         {"type": "QUEST", "quest": "LEGENDS_QUEST", "state": "IN_PROGRESS"},
-        {
-          "type": "ANY_OF",
-          "conditions": [
-            {"type": "SKILL", "skill": "CRAFTING", "level": 42},
-            {"type": "QUEST", "quest": "RUM_DEAL", "state": "IN_PROGRESS"}
-          ]
-        },
         {"type": "SKILL", "skill": "COOKING", "level": 70},
         {"type": "SKILL", "skill": "AGILITY", "level": 48},
         {"type": "SKILL", "skill": "FIREMAKING", "level": 20},
@@ -2135,7 +2165,7 @@
     "steps": [
       {
         "type": "DO_QUEST",
-        "description": "Identify the ingredients for the Lumbridge Guide's cake.",
+        "description": "RFD – Lumbridge Guide: Identify the ingredients for the guide's cake.",
         "quest": "RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE"
       },
       {
@@ -2145,12 +2175,12 @@
       },
       {
         "type": "DO_QUEST",
-        "description": "Hunt the required bird for Skrach Uglogwee.",
+        "description": "RFD – Skrach Uglogwee: Hunt the required bird.",
         "quest": "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE"
       },
       {
         "type": "DO_QUEST",
-        "description": "Make the brulee for Sir Amik Varze.",
+        "description": "RFD – Sir Amik Varze: Make the brulee.",
         "quest": "RECIPE_FOR_DISASTER__SIR_AMIK_VARZE"
       },
       {

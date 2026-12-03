@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ironmanautopilot.data.GuideRepository;
+import com.ironmanautopilot.model.AllQuestsRequirement;
 import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
 import com.ironmanautopilot.model.CombatLevelRequirement;
@@ -88,22 +89,52 @@ public final class RequirementEvaluatorTest {
     void currentLevel_oddStyleLevel_floorsStyleBeforeCombining(Skill style, int level, int expected) {
         AccountState state = AccountState.builder().skillLevels(Map.of(style, level, Skill.HITPOINTS, 20)).build();
 
-        assertEquals(expected, new CombatLevelRequirement(3).currentLevel(state::getSkillLevel));
+        assertEquals(expected, new CombatLevelRequirement(3).currentLevel(state));
     }
 
     @Test
-    void currentLevel_missingSyntheticHitpoints_usesTheStoredDefault() {
+    void currentLevel_missingSyntheticHitpoints_usesFreshAccountHitpoints() {
         CombatLevelRequirement combat = new CombatLevelRequirement(3);
         AccountState fresh = AccountState.builder().skillLevels(Map.of(Skill.HITPOINTS, 10)).build();
 
-        assertEquals(1, combat.currentLevel(EMPTY_STATE::getSkillLevel));
-        assertEquals(3, combat.currentLevel(fresh::getSkillLevel));
+        assertEquals(3, combat.currentLevel(EMPTY_STATE));
+        assertEquals(3, combat.currentLevel(fresh));
     }
 
     @ParameterizedTest
     @CsvSource({"2", "127"})
     void constructor_combatLevelOutOfRange_rejectsThreshold(int level) {
         assertThrows(IllegalArgumentException.class, () -> new CombatLevelRequirement(level));
+    }
+
+    @Test
+    void isSatisfied_maximumCombatLevel_acceptsMaxedCombatSkills() {
+        Requirement requirement = new CombatLevelRequirement(126);
+        AccountState state = AccountState.builder().skillLevels(Map.of(
+            Skill.ATTACK, 99, Skill.STRENGTH, 99, Skill.DEFENCE, 99, Skill.HITPOINTS, 99,
+            Skill.MAGIC, 99, Skill.RANGED, 99, Skill.PRAYER, 99)).build();
+
+        assertTrue(evaluator.isSatisfied(requirement, state));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2, 1", "198, 99"})
+    void isSatisfied_combinedSkillAtInclusiveBounds_acceptsMatchingLevels(int threshold, int skillLevel) {
+        Requirement requirement = new CombinedSkillRequirement(List.of(Skill.ATTACK, Skill.STRENGTH), threshold);
+        AccountState state = AccountState.builder()
+            .skillLevels(Map.of(Skill.ATTACK, skillLevel, Skill.STRENGTH, skillLevel))
+            .build();
+
+        assertTrue(evaluator.isSatisfied(requirement, state));
+    }
+
+    @Test
+    void isSatisfied_completedQuestCountExceedsTotal_rejectsInconsistentSnapshot() {
+        AccountState state = AccountState.builder()
+            .varbits(Map.of(VarbitID.QUESTS_COMPLETED_COUNT, 184, VarbitID.QUESTS_TOTAL_COUNT, 183))
+            .build();
+
+        assertFalse(evaluator.isSatisfied(new AllQuestsRequirement(), state));
     }
 
     @ParameterizedTest
@@ -138,6 +169,15 @@ public final class RequirementEvaluatorTest {
         RequirementEvaluation result = evaluator.evaluate(requirement, state);
 
         assertEquals(List.of(missingVarp), result.getMissingRequirements());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, false", "2, true", "4, true", "5, false"})
+    void isSatisfied_boundedVarbit_checksBothInclusiveBounds(int value, boolean expected) {
+        Requirement requirement = new VarbitRequirement(VarbitID.STAMINA_ACTIVE, 2, 4);
+        AccountState state = AccountState.builder().varbits(Map.of(VarbitID.STAMINA_ACTIVE, value)).build();
+
+        assertEquals(expected, evaluator.isSatisfied(requirement, state));
     }
 
     @Test
@@ -185,6 +225,17 @@ public final class RequirementEvaluatorTest {
         boolean completed = evaluator.isTaskCompleted(manual, state);
 
         assertTrue(completed);
+    }
+
+    @Test
+    void isTaskCompleted_repeatableTaskById_ignoresSavedManualCompletion() {
+        TaskDefinition repeatable = task("zaff").repeatable(true)
+            .completion(new VarbitRequirement(VarbitID.ZAFF_LAST_CLAIMED, 1))
+            .build();
+        RequirementEvaluator evaluator = evaluator(repeatable);
+        AccountState state = AccountState.builder().manualCompletedTaskIds(Set.of(repeatable.getId())).build();
+
+        assertFalse(evaluator.isTaskCompleted(repeatable.getId(), state));
     }
 
     @Test
