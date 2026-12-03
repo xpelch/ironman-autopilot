@@ -1,0 +1,1074 @@
+[
+  {
+    "id": "suggest_tears_of_guthix",
+    "title": "Open the weekly Tears of Guthix cave",
+    "category": "QUEST",
+    "tags": ["QUICK_WIN", "ACTIVE"],
+    "estimatedMinutes": 20,
+    "impactWeight": 70,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "VARP", "varpId": 101, "minValue": 43},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 49},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 20},
+        {"type": "SKILL", "skill": "MINING", "level": 20}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Bring a light source and tell Juna a story to unlock the weekly experience reward.",
+        "quest": "TEARS_OF_GUTHIX"
+      }
+    ]
+  },
+  {
+    "id": "suggest_barbarian_training",
+    "title": "Learn Otto's barbarian skills",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 70,
+    "impactWeight": 66,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TAI_BWO_WANNAI_TRIO", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "FISHING", "level": 55},
+        {"type": "SKILL", "skill": "AGILITY", "level": 15},
+        {"type": "SKILL", "skill": "STRENGTH", "level": 35},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 35},
+        {"type": "SKILL", "skill": "SMITHING", "level": 5},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 4},
+        {"type": "SKILL", "skill": "FARMING", "level": 15}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "BARBARIAN_TRAINING", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Work through Otto's lessons to unlock extra fishing, firemaking, smithing and farming methods.",
+        "quest": "BARBARIAN_TRAINING"
+      }
+    ]
+  },
+  {
+    "id": "suggest_giants_foundry",
+    "title": "Open Giants' Foundry",
+    "category": "QUEST",
+    "tags": ["QUICK_WIN", "ACTIVE"],
+    "estimatedMinutes": 20,
+    "impactWeight": 75,
+    "prerequisites": {"type": "SKILL", "skill": "SMITHING", "level": 15},
+    "completion": {"type": "QUEST", "quest": "SLEEPING_GIANTS", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Repair the Foundry with Kovac and forge your first commission.",
+        "quest": "SLEEPING_GIANTS"
+      }
+    ]
+  },
+  {
+    "id": "suggest_mahogany_homes",
+    "title": "Earn a plank sack at Mahogany Homes",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 140,
+    "impactWeight": 78,
+    "prerequisites": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "DADDYS_HOME", "state": "FINISHED"},
+        {"type": "VARBIT", "varbitId": 2187, "minValue": 1}
+      ]
+    },
+    "completion": {"type": "ITEM_OWNED", "itemId": 24882, "quantity": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Take contracts from Amy, repair the assigned furniture and spend 350 points on the sack.",
+        "completion": {"type": "ITEM_OWNED", "itemId": 24882, "quantity": 1}
+      }
+    ]
+  },
+  {
+    "id": "suggest_coal_bag",
+    "title": "Get a coal bag for metal bars",
+    "category": "UNLOCK",
+    "tags": ["AFK", "MILESTONE"],
+    "estimatedMinutes": 165,
+    "impactWeight": 76,
+    "prerequisites": {"type": "SKILL", "skill": "MINING", "level": 30},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 12019, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 24480, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Mine pay-dirt and trade 100 golden nuggets for a coal bag at Motherlode Mine.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12019, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24480, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_herb_sack",
+    "title": "Get a herb sack for Slayer and herb runs",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 175,
+    "impactWeight": 78,
+    "prerequisites": {"type": "SKILL", "skill": "HERBLORE", "level": 58},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 13226, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 24478, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33135, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33137, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Buy the sack for 750 Slayer points or use Tithe Farm points. It requires 58 Herblore to use.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 13226, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24478, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33135, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33137, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_gem_bag",
+    "title": "Get a gem bag for Mining and Slayer",
+    "category": "UNLOCK",
+    "tags": ["AFK", "MILESTONE"],
+    "estimatedMinutes": 160,
+    "impactWeight": 66,
+    "prerequisites": {"type": "SKILL", "skill": "MINING", "level": 30},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 12020, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 24481, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Trade 100 golden nuggets at Motherlode Mine for a gem bag.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12020, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24481, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_tithe_farm_rewards",
+    "title": "Get the seed box and enable auto-weed",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 190,
+    "impactWeight": 74,
+    "prerequisites": {"type": "SKILL", "skill": "FARMING", "level": 34},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 13639, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24482, "quantity": 1}
+          ]
+        },
+        {"type": "VARBIT", "varbitId": 5557, "minValue": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Spend 250 Tithe Farm points on the seed box and 50 on auto-weed. Enable auto-weed with the reward shop.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 13639, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24482, "quantity": 1}
+              ]
+            },
+            {"type": "VARBIT", "varbitId": 5557, "minValue": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_rune_pouch",
+    "title": "Get a rune pouch for travel and combat",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 160,
+    "impactWeight": 91,
+    "prerequisites": {"type": "VARBIT", "varbitId": 4068, "minValue": 750},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 12791, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 24416, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 27281, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 27509, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Spend 750 Slayer reward points or redeem a rune pouch note bought with Last Man Standing points.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12791, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24416, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27281, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27509, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_prospector",
+    "title": "Collect the Prospector outfit",
+    "category": "UNLOCK",
+    "tags": ["AFK", "MILESTONE"],
+    "estimatedMinutes": 420,
+    "impactWeight": 69,
+    "prerequisites": {"type": "SKILL", "skill": "MINING", "level": 30},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12013, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25549, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12014, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25551, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12015, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25553, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12016, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25555, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Spend golden nuggets on all four pieces of Prospector gear at Motherlode Mine.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12013, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25549, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12014, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25551, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12015, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25553, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12016, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25555, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_lumberjack",
+    "title": "Collect the Lumberjack outfit",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 75,
+    "impactWeight": 67,
+    "prerequisites": {"type": "QUEST", "quest": "IN_AID_OF_THE_MYREQUE", "state": "FINISHED"},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 10941, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 10939, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 10940, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 10933, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Use Temple Trekking and defeat the undead lumberjacks in the bridge encounter for outfit pieces.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 10941, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 10939, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 10940, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 10933, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_angler",
+    "title": "Collect the Angler outfit",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 180,
+    "impactWeight": 67,
+    "prerequisites": {"type": "SKILL", "skill": "FISHING", "level": 34},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 13258, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25592, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 13259, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25594, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 13260, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25596, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 13261, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25598, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Earn all four Angler pieces at Fishing Trawler or through aerial fishing.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 13258, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25592, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 13259, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25594, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 13260, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25596, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 13261, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25598, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_void",
+    "title": "Build a complete Void set for one combat style",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 360,
+    "impactWeight": 82,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "ATTACK", "level": 42},
+        {"type": "SKILL", "skill": "STRENGTH", "level": 42},
+        {"type": "SKILL", "skill": "DEFENCE", "level": 42},
+        {"type": "SKILL", "skill": "HITPOINTS", "level": 42},
+        {"type": "SKILL", "skill": "RANGED", "level": 42},
+        {"type": "SKILL", "skill": "MAGIC", "level": 42},
+        {"type": "SKILL", "skill": "PRAYER", "level": 22}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 8839, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13072, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20465, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20467, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24177, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24178, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33476, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33478, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33480, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33482, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 8840, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13073, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20469, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20471, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24179, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24180, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33484, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33486, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33488, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33490, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 8842, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20475, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24182, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33492, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33494, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11663, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11664, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11665, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20477, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20479, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20481, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24183, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24184, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24185, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33464, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33466, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33468, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33470, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33472, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33474, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Play Pest Control and buy the robe top, robe bottom, gloves and one combat helmet.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 8839, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13072, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20465, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20467, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24177, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24178, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33476, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33478, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33480, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33482, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 8840, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13073, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20469, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20471, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24179, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24180, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33484, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33486, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33488, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33490, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 8842, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20475, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24182, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33492, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33494, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11663, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11664, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11665, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20477, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20479, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 20481, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24183, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24184, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24185, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33464, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33466, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33468, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33470, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33472, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33474, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_berserker_ring",
+    "title": "Hunt a berserker ring at Dagannoth Rex",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 200,
+    "impactWeight": 87,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [{"type": "SKILL", "skill": "MAGIC", "level": 50}, {"type": "SKILL", "skill": "PRAYER", "level": 43}]
+    },
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 6737, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 11773, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25264, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 26770, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28307, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Take a powered magic weapon and antipoison into Waterbirth Dungeon, then isolate Rex for the drop.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 6737, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11773, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25264, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26770, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28307, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_black_mask",
+    "title": "Get a black mask from cave horrors",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 150,
+    "impactWeight": 88,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "CABIN_FEVER", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "SLAYER", "level": 58}
+      ]
+    },
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 8901, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8903, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8905, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8907, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8909, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8911, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8913, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8915, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8917, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8919, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 8921, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11774, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11775, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11776, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11777, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11778, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11779, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11780, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11781, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11782, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11783, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11784, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25266, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25267, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25268, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25269, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25270, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25271, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25272, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25273, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25274, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25275, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25276, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26771, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26772, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26773, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26774, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26775, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26776, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26777, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26778, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26779, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26780, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26781, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "VARBIT", "varbitId": 3202, "minValue": 1},
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11864, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11865, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Take a light source and a witchwood icon to Mos Le'Harmless and kill cave horrors for a mask.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 8901, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8903, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8905, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8907, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8909, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8911, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8913, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8915, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8917, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8919, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 8921, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11774, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11775, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11776, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11777, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11778, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11779, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11780, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11781, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11782, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11783, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11784, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25266, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25267, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25268, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25269, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25270, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25271, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25272, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25273, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25274, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25275, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25276, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26771, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26772, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26773, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26774, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26775, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26776, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26777, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26778, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26779, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26780, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26781, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "VARBIT", "varbitId": 3202, "minValue": 1},
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {"type": "ITEM_OWNED", "itemId": 11864, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 11865, "quantity": 1}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_barrows_tank_gear",
+    "title": "Get a Barrows tank chestpiece",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 230,
+    "impactWeight": 84,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "PRIEST_IN_PERIL", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "PRAYER", "level": 43},
+        {"type": "SKILL", "skill": "MAGIC", "level": 50}
+      ]
+    },
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 4720, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4728, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4749, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4892, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4893, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4894, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4895, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4916, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4917, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4918, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4919, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4964, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4965, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4966, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 4967, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11832, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26384, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26718, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28256, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30303, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Open Barrows chests after defeating the brothers until you have Dharok's, Guthan's or Torag's platebody.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 4720, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4728, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4749, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4892, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4893, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4894, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4895, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4916, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4917, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4918, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4919, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4964, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4965, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4966, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 4967, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11832, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26384, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 26718, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 28256, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30303, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_hard_farming_contract",
+    "title": "Finish a hard Farming Guild contract",
+    "category": "GATHER",
+    "tags": ["QUICK_WIN", "AFK"],
+    "estimatedMinutes": 25,
+    "impactWeight": 82,
+    "prerequisites": {"type": "SKILL", "skill": "FARMING", "level": 85},
+    "completion": {"type": "MANUAL"},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Ask Jane for a hard contract, tend the requested crop and collect the seed pack."
+      }
+    ]
+  },
+  {
+    "id": "suggest_karambwan",
+    "title": "Stock up on karambwan",
+    "category": "GATHER",
+    "tags": ["AFK"],
+    "estimatedMinutes": 35,
+    "impactWeight": 77,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TAI_BWO_WANNAI_TRIO", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "FISHING", "level": 65}
+      ]
+    },
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 3142, "quantity": 100},
+        {"type": "ITEM_OWNED", "itemId": 3144, "quantity": 100}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Catch and bank 100 karambwan using a vessel filled with karambwanji. Fairy rings shorten the trip.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 3142, "quantity": 100},
+            {"type": "ITEM_OWNED", "itemId": 3144, "quantity": 100}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_shooting_stars",
+    "title": "Mine shooting stars for a celestial ring",
+    "category": "SKILL",
+    "tags": ["AFK", "MILESTONE"],
+    "estimatedMinutes": 180,
+    "impactWeight": 70,
+    "prerequisites": {"type": "SKILL", "skill": "MINING", "level": 10},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 25539, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25541, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Find a crashed star, mine layers your level allows and trade 2,000 stardust for the celestial ring.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 25539, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25541, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "suggest_ammonite_crabs",
+    "title": "Train Ranged at ammonite crabs",
+    "category": "SKILL",
+    "tags": ["AFK"],
+    "estimatedMinutes": 300,
+    "impactWeight": 72,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "BONE_VOYAGE", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "RANGED", "level": 25}
+      ]
+    },
+    "completion": {"type": "SKILL", "skill": "RANGED", "level": 70},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Take an affordable ranged setup to Fossil Island and train to 70 Ranged. Step away to reset aggression when needed.",
+        "skill": "RANGED",
+        "targetLevel": 70
+      }
+    ]
+  },
+  {
+    "id": "suggest_giant_seaweed",
+    "title": "Grow giant seaweed for Superglass Make",
+    "category": "GATHER",
+    "tags": ["AFK", "QUICK_WIN"],
+    "estimatedMinutes": 30,
+    "impactWeight": 78,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "BONE_VOYAGE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "LUNAR_DIPLOMACY", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "FARMING", "level": 23},
+        {"type": "SKILL", "skill": "MAGIC", "level": 77}
+      ]
+    },
+    "completion": {"type": "ITEM_OWNED", "itemId": 21504, "quantity": 12},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Grow twelve giant seaweed underwater on Fossil Island. Pair them with buckets of sand for Superglass Make.",
+        "completion": {"type": "ITEM_OWNED", "itemId": 21504, "quantity": 12}
+      }
+    ]
+  },
+  {
+    "id": "suggest_battlestaff_shop",
+    "title": "Buy Zaff's daily battlestaves",
+    "category": "SHOP",
+    "tags": ["QUICK_WIN"],
+    "estimatedMinutes": 5,
+    "impactWeight": 66,
+    "prerequisites": {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
+    "completion": {"type": "MANUAL"},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Pick up your discounted daily battlestaves in Varrock. Attach charged orbs for Crafting experience and alch the staves."
+      }
+    ]
+  },
+  {
+    "id": "suggest_kingdom_upkeep",
+    "title": "Top up Miscellania and renew approval",
+    "category": "SHOP",
+    "tags": ["QUICK_WIN"],
+    "estimatedMinutes": 8,
+    "impactWeight": 75,
+    "prerequisites": {"type": "QUEST", "quest": "THRONE_OF_MISCELLANIA", "state": "FINISHED"},
+    "completion": {"type": "MANUAL"},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Add coins to the kingdom coffers, raise approval and allocate workers to resources you need."
+      }
+    ]
+  },
+  {
+    "id": "suggest_shrimp",
+    "title": "Bank some starter food",
+    "category": "GATHER",
+    "tags": ["QUICK_WIN", "ACTIVE"],
+    "estimatedMinutes": 10,
+    "impactWeight": 55,
+    "completion": {"type": "ITEM_OWNED", "itemId": 315, "quantity": 15},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Net shrimp near Lumbridge, cook them on a range or fire and save fifteen for early quest fights.",
+        "completion": {"type": "ITEM_OWNED", "itemId": 315, "quantity": 15}
+      }
+    ]
+  }
+]

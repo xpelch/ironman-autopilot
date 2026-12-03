@@ -1,0 +1,1933 @@
+[
+  {
+    "id": "unlock_slayer_helmet",
+    "title": "Buy the Slayer helmet unlock",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 90,
+    "impactWeight": 88,
+    "prerequisites": {"type": "VARBIT", "varbitId": 4068, "minValue": 400},
+    "completion": {"type": "VARBIT", "varbitId": 3202, "minValue": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Spend 400 Slayer reward points on Malevolent Masquerade. Craft the helmet separately at 55 Crafting.",
+        "completion": {"type": "VARBIT", "varbitId": 3202, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "unlock_fire_cape",
+    "title": "Clear the Fight Caves for a fire cape",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 110,
+    "impactWeight": 94,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [{"type": "SKILL", "skill": "PRAYER", "level": 43}, {"type": "SKILL", "skill": "RANGED", "level": 60}]
+    },
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 6570, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 20445, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 21287, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 21295, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 24223, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 24224, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33500, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33502, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Bring ranged gear, food and prayer restoration into the Fight Caves and defeat Jad.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 6570, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20445, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21287, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21295, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24223, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24224, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33500, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33502, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "quest_mage_arena_ii",
+    "title": "Imbue a Mage Arena god cape",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 65,
+    "impactWeight": 90,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "MAGE_ARENA_I", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "MAGIC", "level": 75}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "MAGE_ARENA_II", "state": "FINISHED"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 21791, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21793, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21795, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24236, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24240, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24244, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24248, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24249, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24250, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34633, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34635, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34637, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34639, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Prepare your god spells, then finish Kolodion's Wilderness hunt.",
+        "quest": "MAGE_ARENA_II"
+      },
+      {
+        "type": "NOTE",
+        "description": "Take the collected components to Kolodion to imbue a cape.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 21791, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21793, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21795, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24236, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24240, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24244, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24248, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24249, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24250, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34633, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34635, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34637, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 34639, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "quest_monkey_madness_ii",
+    "title": "Open the demonic gorilla cavern",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 165,
+    "impactWeight": 90,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_monkey_madness_i"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_enlightened_journey"},
+        {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_EYES_OF_GLOUPHRIE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "SLAYER", "level": 69},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 70},
+        {"type": "SKILL", "skill": "HUNTER", "level": 60},
+        {"type": "SKILL", "skill": "AGILITY", "level": 55},
+        {"type": "SKILL", "skill": "THIEVING", "level": 55},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 60}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "WATCHTOWER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "MONKEY_MADNESS_II", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Recover the crystals to activate the Yanille Watchtower teleport.",
+        "quest": "WATCHTOWER"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Stop Glough and open the crash site cavern for demonic gorillas.",
+        "quest": "MONKEY_MADNESS_II"
+      }
+    ]
+  },
+  {
+    "id": "gather_zenyte",
+    "title": "Get a zenyte from demonic gorillas",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 240,
+    "impactWeight": 91,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_monkey_madness_ii"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 19529, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19493, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19532, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19535, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19538, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19541, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19544, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19547, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19550, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19553, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 20366, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 20655, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 22249, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 23444, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Fight demonic gorillas in the crash site cavern on a black demon task or off task until a shard drops.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 19529, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19493, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19532, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19535, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19538, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19541, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19544, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19547, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19550, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19553, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20366, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 20655, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22249, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 23444, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "clear_gauntlet",
+    "title": "Finish a Gauntlet run",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 80,
+    "impactWeight": 85,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_song_of_the_elves"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "VARP", "varpId": 2353, "minValue": 1},
+        {"type": "VARP", "varpId": 2354, "minValue": 1},
+        {"type": "ITEM_OWNED", "itemId": 23859, "quantity": 1},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 25862, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25865, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25867, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25884, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25886, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25888, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25890, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25892, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25894, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25896, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33021, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Learn the regular Gauntlet and defeat Hunllef to open the Corrupted Gauntlet.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "VARP", "varpId": 2353, "minValue": 1},
+            {"type": "VARP", "varpId": 2354, "minValue": 1},
+            {"type": "ITEM_OWNED", "itemId": 23859, "quantity": 1},
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 25862, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25865, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25867, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25884, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25886, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25888, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25890, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25892, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25894, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25896, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33021, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "unlock_bowfa",
+    "title": "Make a Bow of faerdhinen",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 1800,
+    "impactWeight": 100,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "clear_gauntlet"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 25862, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25865, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25867, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25884, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25886, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25888, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25890, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25892, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25894, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 25896, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33021, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Run the Corrupted Gauntlet for an enhanced weapon seed and crystal shards. Craft the bow at a singing bowl.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 25862, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25865, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25867, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25884, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25886, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25888, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25890, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25892, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25894, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25896, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33021, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "gather_zulrah_blowpipe",
+    "title": "Get Zulrah's tanzanite fang",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 360,
+    "impactWeight": 93,
+    "prerequisites": {"type": "QUEST", "quest": "REGICIDE", "state": "IN_PROGRESS"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 12922, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 12924, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 12926, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28687, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28688, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Farm Zulrah at Zul-Andra for a tanzanite fang. Use a chisel at 53 Fletching to make the blowpipe.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12922, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12924, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12926, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28687, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28688, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "gather_zulrah_magic_fang",
+    "title": "Get Zulrah's magic fang",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 360,
+    "impactWeight": 90,
+    "prerequisites": {"type": "QUEST", "quest": "REGICIDE", "state": "IN_PROGRESS"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 12932, "quantity": 1},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12899, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12900, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22292, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22294, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33314, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33316, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33318, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33320, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12902, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12904, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Return to Zulrah for the magic fang. Attach it to a trident of the seas at 59 Crafting.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12932, "quantity": 1},
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12899, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 12900, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22292, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22294, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33314, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33316, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33318, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33320, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12902, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 12904, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "slayer_85",
+    "title": "Reach 85 Slayer for abyssal demons",
+    "category": "SKILL",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 2200,
+    "impactWeight": 95,
+    "completion": {"type": "SKILL", "skill": "SLAYER", "level": 85},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Build a task list around useful drops and train to 85 Slayer.",
+        "skill": "SLAYER",
+        "targetLevel": 85
+      }
+    ]
+  },
+  {
+    "id": "gather_abyssal_whip",
+    "title": "Get an abyssal whip",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 240,
+    "impactWeight": 93,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_85"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 4151, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 12773, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 12774, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 12006, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 26484, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 26482, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Fight abyssal demons for the whip, or use the Abyssal Sire if you have a suitable task.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 4151, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12773, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12774, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12006, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26484, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 26482, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "slayer_87",
+    "title": "Reach 87 Slayer for cave kraken",
+    "category": "SKILL",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 600,
+    "impactWeight": 91,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_85"},
+    "completion": {"type": "SKILL", "skill": "SLAYER", "level": 87},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Train to 87 Slayer, then ask an eligible master for cave kraken.",
+        "skill": "SLAYER",
+        "targetLevel": 87
+      }
+    ]
+  },
+  {
+    "id": "gather_trident",
+    "title": "Get a trident of the seas",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 120,
+    "impactWeight": 96,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_87"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11905, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11907, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11908, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22288, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22290, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33322, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33323, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33326, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33328, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33434, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12899, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12900, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22292, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22294, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33314, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33316, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33318, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33320, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 22323, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22481, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25731, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25733, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 27275, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27277, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Kill ordinary cave kraken on assignment for an uncharged trident, or fight the Kraken boss for a charged one.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11905, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11907, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11908, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22288, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22290, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33322, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33323, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33326, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33328, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33434, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12899, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 12900, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22292, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22294, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33314, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33316, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33318, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33320, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 22323, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22481, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25731, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25733, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 27275, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27277, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "slayer_93",
+    "title": "Reach 93 Slayer for smoke devils",
+    "category": "SKILL",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 1800,
+    "impactWeight": 91,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_87"},
+    "completion": {"type": "SKILL", "skill": "SLAYER", "level": 93},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Build up to 93 Slayer for smoke devil assignments.",
+        "skill": "SLAYER",
+        "targetLevel": 93
+      }
+    ]
+  },
+  {
+    "id": "gather_occult_necklace",
+    "title": "Get an occult necklace",
+    "category": "GATHER",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 150,
+    "impactWeight": 93,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_93"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 12002, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 19720, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Kill smoke devils or the Thermonuclear Smoke Devil on task for an occult necklace.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 12002, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 19720, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "slayer_95_hydra",
+    "title": "Reach 95 Slayer for Alchemical Hydra",
+    "category": "SKILL",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 1000,
+    "impactWeight": 92,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_93"},
+    "completion": {"type": "SKILL", "skill": "SLAYER", "level": 95},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach 95 Slayer and use Konar for a Hydra assignment at Mount Karuulm.",
+        "skill": "SLAYER",
+        "targetLevel": 95
+      }
+    ]
+  },
+  {
+    "id": "quest_dragon_slayer_ii",
+    "title": "Unlock Vorkath and the Myths' Guild",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 210,
+    "impactWeight": 98,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_legends"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_dream_mentor"},
+        {"type": "QUEST", "quest": "ANIMAL_MAGNETISM", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "GHOSTS_AHOY", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "BONE_VOYAGE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "CLIENT_OF_KOUREND", "state": "FINISHED"},
+        {"type": "VARP", "varpId": 101, "minValue": 200},
+        {"type": "SKILL", "skill": "MAGIC", "level": 75},
+        {"type": "SKILL", "skill": "SMITHING", "level": 70},
+        {"type": "SKILL", "skill": "MINING", "level": 68},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 62},
+        {"type": "SKILL", "skill": "AGILITY", "level": 60},
+        {"type": "SKILL", "skill": "THIEVING", "level": 60},
+        {"type": "SKILL", "skill": "CONSTRUCTION", "level": 50},
+        {"type": "SKILL", "skill": "HITPOINTS", "level": 50}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "A_TAIL_OF_TWO_CATS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DRAGON_SLAYER_II", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Learn barbarian firemaking from Otto so you can enter the Ancient Cavern for the quest.",
+        "completion": {"type": "VARBIT", "varbitId": 3759, "minValue": 3}
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Locate Bob and investigate his past with a catspeak amulet.",
+        "quest": "A_TAIL_OF_TWO_CATS"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Build the dragon key and finish the journey to Lithkren.",
+        "quest": "DRAGON_SLAYER_II"
+      }
+    ]
+  },
+  {
+    "id": "unlock_avas_assembler",
+    "title": "Upgrade Ava's device to an assembler",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 150,
+    "impactWeight": 93,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_dragon_slayer_ii"},
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 21914, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 22109, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 24222, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 27359, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 27374, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 27376, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28828, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28947, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28949, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28951, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28953, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28955, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28957, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33528, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33530, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33524, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 33526, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Get Vorkath's head and bring it with 75 mithril arrows and an accumulator or 4,999 coins to Ava.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 21914, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22109, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24222, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27359, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27374, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27376, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28828, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28947, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28949, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28951, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28953, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28955, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28957, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33528, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33530, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33524, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33526, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "quest_a_kingdom_divided",
+    "title": "Unlock Arceuus combat spells and thralls",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 165,
+    "impactWeight": 93,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_kourend_connections"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 54},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 50},
+        {"type": "SKILL", "skill": "MINING", "level": 42},
+        {"type": "SKILL", "skill": "THIEVING", "level": 52},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 52},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 38},
+        {"type": "SKILL", "skill": "MAGIC", "level": 35},
+        {"type": "SKILL", "skill": "STRENGTH", "level": 16}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_ASCENT_OF_ARCEUUS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_FORSAKEN_TOWER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TALE_OF_THE_RIGHTEOUS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "A_KINGDOM_DIVIDED", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Investigate the disruptions in Arceuus.",
+        "quest": "THE_ASCENT_OF_ARCEUUS"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Recover the Wintertodt's power source for Lovakengj.",
+        "quest": "THE_FORSAKEN_TOWER"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Follow Phileas around the Shayzien encampment.",
+        "quest": "TALE_OF_THE_RIGHTEOUS"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Investigate the council and finish the Kourend storyline.",
+        "quest": "A_KINGDOM_DIVIDED"
+      }
+    ]
+  },
+  {
+    "id": "quest_beneath_cursed_sands",
+    "title": "Open the Tombs of Amascut",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 115,
+    "impactWeight": 94,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_icthlarins_little_helper"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 62},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 55},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 55}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "PRINCE_ALI_RESCUE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "CONTACT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "BENEATH_CURSED_SANDS", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Help free Prince Ali from his captors near the Al Kharid gate.",
+        "quest": "PRINCE_ALI_RESCUE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Help the high priest of Sophanem and navigate the tunnels under the city.",
+        "quest": "CONTACT"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Work with Maisa to regain access to the necropolis and open the raid.",
+        "quest": "BENEATH_CURSED_SANDS"
+      }
+    ]
+  },
+  {
+    "id": "quest_into_the_tombs",
+    "title": "Finish the Tombs of Amascut introduction",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 100,
+    "impactWeight": 91,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_beneath_cursed_sands"},
+    "completion": {"type": "QUEST", "quest": "INTO_THE_TOMBS", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Clear the raid on Entry Mode or above and finish the follow-up conversations.",
+        "quest": "INTO_THE_TOMBS"
+      }
+    ]
+  },
+  {
+    "id": "quest_secrets_of_the_north",
+    "title": "Unlock the Phantom Muspah",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 160,
+    "impactWeight": 88,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_making_friends_with_my_arm"},
+        {"type": "QUEST", "quest": "DESERT_TREASURE_I", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "WANTED", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "ENTER_THE_ABYSS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "FIGHT_ARENA", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 69},
+        {"type": "SKILL", "skill": "THIEVING", "level": 64},
+        {"type": "SKILL", "skill": "HUNTER", "level": 56},
+        {"type": "SKILL", "skill": "SMITHING", "level": 65},
+        {"type": "SKILL", "skill": "FLETCHING", "level": 50},
+        {"type": "SKILL", "skill": "RUNECRAFT", "level": 50}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "HAZEEL_CULT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DORICS_QUEST", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "CURSE_OF_THE_EMPTY_LORD", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DEVIOUS_MINDS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_GENERALS_SHADOW", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "SECRETS_OF_THE_NORTH", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {"type": "DO_QUEST", "description": "Investigate the cult under East Ardougne.", "quest": "HAZEEL_CULT"},
+      {"type": "DO_QUEST", "description": "Bring Doric the low-level ores he needs.", "quest": "DORICS_QUEST"},
+      {
+        "type": "DO_QUEST",
+        "description": "Trace the ghostly robes through the desert and Wilderness.",
+        "quest": "CURSE_OF_THE_EMPTY_LORD"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Help the monk near the Paterdomus crossing.",
+        "quest": "DEVIOUS_MINDS"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Use the ghostly equipment to investigate General Khazard.",
+        "quest": "THE_GENERALS_SHADOW"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Follow the clues to Weiss and investigate Ghorrock Dungeon.",
+        "quest": "SECRETS_OF_THE_NORTH"
+      }
+    ]
+  },
+  {
+    "id": "quest_desert_treasure_ii",
+    "title": "Finish the Fallen Empire story",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 360,
+    "impactWeight": 98,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "DESERT_TREASURE_I", "state": "FINISHED"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_secrets_of_the_north"},
+        {"type": "QUEST", "quest": "TEMPLE_OF_THE_EYE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "BELOW_ICE_MOUNTAIN", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "MAGIC", "level": 75},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 75},
+        {"type": "SKILL", "skill": "THIEVING", "level": 70},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 62},
+        {"type": "SKILL", "skill": "RUNECRAFT", "level": 60},
+        {"type": "SKILL", "skill": "CONSTRUCTION", "level": 60},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 50},
+        {"type": "SKILL", "skill": "PRAYER", "level": 43},
+        {"type": "SKILL", "skill": "FARMING", "level": 20}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "ENAKHRAS_LAMENT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_GARDEN_OF_DEATH", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "HIS_FAITHFUL_SERVANTS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DESERT_TREASURE_II__THE_FALLEN_EMPIRE", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Explore the temple under the quarry and resolve the curse.",
+        "quest": "ENAKHRAS_LAMENT"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Decipher the tablets found around the abandoned gardens.",
+        "quest": "THE_GARDEN_OF_DEATH"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Speak to the strange old man and open the Barrows chest after defeating all six brothers.",
+        "quest": "HIS_FAITHFUL_SERVANTS"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Prepare supplies for the four encounters and investigate the ancient vault.",
+        "quest": "DESERT_TREASURE_II__THE_FALLEN_EMPIRE"
+      }
+    ]
+  },
+  {
+    "id": "quest_while_guthix_sleeps",
+    "title": "Open the Ancient Guthixian Temple",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 200,
+    "impactWeight": 94,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_defender_of_varrock"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_path_of_glouphrie"},
+        {"type": "QUEST", "quest": "FIGHT_ARENA", "state": "FINISHED"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_dream_mentor"},
+        {"type": "QUEST", "quest": "TEMPLE_OF_THE_EYE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "A_TAIL_OF_TWO_CATS", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "NATURE_SPIRIT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "WANTED", "state": "FINISHED"},
+        {"type": "VARP", "varpId": 101, "minValue": 180},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 31},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 99}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 32},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 98}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 33},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 97}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 34},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 96}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 35},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 95}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 36},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 94}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 37},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 93}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 38},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 92}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 39},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 91}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 40},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 90}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 41},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 89}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 42},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 88}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 43},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 87}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 44},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 86}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 45},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 85}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 46},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 84}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 47},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 83}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 48},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 82}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 49},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 81}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 50},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 80}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 51},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 79}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 52},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 78}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 53},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 77}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 54},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 76}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 55},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 75}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 56},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 74}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 57},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 73}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 58},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 72}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 59},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 71}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 60},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 70}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 61},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 69}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 62},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 68}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 63},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 67}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 64},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 66}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 65},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 65}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 66},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 64}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 67},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 63}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 68},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 62}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 69},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 61}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 70},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 60}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 71},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 59}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 72},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 58}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 73},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 57}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 74},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 56}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 75},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 55}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 76},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 54}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 77},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 53}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 78},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 52}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 79},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 51}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 80},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 50}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 81},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 49}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 82},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 48}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 83},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 47}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 84},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 46}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 85},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 45}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 86},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 44}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 87},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 43}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 88},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 42}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 89},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 41}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 90},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 40}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 91},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 39}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 92},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 38}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 93},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 37}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 94},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 36}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 95},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 35}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 96},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 34}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 97},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 33}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 98},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 32}
+              ]
+            },
+            {
+              "type": "ALL_OF",
+              "conditions": [
+                {"type": "SKILL", "skill": "ATTACK", "level": 99},
+                {"type": "SKILL", "skill": "STRENGTH", "level": 31}
+              ]
+            },
+            {"type": "SKILL", "skill": "ATTACK", "level": 99},
+            {"type": "SKILL", "skill": "STRENGTH", "level": 99}
+          ]
+        },
+        {"type": "SKILL", "skill": "THIEVING", "level": 72},
+        {"type": "SKILL", "skill": "MAGIC", "level": 67},
+        {"type": "SKILL", "skill": "AGILITY", "level": 66},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 65},
+        {"type": "SKILL", "skill": "FARMING", "level": 65},
+        {"type": "SKILL", "skill": "HUNTER", "level": 62}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_HAND_IN_THE_SAND", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "WHILE_GUTHIX_SLEEPS", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Investigate Bert's discovery in Yanille.",
+        "quest": "THE_HAND_IN_THE_SAND"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Tell Juna a story and open access to the Tears of Guthix.",
+        "quest": "TEARS_OF_GUTHIX"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Follow the hunt for Lucien and finish the expedition beneath the temple.",
+        "quest": "WHILE_GUTHIX_SLEEPS"
+      }
+    ]
+  },
+  {
+    "id": "quest_a_night_at_the_theatre",
+    "title": "Complete the Theatre of Blood story",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 100,
+    "impactWeight": 89,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_a_taste_of_hope"},
+    "completion": {"type": "QUEST", "quest": "A_NIGHT_AT_THE_THEATRE", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Speak to the Mysterious Stranger and complete the Theatre's Entry Mode and quest wrap-up.",
+        "quest": "A_NIGHT_AT_THE_THEATRE"
+      }
+    ]
+  },
+  {
+    "id": "unlock_quest_cape",
+    "title": "Claim the quest point cape",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 1200,
+    "impactWeight": 100,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_desert_treasure_ii"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_while_guthix_sleeps"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_a_night_at_the_theatre"}
+      ]
+    },
+    "completion": {
+      "type": "ANY_OF",
+      "conditions": [
+        {"type": "ITEM_OWNED", "itemId": 9813, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 13068, "quantity": 1}
+      ]
+    },
+    "recommendedItems": [{"itemId": 995, "quantity": 99000, "label": "Coins"}],
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Use the quest list to finish any outstanding quests, then buy the cape from the Wise Old Man in Draynor.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 9813, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13068, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "diary_lumbridge_elite",
+    "title": "Claim the Lumbridge elite diary reward",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 170,
+    "impactWeight": 95,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "diary_lumbridge_hard"},
+        {"type": "TASK_COMPLETED", "taskId": "unlock_quest_cape"},
+        {"type": "QUEST", "quest": "DEATH_TO_THE_DORGESHUUN", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TEMPLE_OF_IKOV", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 70},
+        {"type": "SKILL", "skill": "RANGED", "level": 70},
+        {"type": "SKILL", "skill": "RUNECRAFT", "level": 76},
+        {"type": "SKILL", "skill": "SMITHING", "level": 88},
+        {"type": "SKILL", "skill": "STRENGTH", "level": 70},
+        {"type": "SKILL", "skill": "THIEVING", "level": 78},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 75}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 4538, "minValue": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Complete Lumbridge & Draynor Elite to remove the fairy ring staff requirement.",
+        "completion": {"type": "VARBIT", "varbitId": 4498, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Hatius Cosaintus to collect the elite reward.",
+        "npcIds": [16804],
+        "worldPoint": {"x": 3235, "y": 3213, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 4538, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "diary_fremennik_elite",
+    "title": "Claim the Fremennik elite diary reward",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 195,
+    "impactWeight": 92,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_fremennik_isles"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_lunar_diplomacy"},
+        {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 80},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 80},
+        {"type": "SKILL", "skill": "HITPOINTS", "level": 70},
+        {"type": "SKILL", "skill": "RANGED", "level": 70},
+        {"type": "SKILL", "skill": "RUNECRAFT", "level": 82},
+        {"type": "SKILL", "skill": "SLAYER", "level": 83},
+        {"type": "SKILL", "skill": "STRENGTH", "level": 70},
+        {"type": "SKILL", "skill": "PRAYER", "level": 43}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 4534, "minValue": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Finish Fremennik diary tiers through Elite and claim the noted Dagannoth Kings bones perk.",
+        "completion": {"type": "VARBIT", "varbitId": 4494, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Thorodin to collect the elite reward.",
+        "npcIds": [5526],
+        "worldPoint": {"x": 2658, "y": 3627, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 4534, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "diary_kourend_elite",
+    "title": "Claim the Kourend elite diary reward",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 180,
+    "impactWeight": 93,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "diary_kourend_easy"},
+        {"type": "TASK_COMPLETED", "taskId": "slayer_95_hydra"},
+        {"type": "SKILL", "skill": "COOKING", "level": 84},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 38},
+        {"type": "SKILL", "skill": "FARMING", "level": 85},
+        {"type": "SKILL", "skill": "FISHING", "level": 82},
+        {"type": "SKILL", "skill": "FLETCHING", "level": 40},
+        {"type": "SKILL", "skill": "MAGIC", "level": 90},
+        {"type": "SKILL", "skill": "MINING", "level": 38},
+        {"type": "SKILL", "skill": "RUNECRAFT", "level": 77},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 90}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 7932, "minValue": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Finish Kourend & Kebos Medium through Elite, including a Hydra kill and the high-level skilling tasks.",
+        "completion": {"type": "VARBIT", "varbitId": 7928, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Elise to collect the elite reward.",
+        "npcIds": [8538],
+        "worldPoint": {"x": 1647, "y": 3665, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 7932, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "prepare_endgame_raids",
+    "title": "Build an endgame raid kit",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 300,
+    "impactWeight": 100,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "unlock_quest_cape"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_into_the_tombs"}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "unlock_quest_cape"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 25862, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25865, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25867, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25884, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25886, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25888, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25890, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25892, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25894, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25896, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33021, "quantity": 1}
+              ]
+            },
+            {"type": "ITEM_OWNED", "itemId": 20997, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11905, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11907, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11908, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22288, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22290, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33322, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33323, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33326, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33328, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33434, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 12899, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 12900, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22292, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22294, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33314, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33316, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33318, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 33320, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 22323, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 22481, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25731, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25733, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 27275, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27277, "quantity": 1}
+              ]
+            }
+          ]
+        },
+        {"type": "SKILL", "skill": "HERBLORE", "level": 78},
+        {"type": "SKILL", "skill": "PRAYER", "level": 77}
+      ]
+    },
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach the higher raid potion tier for Chambers of Xeric.",
+        "skill": "HERBLORE",
+        "targetLevel": 78
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach 77 Prayer so Rigour and Augury are usable once unlocked.",
+        "skill": "PRAYER",
+        "targetLevel": 77
+      },
+      {
+        "type": "NOTE",
+        "description": "Set up melee, ranged and magic switches and take them into raids. Bring a Bow of faerdhinen or twisted bow, plus a powered staff.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {"type": "ITEM_OWNED", "itemId": 25862, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25865, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25867, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25884, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25886, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25888, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25890, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25892, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25894, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25896, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33021, "quantity": 1}
+                  ]
+                },
+                {"type": "ITEM_OWNED", "itemId": 20997, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {"type": "ITEM_OWNED", "itemId": 11905, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 11907, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 11908, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 22288, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 22290, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33322, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33323, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33326, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33328, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33434, "quantity": 1}
+                  ]
+                },
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {"type": "ITEM_OWNED", "itemId": 12899, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 12900, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 22292, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 22294, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33314, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33316, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33318, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 33320, "quantity": 1}
+                  ]
+                },
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {"type": "ITEM_OWNED", "itemId": 22323, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 22481, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25731, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 25733, "quantity": 1}
+                  ]
+                },
+                {
+                  "type": "ANY_OF",
+                  "conditions": [
+                    {"type": "ITEM_OWNED", "itemId": 27275, "quantity": 1},
+                    {"type": "ITEM_OWNED", "itemId": 27277, "quantity": 1}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

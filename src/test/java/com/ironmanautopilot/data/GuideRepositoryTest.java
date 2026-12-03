@@ -6,16 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.ironmanautopilot.model.AllOfRequirement;
 import com.ironmanautopilot.model.AnyOfRequirement;
 import com.ironmanautopilot.model.ChapterDefinition;
+import com.ironmanautopilot.model.ItemQuantityRequirement;
 import com.ironmanautopilot.model.QuestRequirement;
 import com.ironmanautopilot.model.Requirement;
+import com.ironmanautopilot.model.RequirementType;
 import com.ironmanautopilot.model.RouteDefinition;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
+import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskCompletedRequirement;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
@@ -26,6 +28,8 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,30 +48,113 @@ public final class GuideRepositoryTest {
     private static final String MANIFEST_PATH = "data/manifest.json";
     private static final String TASK_FILE = "tasks/test.json";
     private static final String MINIMAL_TASK = "{\"id\":\"test\",\"title\":\"Test\",\"category\":\"QUEST\",";
+    private static final String BRUHSAILER_ROUTE = "bruhsailer";
+    private static final int MIN_CATALOG_TASKS = 100;
+    private static final int MIN_STANDALONE_TASKS = 20;
 
     @Test
-    void loadFromClasspath_bundledManifest_loadsOrderedSeedRoute() {
-        Gson baseGson = new GsonBuilder().create();
-
-        GuideCatalog catalog = GuideRepository.loadFromClasspath(baseGson);
-
-        List<String> expectedTaskIds = List.of("quest_waterfall", "unlock_ardougne_cloak_1", "unlock_fairy_rings");
-        RouteDefinition route = catalog.findRoute("bruhsailer-ch1").orElseThrow();
-        QuestRequirement waterfall = (QuestRequirement) catalog.getTask("quest_waterfall").getCompletion();
-        StepDefinition claimCloak = catalog.getTask("unlock_ardougne_cloak_1").getSteps().get(2);
+    void loadFromClasspath_bundledManifest_loadsAllNineSections() {
+        GuideCatalog catalog = bundledCatalog();
+        RouteDefinition route = catalog.findRoute(BRUHSAILER_ROUTE).orElseThrow();
+        GuideValidationResult validation = GuideValidator.validate(catalog.getAllTasks(), catalog.getAllRoutes());
 
         assertEquals(List.of(route), catalog.getAllRoutes());
-        assertEquals(expectedTaskIds, route.getOrderedTaskIds());
-        assertEquals(
-            expectedTaskIds,
-            catalog.getAllTasks().stream().map(TaskDefinition::getId).collect(Collectors.toList()));
+        assertEquals("BRUHsailer Ironman Guide", route.getName());
+        assertEquals("Inspired by the BRUHsailer Ironman Progression Guide", route.getSource());
+        assertEquals(List.of("ch1-1", "ch1-2", "ch1-3", "ch1-4", "ch2-1", "ch2-2", "ch2-3", "ch3-1", "ch3-2"),
+            route.getChapters().stream().map(ChapterDefinition::getId).collect(Collectors.toList()));
+        assertEquals(List.of(
+            "1.1 Early Setup & Wintertodt",
+            "1.2 Fishing, Thieving & Graceful",
+            "1.3 Birdhouses & Transportation",
+            "1.4 62 Farming, Desert Treasure & Staves",
+            "2.1 Quests, Combat & Miscellania",
+            "2.2 Prayer, Diaries & Sepulchre",
+            "2.3 Song of the Elves & Grandmaster Prep",
+            "3.1 Slayer & The Red Prison",
+            "3.2 Quest Cape & Endgame PvM"),
+            route.getChapters().stream().map(ChapterDefinition::getTitle).collect(Collectors.toList()));
+        assertTrue(route.getChapters().stream().allMatch(chapter -> !chapter.getTaskIds().isEmpty()));
+        assertTrue(catalog.getAllTasks().size() >= MIN_CATALOG_TASKS);
+        assertTrue(validation.isValid(), () -> String.join("\n", validation.getErrors()));
+    }
+
+    @Test
+    void loadFromClasspath_bundledManifest_preservesSeedTaskTracking() {
+        GuideCatalog catalog = bundledCatalog();
+        RouteDefinition route = catalog.findRoute(BRUHSAILER_ROUTE).orElseThrow();
+        List<String> orderedTasks = route.getOrderedTaskIds();
+        QuestRequirement waterfall = (QuestRequirement) catalog.getTask("quest_waterfall").getCompletion();
+        StepDefinition claimCloak = catalog.getTask("unlock_ardougne_cloak_1").getSteps().get(2);
+        VarbitRequirement fairyRings = (VarbitRequirement) catalog.getTask("unlock_fairy_rings").getCompletion();
+
+        assertTrue(orderedTasks.containsAll(List.of("quest_waterfall", "unlock_ardougne_cloak_1", "unlock_fairy_rings")));
+        assertTrue(orderedTasks.indexOf("quest_waterfall") < orderedTasks.indexOf("unlock_ardougne_cloak_1"));
+        assertTrue(orderedTasks.indexOf("unlock_ardougne_cloak_1") < orderedTasks.indexOf("unlock_fairy_rings"));
         assertEquals(Quest.WATERFALL_QUEST, waterfall.getQuest());
         assertEquals(QuestState.FINISHED, waterfall.getState());
         assertEquals(Set.of(NpcID.ARDY_TWOPINTS_DIARY), claimCloak.getNpcIds());
         assertEquals(Optional.of(new WorldLocation(2574, 3323, 0)), claimCloak.getWorldPoint());
-        assertEquals(
-            Set.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, VarbitID.ARDOUGNE_EASY_REWARD, VarbitID.FAIRY2_QUEENCURE_QUEST),
-            catalog.getReferencedVarbitIds());
+        assertEquals(VarbitID.FAIRY2_QUEENCURE_QUEST, fairyRings.getVarbitId());
+        assertTrue(catalog.getReferencedVarbitIds().containsAll(
+            Set.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, VarbitID.ARDOUGNE_EASY_REWARD, VarbitID.FAIRY2_QUEENCURE_QUEST)));
+    }
+
+    @Test
+    void loadFromClasspath_standaloneSuggestions_coverEveryTagAndCategory() {
+        GuideCatalog catalog = bundledCatalog();
+        Set<String> routeTasks = Set.copyOf(catalog.findRoute(BRUHSAILER_ROUTE).orElseThrow().getOrderedTaskIds());
+        List<TaskDefinition> standaloneTasks = catalog.getAllTasks().stream()
+            .filter(task -> !routeTasks.contains(task.getId()))
+            .collect(Collectors.toList());
+
+        assertTrue(standaloneTasks.size() >= MIN_STANDALONE_TASKS);
+        assertTagsAndCategories(catalog.getAllTasks());
+        assertTagsAndCategories(standaloneTasks);
+    }
+
+    @Test
+    void loadFromClasspath_routeDependencies_pointToEarlierRouteTasks() {
+        GuideCatalog catalog = bundledCatalog();
+        List<String> orderedTasks = catalog.findRoute(BRUHSAILER_ROUTE).orElseThrow().getOrderedTaskIds();
+        Map<String, Integer> positions = new HashMap<>();
+        for (int index = 0; index < orderedTasks.size(); index++) {
+            positions.put(orderedTasks.get(index), index);
+        }
+
+        for (String taskId : orderedTasks) {
+            TaskDefinition task = catalog.getTask(taskId);
+            Set<String> dependencies = GuideRequirements.roots(task)
+                .flatMap(requirement -> GuideRequirements.taskDependencies(requirement).stream())
+                .collect(Collectors.toSet());
+            assertTrue(dependencies.stream().allMatch(dependency ->
+                positions.containsKey(dependency) && positions.get(dependency) < positions.get(taskId)),
+                () -> taskId + " has dependencies outside its earlier route tasks: " + dependencies);
+            assertFalse(GuideRequirements.flatten(task.getCompletion()).stream()
+                .anyMatch(requirement -> requirement.getType() == RequirementType.MANUAL), taskId);
+        }
+    }
+
+    @Test
+    void loadFromClasspath_bundledTasks_haveActionableStepsAndValidIds() {
+        GuideCatalog catalog = bundledCatalog();
+
+        for (TaskDefinition task : catalog.getAllTasks()) {
+            String taskId = task.getId();
+            assertFalse(task.getTitle().isBlank(), taskId);
+            assertFalse(task.getSteps().isEmpty(), taskId);
+            assertTrue(task.getRecommendedItems().stream().allMatch(item -> item.getItemId() >= 0), taskId);
+            assertTrue(task.getSteps().stream().allMatch(step ->
+                !step.getDescription().isBlank()
+                    && step.getNpcIds().stream().allMatch(npcId -> npcId >= 0)
+                    && step.getObjectIds().stream().allMatch(objectId -> objectId >= 0)
+                    && step.getItems().stream().allMatch(item -> item.getItemId() >= 0)), taskId);
+            assertTrue(GuideRequirements.roots(task)
+                .flatMap(requirement -> GuideRequirements.flatten(requirement).stream())
+                .filter(ItemQuantityRequirement.class::isInstance)
+                .map(ItemQuantityRequirement.class::cast)
+                .allMatch(requirement -> requirement.getItemId() >= 0), taskId);
+        }
     }
 
     @Test
@@ -255,6 +342,17 @@ public final class GuideRepositoryTest {
 
     private static String manifest() {
         return "{\"taskFiles\":[\"" + TASK_FILE + "\"],\"routeFiles\":[]}";
+    }
+
+    private static GuideCatalog bundledCatalog() {
+        return GuideRepository.loadFromClasspath(new GsonBuilder().create());
+    }
+
+    private static void assertTagsAndCategories(List<TaskDefinition> tasks) {
+        assertEquals(EnumSet.allOf(TaskTag.class),
+            tasks.stream().flatMap(task -> task.getTags().stream()).collect(Collectors.toSet()));
+        assertEquals(EnumSet.allOf(TaskCategory.class),
+            tasks.stream().map(TaskDefinition::getCategory).collect(Collectors.toSet()));
     }
 
     private static ClassLoader resources(Map<String, String> files) {

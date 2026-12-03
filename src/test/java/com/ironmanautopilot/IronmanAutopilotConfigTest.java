@@ -1,12 +1,10 @@
 package com.ironmanautopilot;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.GsonBuilder;
 import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.data.GuideRepository;
-import com.ironmanautopilot.model.RouteDefinition;
-import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 final class IronmanAutopilotConfigTest {
@@ -15,8 +13,7 @@ final class IronmanAutopilotConfigTest {
         IronmanAutopilotConfig config = new IronmanAutopilotConfig() { };
         GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
 
-        Optional<RouteDefinition> route = catalog.findRoute(config.activeRouteId());
-
-        assertTrue(route.isPresent(), () -> "Missing bundled route '" + config.activeRouteId() + "'");
+        assertEquals("bruhsailer", config.activeRouteId());
+        assertEquals("BRUHsailer Ironman Guide", catalog.findRoute(config.activeRouteId()).orElseThrow().getName());
     }
 }

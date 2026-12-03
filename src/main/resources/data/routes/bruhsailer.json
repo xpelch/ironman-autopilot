@@ -1,0 +1,166 @@
+{
+  "id": "bruhsailer",
+  "name": "BRUHsailer Ironman Guide",
+  "source": "Inspired by the BRUHsailer Ironman Progression Guide",
+  "chapters": [
+    {
+      "id": "ch1-1",
+      "title": "1.1 Early Setup & Wintertodt",
+      "taskIds": [
+        "quest_cooks_assistant",
+        "lumbridge_starter_quests",
+        "quest_morytania_access",
+        "quest_waterfall",
+        "quest_early_combat_xp",
+        "quest_gnome_transport",
+        "quest_west_ardougne",
+        "unlock_ardougne_cloak_1",
+        "quest_druidic_ritual",
+        "wintertodt_85_firemaking"
+      ]
+    },
+    {
+      "id": "ch1-2",
+      "title": "1.2 Fishing, Thieving & Graceful",
+      "taskIds": [
+        "quest_early_fishing",
+        "fishing_58_tempoross",
+        "unlock_graceful",
+        "quest_cat_and_kourend",
+        "quest_kourend_connections",
+        "quest_temple_of_the_eye",
+        "unlock_rogues_outfit"
+      ]
+    },
+    {
+      "id": "ch1-3",
+      "title": "1.3 Birdhouses & Transportation",
+      "taskIds": [
+        "unlock_fossil_island_birdhouses",
+        "quest_fairytale_i",
+        "unlock_fairy_rings",
+        "diary_varrock_easy",
+        "diary_lumbridge_easy",
+        "quest_enlightened_journey",
+        "quest_ghosts_ahoy",
+        "quest_animal_magnetism",
+        "quest_cannon_and_troll_access"
+      ]
+    },
+    {
+      "id": "ch1-4",
+      "title": "1.4 62 Farming, Desert Treasure & Staves",
+      "taskIds": [
+        "quest_desert_training",
+        "quest_shadow_of_the_storm",
+        "quest_ikov_and_troll_romance",
+        "quest_underground_pass",
+        "quest_desert_treasure_i",
+        "diary_varrock_medium",
+        "farming_62_contracts",
+        "diary_kourend_easy",
+        "quest_icthlarins_little_helper"
+      ]
+    },
+    {
+      "id": "ch2-1",
+      "title": "2.1 Quests, Combat & Miscellania",
+      "taskIds": [
+        "quest_fremennik_trials",
+        "quest_fremennik_isles",
+        "quest_dragon_slayer_i",
+        "quest_heroes",
+        "quest_throne_of_miscellania",
+        "quest_monkey_madness_i",
+        "quest_legends_preparation",
+        "quest_legends",
+        "quest_recipe_for_disaster",
+        "unlock_dragon_defender",
+        "unlock_fighter_torso",
+        "quest_defender_of_varrock",
+        "unlock_zombie_axe",
+        "quest_path_of_glouphrie",
+        "unlock_warped_sceptre",
+        "quest_perilous_moons"
+      ]
+    },
+    {
+      "id": "ch2-2",
+      "title": "2.2 Prayer, Diaries & Sepulchre",
+      "taskIds": [
+        "quest_one_small_favour",
+        "quest_swan_song",
+        "quest_rum_deal_and_cabin_fever",
+        "unlock_piety",
+        "quest_darkness_of_hallowvale",
+        "quest_a_taste_of_hope",
+        "quest_sins_of_the_father",
+        "sepulchre_72_agility",
+        "diary_morytania_hard",
+        "diary_varrock_hard",
+        "diary_lumbridge_hard",
+        "diary_kandarin_hard",
+        "diary_falador_hard"
+      ]
+    },
+    {
+      "id": "ch2-3",
+      "title": "2.3 Song of the Elves & Grandmaster Prep",
+      "taskIds": [
+        "quest_lunar_diplomacy",
+        "quest_eadgars_ruse",
+        "quest_dream_mentor",
+        "quest_my_arms_big_adventure",
+        "quest_making_friends_with_my_arm",
+        "quest_regicide_and_roving_elves",
+        "quest_mournings_end",
+        "train_song_of_the_elves_skills",
+        "quest_song_of_the_elves",
+        "diary_ardougne_hard",
+        "diary_western_hard"
+      ]
+    },
+    {
+      "id": "ch3-1",
+      "title": "3.1 Slayer & The Red Prison",
+      "taskIds": [
+        "unlock_slayer_helmet",
+        "unlock_fire_cape",
+        "quest_mage_arena_ii",
+        "quest_monkey_madness_ii",
+        "gather_zenyte",
+        "clear_gauntlet",
+        "unlock_bowfa",
+        "gather_zulrah_blowpipe",
+        "gather_zulrah_magic_fang",
+        "slayer_85",
+        "gather_abyssal_whip",
+        "slayer_87",
+        "gather_trident",
+        "slayer_93",
+        "gather_occult_necklace",
+        "slayer_95_hydra"
+      ]
+    },
+    {
+      "id": "ch3-2",
+      "title": "3.2 Quest Cape & Endgame PvM",
+      "taskIds": [
+        "quest_dragon_slayer_ii",
+        "unlock_avas_assembler",
+        "quest_a_kingdom_divided",
+        "quest_beneath_cursed_sands",
+        "quest_into_the_tombs",
+        "quest_secrets_of_the_north",
+        "quest_desert_treasure_ii",
+        "quest_while_guthix_sleeps",
+        "quest_a_night_at_the_theatre",
+        "unlock_quest_cape",
+        "diary_lumbridge_elite",
+        "diary_fremennik_elite",
+        "diary_kourend_elite",
+        "prepare_endgame_raids"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1583 @@
+[
+  {
+    "id": "quest_cooks_assistant",
+    "title": "Help the Lumbridge cook",
+    "category": "QUEST",
+    "tags": ["QUICK_WIN", "ACTIVE"],
+    "estimatedMinutes": 8,
+    "impactWeight": 60,
+    "completion": {"type": "QUEST", "quest": "COOKS_ASSISTANT", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Use Quest Helper to collect the cook's ingredients in and around Lumbridge.",
+        "quest": "COOKS_ASSISTANT"
+      }
+    ]
+  },
+  {
+    "id": "lumbridge_starter_quests",
+    "title": "Follow the Lumbridge treasure trail",
+    "category": "QUEST",
+    "tags": ["QUICK_WIN", "ACTIVE"],
+    "estimatedMinutes": 20,
+    "impactWeight": 70,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "X_MARKS_THE_SPOT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "RUNE_MYSTERIES", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Work through Veos's clues and keep the experience lamp for a useful early skill.",
+        "quest": "X_MARKS_THE_SPOT"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Deliver the air talisman to unlock rune essence mine access.",
+        "quest": "RUNE_MYSTERIES"
+      }
+    ]
+  },
+  {
+    "id": "quest_morytania_access",
+    "title": "Open the road to Morytania",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 35,
+    "impactWeight": 82,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_RESTLESS_GHOST", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "PRIEST_IN_PERIL", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Get the ghostspeak amulet and resolve the haunting in Lumbridge.",
+        "quest": "THE_RESTLESS_GHOST"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Help Drezel at Paterdomus and open the gate into Morytania.",
+        "quest": "PRIEST_IN_PERIL"
+      }
+    ]
+  },
+  {
+    "id": "quest_waterfall",
+    "title": "Complete Waterfall Quest",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 25,
+    "impactWeight": 90,
+    "completion": {"type": "QUEST", "quest": "WATERFALL_QUEST", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Use Quest Helper to reach the Baxtorian Falls treasure and collect the melee experience.",
+        "quest": "WATERFALL_QUEST"
+      }
+    ]
+  },
+  {
+    "id": "quest_early_combat_xp",
+    "title": "Build early Hitpoints and Attack",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 40,
+    "impactWeight": 78,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "WITCHS_HOUSE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "FIGHT_ARENA", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Recover the ball from the witch's shed for an early Hitpoints boost.",
+        "quest": "WITCHS_HOUSE"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Rescue the prisoners south of Ardougne for Attack experience.",
+        "quest": "FIGHT_ARENA"
+      }
+    ]
+  },
+  {
+    "id": "quest_gnome_transport",
+    "title": "Open gnome spirit trees and gliders",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 65,
+    "impactWeight": 84,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TREE_GNOME_VILLAGE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_GRAND_TREE", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Recover the village orbs to gain access to spirit trees.",
+        "quest": "TREE_GNOME_VILLAGE"
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach 25 Agility for The Grand Tree.",
+        "skill": "AGILITY",
+        "targetLevel": 25
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Investigate the Grand Tree with Quest Helper and unlock gnome gliders.",
+        "quest": "THE_GRAND_TREE"
+      }
+    ]
+  },
+  {
+    "id": "quest_west_ardougne",
+    "title": "Gain access to West Ardougne",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 45,
+    "impactWeight": 77,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "PLAGUE_CITY", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "BIOHAZARD", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Enter West Ardougne and unlock Ardougne Teleport for later use.",
+        "quest": "PLAGUE_CITY"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Continue the investigation to gain regular entry to West Ardougne.",
+        "quest": "BIOHAZARD"
+      }
+    ]
+  },
+  {
+    "id": "unlock_ardougne_cloak_1",
+    "title": "Unlock Ardougne Cloak 1",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 30,
+    "impactWeight": 95,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_west_ardougne"},
+        {"type": "QUEST", "quest": "RUNE_MYSTERIES", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "THIEVING", "level": 5}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 4499, "minValue": 1},
+    "recommendedItems": [{"itemId": 995, "quantity": 500, "label": "Coins"}],
+    "steps": [
+      {
+        "type": "WITHDRAW_BANK",
+        "description": "Carry 500 coins for the Ardougne errands and fare.",
+        "items": [{"itemId": 995, "quantity": 500, "label": "Coins"}]
+      },
+      {
+        "type": "NOTE",
+        "description": "Use the Ardougne Easy checklist in Quest Helper and finish the local diary tasks.",
+        "completion": {"type": "VARBIT", "varbitId": 4458, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Two-pints to collect the easy reward.",
+        "npcIds": [5519],
+        "worldPoint": {"x": 2574, "y": 3323, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 4499, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "quest_druidic_ritual",
+    "title": "Set up Herblore and Construction",
+    "category": "QUEST",
+    "tags": ["QUICK_WIN", "ACTIVE"],
+    "estimatedMinutes": 35,
+    "impactWeight": 84,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "DRUIDIC_RITUAL", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DADDYS_HOME", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Bring four raw meats to the druids and finish the ritual to unlock Herblore.",
+        "quest": "DRUIDIC_RITUAL"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Repair Marlo's father's furniture and claim the starter player-owned house.",
+        "quest": "DADDYS_HOME"
+      }
+    ]
+  },
+  {
+    "id": "wintertodt_85_firemaking",
+    "title": "Train Firemaking at Wintertodt",
+    "category": "SKILL",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 420,
+    "impactWeight": 94,
+    "completion": {"type": "SKILL", "skill": "FIREMAKING", "level": 85},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Burn ordinary logs and then oak and willow logs to reach Wintertodt access.",
+        "skill": "FIREMAKING",
+        "targetLevel": 50
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Wear warm gear and play Wintertodt rounds until 85 Firemaking.",
+        "skill": "FIREMAKING",
+        "targetLevel": 85
+      }
+    ]
+  },
+  {
+    "id": "quest_early_fishing",
+    "title": "Unlock early Fishing experience",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 25,
+    "impactWeight": 77,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 30},
+        {"type": "SKILL", "skill": "FISHING", "level": 10}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "SEA_SLUG", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "FISHING_CONTEST", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Investigate the Fishing Platform to earn the Sea Slug Fishing reward.",
+        "quest": "SEA_SLUG"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Win the Hemenster contest to open the shortcut under White Wolf Mountain.",
+        "quest": "FISHING_CONTEST"
+      }
+    ]
+  },
+  {
+    "id": "fishing_58_tempoross",
+    "title": "Set up Barbarian Fishing and Tempoross",
+    "category": "SKILL",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 210,
+    "impactWeight": 85,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [{"type": "SKILL", "skill": "FISHING", "level": 58}, {"type": "VARP", "varpId": 2934, "minValue": 1}]
+    },
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Use fly fishing or Tempoross from 35 Fishing to reach 58 Fishing.",
+        "skill": "FISHING",
+        "targetLevel": 58
+      },
+      {
+        "type": "NOTE",
+        "description": "Finish a Tempoross round at the Ruins of Unkah. For leaping salmon, speak to Otto and bring 30 Agility and Strength.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "FISHING", "level": 58},
+            {"type": "VARP", "varpId": 2934, "minValue": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "unlock_graceful",
+    "title": "Collect Graceful and reach 55 Agility",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 570,
+    "impactWeight": 90,
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "AGILITY", "level": 55},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11850, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11851, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13579, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13580, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13591, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13592, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13603, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13604, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13615, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13616, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13627, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13628, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13667, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13668, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21061, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21063, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24743, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24745, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25069, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25071, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27444, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27446, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30045, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30047, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35039, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35041, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11852, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11853, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13581, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13582, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13593, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13594, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13605, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13606, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13617, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13618, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13629, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13630, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13669, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13670, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21064, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21066, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24746, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24748, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25072, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25074, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27447, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27449, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30048, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30050, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35042, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35044, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11854, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11855, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13583, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13584, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13595, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13596, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13607, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13608, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13619, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13620, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13631, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13632, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13671, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13672, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21067, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21069, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24749, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24751, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25075, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25077, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27450, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27452, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30051, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30053, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35045, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35047, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11856, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11857, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13585, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13586, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13597, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13598, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13609, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13610, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13621, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13622, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13633, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13634, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13673, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13674, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21070, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21072, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24752, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24754, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25078, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25080, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27453, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27455, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30054, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30056, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35048, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35050, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11858, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11859, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13587, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13588, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13599, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13600, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13611, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13612, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13623, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13624, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13635, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13636, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13675, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13676, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21073, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21075, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24755, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24757, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25081, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25083, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27456, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27458, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30057, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30059, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35051, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35053, "quantity": 1}
+          ]
+        },
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 11860, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 11861, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13589, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13590, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13601, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13602, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13613, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13614, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13625, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13626, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13637, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13638, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13677, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 13678, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21076, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21078, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24758, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24760, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25084, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 25086, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27459, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27461, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30060, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 30062, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35054, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 35056, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Train on suitable rooftops and collect marks until at least 55 Agility.",
+        "skill": "AGILITY",
+        "targetLevel": 55
+      },
+      {
+        "type": "NOTE",
+        "description": "Trade 260 marks of grace to Grace in the Rogues' Den for all six pieces.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "AGILITY", "level": 55},
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11850, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11851, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13579, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13580, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13591, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13592, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13603, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13604, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13615, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13616, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13627, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13628, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13667, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13668, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21061, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21063, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24743, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24745, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25069, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25071, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27444, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27446, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30045, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30047, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35039, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35041, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11852, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11853, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13581, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13582, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13593, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13594, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13605, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13606, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13617, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13618, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13629, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13630, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13669, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13670, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21064, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21066, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24746, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24748, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25072, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25074, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27447, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27449, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30048, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30050, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35042, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35044, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11854, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11855, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13583, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13584, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13595, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13596, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13607, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13608, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13619, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13620, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13631, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13632, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13671, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13672, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21067, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21069, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24749, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24751, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25075, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25077, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27450, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27452, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30051, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30053, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35045, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35047, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11856, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11857, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13585, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13586, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13597, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13598, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13609, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13610, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13621, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13622, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13633, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13634, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13673, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13674, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21070, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21072, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24752, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24754, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25078, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25080, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27453, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27455, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30054, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30056, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35048, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35050, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11858, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11859, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13587, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13588, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13599, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13600, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13611, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13612, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13623, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13624, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13635, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13636, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13675, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13676, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21073, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21075, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24755, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24757, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25081, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25083, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27456, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27458, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30057, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30059, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35051, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35053, "quantity": 1}
+              ]
+            },
+            {
+              "type": "ANY_OF",
+              "conditions": [
+                {"type": "ITEM_OWNED", "itemId": 11860, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 11861, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13589, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13590, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13601, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13602, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13613, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13614, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13625, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13626, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13637, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13638, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13677, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 13678, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21076, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 21078, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24758, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 24760, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25084, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 25086, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27459, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 27461, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30060, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 30062, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35054, "quantity": 1},
+                {"type": "ITEM_OWNED", "itemId": 35056, "quantity": 1}
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "quest_cat_and_kourend",
+    "title": "Adopt a cat and visit Kourend",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 40,
+    "impactWeight": 74,
+    "prerequisites": {"type": "QUEST", "quest": "X_MARKS_THE_SPOT", "state": "FINISHED"},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "GERTRUDES_CAT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "CLIENT_OF_KOUREND", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Help Gertrude find her cat and start raising the kitten for later quests.",
+        "quest": "GERTRUDES_CAT"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Deliver Veos's requests across Great Kourend.",
+        "quest": "CLIENT_OF_KOUREND"
+      }
+    ]
+  },
+  {
+    "id": "quest_kourend_connections",
+    "title": "Follow the Piscarilius and Hosidius leads",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 45,
+    "impactWeight": 68,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_cat_and_kourend"},
+        {"type": "SKILL", "skill": "THIEVING", "level": 20},
+        {"type": "SKILL", "skill": "AGILITY", "level": 18}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_QUEEN_OF_THIEVES", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_DEPTHS_OF_DESPAIR", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Follow the Piscarilius investigation to the Warrens.",
+        "quest": "THE_QUEEN_OF_THIEVES"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Find the lost Hosidius heir in the sand-crab caves.",
+        "quest": "THE_DEPTHS_OF_DESPAIR"
+      }
+    ]
+  },
+  {
+    "id": "quest_temple_of_the_eye",
+    "title": "Open Guardians of the Rift",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 70,
+    "impactWeight": 84,
+    "prerequisites": {"type": "QUEST", "quest": "RUNE_MYSTERIES", "state": "FINISHED"},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TEMPLE_OF_THE_EYE", "state": "FINISHED"},
+        {"type": "VARP", "varpId": 3397, "minValue": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Help the Mage of Zamorak prepare the scrying orb.",
+        "quest": "ENTER_THE_ABYSS"
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Craft air runes or use quest XP to reach 10 Runecraft.",
+        "skill": "RUNECRAFT",
+        "targetLevel": 10
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Follow the Temple of the Eye quest to learn the rift mechanics.",
+        "quest": "TEMPLE_OF_THE_EYE"
+      },
+      {
+        "type": "NOTE",
+        "description": "Complete a successful game of Guardians of the Rift.",
+        "completion": {"type": "VARP", "varpId": 3397, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "unlock_rogues_outfit",
+    "title": "Collect the Rogue outfit and reach 55 Thieving",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 180,
+    "impactWeight": 89,
+    "prerequisites": {"type": "SKILL", "skill": "AGILITY", "level": 50},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "THIEVING", "level": 55},
+        {"type": "ITEM_OWNED", "itemId": 5553, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 5554, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 5555, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 5556, "quantity": 1},
+        {"type": "ITEM_OWNED", "itemId": 5557, "quantity": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Train Thieving to 55. The maze itself opens at 50 Thieving and 50 Agility.",
+        "skill": "THIEVING",
+        "targetLevel": 55
+      },
+      {
+        "type": "NOTE",
+        "description": "Run the Rogues' Den maze for five equipment crates and select a different outfit piece from each.",
+        "completion": {
+          "type": "ALL_OF",
+          "conditions": [
+            {"type": "SKILL", "skill": "THIEVING", "level": 55},
+            {"type": "ITEM_OWNED", "itemId": 5553, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 5554, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 5555, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 5556, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 5557, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "unlock_fossil_island_birdhouses",
+    "title": "Open Fossil Island and start birdhouse runs",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 105,
+    "impactWeight": 92,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "DRUIDIC_RITUAL", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 10},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 10},
+        {"type": "SKILL", "skill": "THIEVING", "level": 25}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "BONE_VOYAGE", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "HUNTER", "level": 5}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Pass the Dig Site exams and unlock the museum's specimen cleaning activity.",
+        "quest": "THE_DIG_SITE"
+      },
+      {
+        "type": "NOTE",
+        "description": "Earn 100 museum kudos through the quiz, cleaned finds and quest stories.",
+        "completion": {"type": "VARBIT", "varbitId": 3637, "minValue": 100}
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Launch the museum expedition. At 5 Hunter, fit clockwork into log birdhouses and bait the four island spots.",
+        "quest": "BONE_VOYAGE"
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach 5 Hunter with the museum quiz or a few bird catches to use normal birdhouses.",
+        "skill": "HUNTER",
+        "targetLevel": 5
+      }
+    ]
+  },
+  {
+    "id": "quest_fairytale_i",
+    "title": "Open Zanaris and earn the magic secateurs",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 115,
+    "impactWeight": 83,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_morytania_access"},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 31},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 36}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "LOST_CITY", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "NATURE_SPIRIT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "FAIRYTALE_I__GROWING_PAINS", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Make a dramen staff to enter Zanaris from the Lumbridge Swamp shed.",
+        "quest": "LOST_CITY"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Help Filliman restore his grotto in Mort Myre Swamp.",
+        "quest": "NATURE_SPIRIT"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Use Quest Helper to gather your assigned ingredients and restore the secateurs.",
+        "quest": "FAIRYTALE_I__GROWING_PAINS"
+      }
+    ]
+  },
+  {
+    "id": "unlock_fairy_rings",
+    "title": "Unlock Fairy Rings",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 20,
+    "impactWeight": 100,
+    "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_fairytale_i"},
+    "completion": {"type": "VARBIT", "varbitId": 2326, "minValue": 40},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Start Fairytale II and investigate the queen's disappearance until the Fairy Godfather grants ring access.",
+        "completion": {"type": "VARBIT", "varbitId": 2326, "minValue": 40}
+      }
+    ]
+  },
+  {
+    "id": "diary_varrock_easy",
+    "title": "Claim the Varrock easy diary reward",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 35,
+    "impactWeight": 75,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "RUNE_MYSTERIES", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 13},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 8},
+        {"type": "SKILL", "skill": "FISHING", "level": 20},
+        {"type": "SKILL", "skill": "MINING", "level": 15},
+        {"type": "SKILL", "skill": "RUNECRAFT", "level": 9},
+        {"type": "SKILL", "skill": "THIEVING", "level": 5}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Use the Varrock Easy checklist and finish the city and Dig Site errands.",
+        "completion": {"type": "VARBIT", "varbitId": 4479, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Toby to collect the easy reward.",
+        "npcIds": [5525],
+        "worldPoint": {"x": 3225, "y": 3415, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 4519, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "diary_lumbridge_easy",
+    "title": "Claim the Lumbridge easy diary reward",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 35,
+    "impactWeight": 76,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_cooks_assistant"},
+        {"type": "QUEST", "quest": "RUNE_MYSTERIES", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 15},
+        {"type": "SKILL", "skill": "FISHING", "level": 15},
+        {"type": "SKILL", "skill": "MINING", "level": 15},
+        {"type": "SKILL", "skill": "RUNECRAFT", "level": 5},
+        {"type": "SKILL", "skill": "SLAYER", "level": 7},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 15}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 4535, "minValue": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Clear the Lumbridge & Draynor Easy checklist, including the swamp and water altar tasks.",
+        "completion": {"type": "VARBIT", "varbitId": 4495, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Hatius Cosaintus to collect the easy reward.",
+        "npcIds": [16804],
+        "worldPoint": {"x": 3235, "y": 3213, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 4535, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "quest_enlightened_journey",
+    "title": "Set up the balloon network",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 65,
+    "impactWeight": 75,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "VARP", "varpId": 101, "minValue": 20},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 20},
+        {"type": "SKILL", "skill": "FARMING", "level": 30},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 36}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "ENLIGHTENED_JOURNEY", "state": "FINISHED"},
+        {"type": "VARBIT", "varbitId": 2870, "minValue": 1}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Help Auguste launch his balloon from Entrana.",
+        "quest": "ENLIGHTENED_JOURNEY"
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach 60 Firemaking for the Tree Gnome Stronghold flight.",
+        "skill": "FIREMAKING",
+        "targetLevel": 60
+      },
+      {
+        "type": "NOTE",
+        "description": "Unlock the Tree Gnome Stronghold balloon route for Monkey Madness II.",
+        "completion": {"type": "VARBIT", "varbitId": 2870, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "quest_ghosts_ahoy",
+    "title": "Get the Ectophial teleport",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 50,
+    "impactWeight": 88,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_morytania_access"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 25},
+        {"type": "SKILL", "skill": "COOKING", "level": 20}
+      ]
+    },
+    "completion": {"type": "QUEST", "quest": "GHOSTS_AHOY", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Resolve Port Phasmatys's dispute and collect the Ectophial from Velorina.",
+        "quest": "GHOSTS_AHOY"
+      }
+    ]
+  },
+  {
+    "id": "quest_animal_magnetism",
+    "title": "Get Ava's ranged ammunition recovery",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 50,
+    "impactWeight": 89,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "quest_morytania_access"},
+        {"type": "SKILL", "skill": "SLAYER", "level": 18},
+        {"type": "SKILL", "skill": "CRAFTING", "level": 19},
+        {"type": "SKILL", "skill": "RANGED", "level": 30},
+        {"type": "SKILL", "skill": "WOODCUTTING", "level": 35}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "ANIMAL_MAGNETISM", "state": "FINISHED"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 10499, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21914, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22109, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24222, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27359, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27374, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27376, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28828, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28947, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28949, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28951, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28953, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28955, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28957, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33528, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33530, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33524, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33526, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Help Professor Oddenstein restore Ernest at Draynor Manor.",
+        "quest": "ERNEST_THE_CHICKEN"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Gather Ava's supplies and finish the device in Draynor Manor.",
+        "quest": "ANIMAL_MAGNETISM"
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach 50 Ranged to use Ava's accumulator.",
+        "skill": "RANGED",
+        "targetLevel": 50
+      },
+      {
+        "type": "NOTE",
+        "description": "Trade Ava an attractor and 75 steel arrows for an accumulator if you received the starter device.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 10499, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 21914, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 22109, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 24222, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27359, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27374, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 27376, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28828, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28947, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28949, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28951, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28953, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28955, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28957, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33528, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33530, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33524, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33526, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 28826, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "quest_cannon_and_troll_access",
+    "title": "Open the cannon shop and Troll Stronghold",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 65,
+    "impactWeight": 78,
+    "prerequisites": {"type": "SKILL", "skill": "AGILITY", "level": 15},
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "DWARF_CANNON", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DEATH_PLATEAU", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Repair the dwarf outpost's defences to unlock multicannon purchases.",
+        "quest": "DWARF_CANNON"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Find a path around the Death Plateau for the Burthorpe Guard.",
+        "quest": "DEATH_PLATEAU"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Use the mountain route to rescue the prisoners.",
+        "quest": "TROLL_STRONGHOLD"
+      }
+    ]
+  },
+  {
+    "id": "quest_desert_training",
+    "title": "Train through the Tourist Trap and the Feud",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 80,
+    "impactWeight": 78,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "FLETCHING", "level": 10},
+        {"type": "SKILL", "skill": "SMITHING", "level": 20},
+        {"type": "SKILL", "skill": "THIEVING", "level": 30}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_TOURIST_TRAP", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_FEUD", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Rescue Ana and use the experience reward on Agility or another needed skill.",
+        "quest": "THE_TOURIST_TRAP"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Finish the Pollnivneach dispute and unlock blackjacking.",
+        "quest": "THE_FEUD"
+      }
+    ]
+  },
+  {
+    "id": "quest_shadow_of_the_storm",
+    "title": "Finish the Uzer quest chain",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 80,
+    "impactWeight": 77,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "SKILL", "skill": "CRAFTING", "level": 30},
+        {"type": "SKILL", "skill": "THIEVING", "level": 25}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_GOLEM", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "DEMON_SLAYER", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "SHADOW_OF_THE_STORM", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Restore the golem at Uzer and recover what it needs from the ruins.",
+        "quest": "THE_GOLEM"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Recover Silverlight and stop Delrith in Varrock.",
+        "quest": "DEMON_SLAYER"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Return to Uzer with Silverlight and put the combat reward toward a useful skill.",
+        "quest": "SHADOW_OF_THE_STORM"
+      }
+    ]
+  },
+  {
+    "id": "quest_ikov_and_troll_romance",
+    "title": "Finish the Ikov and Troll Romance detours",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 70,
+    "impactWeight": 76,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "THIEVING", "level": 42},
+        {"type": "SKILL", "skill": "RANGED", "level": 40},
+        {"type": "SKILL", "skill": "AGILITY", "level": 28}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "TEMPLE_OF_IKOV", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TROLL_ROMANCE", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Navigate the temple and finish either side of the Staff of Armadyl dispute.",
+        "quest": "TEMPLE_OF_IKOV"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Help Ug and finish the Trollheim quest for its Agility reward.",
+        "quest": "TROLL_ROMANCE"
+      }
+    ]
+  },
+  {
+    "id": "quest_underground_pass",
+    "title": "Clear Underground Pass and secure Iban's staff",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 85,
+    "impactWeight": 88,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "BIOHAZARD", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "RANGED", "level": 25}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "UNDERGROUND_PASS", "state": "FINISHED"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 1409, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12658, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33330, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33332, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33333, "quantity": 1}
+          ]
+        }
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Cross the pass with Quest Helper. Bring spare food and ropes for failed obstacles.",
+        "quest": "UNDERGROUND_PASS"
+      },
+      {
+        "type": "NOTE",
+        "description": "Keep Iban's staff or upgrade it to hold more charges.",
+        "completion": {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "ITEM_OWNED", "itemId": 1409, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 12658, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33330, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33332, "quantity": 1},
+            {"type": "ITEM_OWNED", "itemId": 33333, "quantity": 1}
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "quest_desert_treasure_i",
+    "title": "Unlock Ancient Magicks and earn a god cape",
+    "category": "QUEST",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 170,
+    "impactWeight": 94,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "THE_DIG_SITE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TEMPLE_OF_IKOV", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_TOURIST_TRAP", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "PRIEST_IN_PERIL", "state": "FINISHED"},
+        {"type": "TASK_COMPLETED", "taskId": "quest_waterfall"},
+        {
+          "type": "ANY_OF",
+          "conditions": [
+            {"type": "QUEST", "quest": "PLAGUE_CITY", "state": "IN_PROGRESS"},
+            {"type": "SKILL", "skill": "SLAYER", "level": 10}
+          ]
+        },
+        {"type": "SKILL", "skill": "THIEVING", "level": 53},
+        {"type": "SKILL", "skill": "MAGIC", "level": 50},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 50}
+      ]
+    },
+    "completion": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "DESERT_TREASURE_I", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "MAGE_ARENA_I", "state": "FINISHED"}
+      ]
+    },
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Gather the four diamonds and reach the altar under the pyramid.",
+        "quest": "DESERT_TREASURE_I"
+      },
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Reach 60 Magic for Kolodion's duel.",
+        "skill": "MAGIC",
+        "targetLevel": 60
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Bring combat runes to Kolodion and collect a god cape after the duel.",
+        "quest": "MAGE_ARENA_I"
+      }
+    ]
+  },
+  {
+    "id": "diary_varrock_medium",
+    "title": "Upgrade the Varrock diary reward",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 95,
+    "impactWeight": 80,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "TASK_COMPLETED", "taskId": "diary_varrock_easy"},
+        {"type": "QUEST", "quest": "GERTRUDES_CAT", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "TREE_GNOME_VILLAGE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "THE_DIG_SITE", "state": "FINISHED"},
+        {"type": "QUEST", "quest": "ENLIGHTENED_JOURNEY", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "AGILITY", "level": 30},
+        {"type": "SKILL", "skill": "FARMING", "level": 30},
+        {"type": "SKILL", "skill": "FIREMAKING", "level": 40},
+        {"type": "SKILL", "skill": "MAGIC", "level": 25}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 4520, "minValue": 1},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Help Dr Fenkenstrain to open the Garden of Tranquillity quest.",
+        "quest": "CREATURE_OF_FENKENSTRAIN"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Restore the palace garden for the diary's white-tree task.",
+        "quest": "GARDEN_OF_TRANQUILLITY"
+      },
+      {
+        "type": "DO_QUEST",
+        "description": "Finish A Soul's Bane to reach the rift's reward room.",
+        "quest": "A_SOULS_BANE"
+      },
+      {
+        "type": "NOTE",
+        "description": "Finish Varrock Medium in Quest Helper, including the balloon route and garden tasks.",
+        "completion": {"type": "VARBIT", "varbitId": 4480, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Toby to collect the medium reward.",
+        "npcIds": [5525],
+        "worldPoint": {"x": 3225, "y": 3415, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 4520, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "farming_62_contracts",
+    "title": "Reach 62 Farming for boosted medium contracts",
+    "category": "SKILL",
+    "tags": ["AFK", "MILESTONE"],
+    "estimatedMinutes": 360,
+    "impactWeight": 90,
+    "completion": {"type": "SKILL", "skill": "FARMING", "level": 62},
+    "steps": [
+      {
+        "type": "SKILL_UNTIL",
+        "description": "Mix tree, fruit tree and herb runs to reach 62 Farming. Use a garden pie to reach 65 when taking a medium contract.",
+        "skill": "FARMING",
+        "targetLevel": 62
+      }
+    ]
+  },
+  {
+    "id": "diary_kourend_easy",
+    "title": "Claim the Kourend easy diary reward",
+    "category": "UNLOCK",
+    "tags": ["ACTIVE", "MILESTONE"],
+    "estimatedMinutes": 40,
+    "impactWeight": 76,
+    "prerequisites": {
+      "type": "ALL_OF",
+      "conditions": [
+        {"type": "QUEST", "quest": "DRUIDIC_RITUAL", "state": "FINISHED"},
+        {"type": "SKILL", "skill": "CONSTRUCTION", "level": 25},
+        {"type": "SKILL", "skill": "FISHING", "level": 20},
+        {"type": "SKILL", "skill": "HERBLORE", "level": 12},
+        {"type": "SKILL", "skill": "MINING", "level": 15},
+        {"type": "SKILL", "skill": "THIEVING", "level": 25}
+      ]
+    },
+    "completion": {"type": "VARBIT", "varbitId": 7929, "minValue": 1},
+    "steps": [
+      {
+        "type": "NOTE",
+        "description": "Complete the Kourend & Kebos Easy checklist, including a Hosidius house visit.",
+        "completion": {"type": "VARBIT", "varbitId": 7925, "minValue": 1}
+      },
+      {
+        "type": "TALK_TO_NPC",
+        "description": "Speak to Elise to collect the easy reward.",
+        "npcIds": [8538],
+        "worldPoint": {"x": 1647, "y": 3665, "plane": 0},
+        "completion": {"type": "VARBIT", "varbitId": 7929, "minValue": 1}
+      }
+    ]
+  },
+  {
+    "id": "quest_icthlarins_little_helper",
+    "title": "Open access to Sophanem",
+    "category": "QUEST",
+    "tags": ["ACTIVE"],
+    "estimatedMinutes": 50,
+    "impactWeight": 74,
+    "prerequisites": {"type": "QUEST", "quest": "GERTRUDES_CAT", "state": "FINISHED"},
+    "completion": {"type": "QUEST", "quest": "ICTHLARINS_LITTLE_HELPER", "state": "FINISHED"},
+    "steps": [
+      {
+        "type": "DO_QUEST",
+        "description": "Bring a cat or kitten to the desert wanderer and work through the Sophanem memories.",
+        "quest": "ICTHLARINS_LITTLE_HELPER"
+      }
+    ]
+  }
+]

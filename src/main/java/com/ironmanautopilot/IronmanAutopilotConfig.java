@@ -19,7 +19,7 @@ public interface IronmanAutopilotConfig extends Config {
         position = 0
     )
     default String activeRouteId() {
-        return "bruhsailer-ch1";
+        return "bruhsailer";
     }
 
     @ConfigItem(

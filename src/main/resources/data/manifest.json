@@ -1,4 +1,9 @@
 {
-  "taskFiles": ["tasks/early-tasks.json"],
-  "routeFiles": ["routes/bruhsailer-ch1.json"]
+  "taskFiles": [
+    "tasks/ch1-early-game.json",
+    "tasks/ch2-mid-game.json",
+    "tasks/ch3-late-game.json",
+    "tasks/suggestions-pack.json"
+  ],
+  "routeFiles": ["routes/bruhsailer.json"]
 }

@@ -39,8 +39,16 @@ import com.google.inject.Guice;
 import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.model.AllOfRequirement;
+import com.ironmanautopilot.model.ItemRequirement;
+import com.ironmanautopilot.model.QuestRequirement;
+import com.ironmanautopilot.model.SkillRequirement;
+import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
+import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.VarbitRequirement;
+import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.overlay.BankItemOverlay;
 import com.ironmanautopilot.overlay.StepHudOverlay;
 import com.ironmanautopilot.overlay.WorldStepOverlay;
@@ -71,6 +79,8 @@ import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.NPC;
+import net.runelite.api.Quest;
+import net.runelite.api.QuestState;
 import net.runelite.api.Scene;
 import net.runelite.api.Skill;
 import net.runelite.api.Tile;
@@ -122,6 +132,8 @@ final class IronmanAutopilotPluginLifecycleTest {
     private static final String WATERFALL_TITLE = "Complete Waterfall Quest";
     private static final String CLOAK_TITLE = "Unlock Ardougne Cloak 1";
     private static final String FAIRY_TITLE = "Unlock Fairy Rings";
+    private static final String TEST_ROUTE_ID = "bruhsailer";
+    private static final int FAIRY_RING_UNLOCK_PROGRESS = 40;
 
     private final IronmanAutopilotPlugin plugin = new IronmanAutopilotPlugin();
     private final LifecycleClient client = new LifecycleClient();
@@ -338,10 +350,7 @@ final class IronmanAutopilotPluginLifecycleTest {
         GuideCatalog catalog = GuideCatalog.of(List.of(initialTask, otherTask), List.of(
             route(initialRouteId, initialTask.getId()), route(otherRouteId, otherTask.getId())));
         client.gameState = GameState.LOGGED_IN;
-        try (MockedStatic<GuideRepository> repository = mockStatic(GuideRepository.class)) {
-            repository.when(() -> GuideRepository.loadFromClasspath(any(Gson.class))).thenReturn(catalog);
-            start();
-        }
+        start(catalog);
         clientThread.drain();
         AutopilotPanel panel = panel();
         AutopilotSnapshot initial = snapshot();
@@ -774,8 +783,50 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     private void start() {
-        plugin.startUp();
+        start(lifecycleCatalog());
+    }
+
+    private void start(GuideCatalog catalog) {
+        try (MockedStatic<GuideRepository> repository = mockStatic(GuideRepository.class)) {
+            repository.when(() -> GuideRepository.loadFromClasspath(any(Gson.class))).thenReturn(catalog);
+            plugin.startUp();
+        }
         eventBus.register(plugin);
+    }
+
+    private static GuideCatalog lifecycleCatalog() {
+        TaskDefinition waterfall = TaskDefinition.builder("quest_waterfall", WATERFALL_TITLE, TaskCategory.QUEST)
+            .completion(new QuestRequirement(Quest.WATERFALL_QUEST, QuestState.FINISHED))
+            .steps(List.of(StepDefinition.builder(StepType.DO_QUEST, "Follow Waterfall Quest")
+                .quest(Quest.WATERFALL_QUEST).build()))
+            .build();
+        ItemRequirement coins = new ItemRequirement(ItemID.COINS, DIARY_COINS, "Coins");
+        VarbitRequirement diaryReward = new VarbitRequirement(VarbitID.ARDOUGNE_EASY_REWARD, 1);
+        TaskDefinition cloak = TaskDefinition.builder(CLOAK_TASK, CLOAK_TITLE, TaskCategory.UNLOCK)
+            .prerequisites(new AllOfRequirement(List.of(
+                new QuestRequirement(Quest.BIOHAZARD, QuestState.FINISHED),
+                new QuestRequirement(Quest.RUNE_MYSTERIES, QuestState.FINISHED),
+                new SkillRequirement(Skill.THIEVING, 5))))
+            .completion(diaryReward)
+            .recommendedItems(List.of(coins))
+            .steps(List.of(
+                StepDefinition.builder(StepType.WITHDRAW_BANK, "Bring coins").items(List.of(coins)).build(),
+                StepDefinition.builder(StepType.NOTE, "Finish the diary tasks")
+                    .completion(new VarbitRequirement(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, 1)).build(),
+                StepDefinition.builder(StepType.TALK_TO_NPC, "Claim the cloak")
+                    .npcIds(List.of(NpcID.ARDY_TWOPINTS_DIARY))
+                    .worldPoint(new WorldLocation(
+                        CLOAK_DESTINATION.getX(), CLOAK_DESTINATION.getY(), CLOAK_DESTINATION.getPlane()))
+                    .build()))
+            .build();
+        TaskDefinition fairyRings = TaskDefinition.builder(FAIRY_TASK, FAIRY_TITLE, TaskCategory.UNLOCK)
+            .prerequisites(new QuestRequirement(Quest.FAIRYTALE_I__GROWING_PAINS, QuestState.FINISHED))
+            .completion(new VarbitRequirement(VarbitID.FAIRY2_QUEENCURE_QUEST, FAIRY_RING_UNLOCK_PROGRESS))
+            .steps(List.of(StepDefinition.builder(StepType.NOTE, "Ask the Fairy Godfather for access").build()))
+            .build();
+
+        return GuideCatalog.of(List.of(waterfall, cloak, fairyRings),
+            List.of(route(TEST_ROUTE_ID, waterfall.getId(), cloak.getId(), fairyRings.getId())));
     }
 
     private void stop() {

@@ -552,7 +552,7 @@ public final class AutopilotEngineTest {
     @CsvSource({
         "0, 0, unlock_ardougne_cloak_1, ACTIVE, 1",
         "1, 0, unlock_ardougne_cloak_1, ACTIVE, 2",
-        "1, 1, unlock_fairy_rings, COMPLETED, 0"
+        "1, 1, quest_druidic_ritual, COMPLETED, 0"
     })
     void evaluate_ardougneDiaryProgress_advancesToClaimStepBeforeCompletingTask(
         int diaryValue,
@@ -562,19 +562,24 @@ public final class AutopilotEngineTest {
         int expectedStepIndex) {
         String cloakTaskId = "unlock_ardougne_cloak_1";
         GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
+        RouteDefinition route = catalog.findRoute("bruhsailer").orElseThrow();
         AutopilotEngine engine = new AutopilotEngine(catalog, new RequirementEvaluator(catalog));
         AccountState state = AccountState.builder()
-            .questStates(Map.of(Quest.WATERFALL_QUEST, QuestState.FINISHED))
+            .skippedTaskIds(Set.copyOf(route.getOrderedTaskIds().subList(0, route.getOrderedTaskIds().indexOf(cloakTaskId))))
             .varbits(Map.of(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE, diaryValue, VarbitID.ARDOUGNE_EASY_REWARD, rewardValue))
             .build();
-        AutopilotRequest request = AutopilotRequest.builder("bruhsailer-ch1", state)
+        AutopilotRequest request = AutopilotRequest.builder(route.getId(), state)
             .stepCursor(Optional.of(new TaskStepCursor(cloakTaskId, 1)))
             .build();
 
         AutopilotSnapshot snapshot = engine.evaluate(request);
 
         assertEquals(expectedTaskId, snapshot.getActiveTask().orElseThrow().getId());
-        assertEquals(expectedCloakStatus, snapshot.getRouteEntries().get(1).getStatus());
+        RouteTaskEntry cloak = snapshot.getRouteEntries().stream()
+            .filter(entry -> entry.getTask().getId().equals(cloakTaskId))
+            .findFirst()
+            .orElseThrow();
+        assertEquals(expectedCloakStatus, cloak.getStatus());
         boolean claimStep = expectedStepIndex == 2;
         assertEquals(claimStep ? Set.of(NpcID.ARDY_TWOPINTS_DIARY) : Set.of(), snapshot.getHighlightNpcIds());
         assertEquals(claimStep ? Optional.of(new WorldLocation(2574, 3323, 0)) : Optional.empty(),
