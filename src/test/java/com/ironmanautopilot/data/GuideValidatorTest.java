@@ -62,7 +62,8 @@ public final class GuideValidatorTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", "http://oldschool.runescape.wiki/w/Travel", "https://example.org/w/Travel",
-        "https://oldschool.runescape.wiki/w/", "https://oldschool.runescape.wiki/w/Travel guide",
+        "https://oldschool.runescape.wiki/w/", "https://oldschool.runescape.wiki/w/?q=foo",
+        "https://oldschool.runescape.wiki/w/Travel%ZZ", "https://oldschool.runescape.wiki/w/Travel guide",
         "https://oldschool.runescape.wiki/w/Travel\tguide", "https://oldschool.runescape.wiki/w/Travel\u00a0guide"})
     void validate_invalidWikiUrl_rejectsMetadata(String url) {
         TaskDefinition task = task("first").wikiUrl(url).build();

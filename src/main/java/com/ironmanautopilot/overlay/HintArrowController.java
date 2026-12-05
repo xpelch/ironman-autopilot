@@ -6,6 +6,7 @@ import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.util.Comparator;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.HintArrowType;
@@ -148,10 +149,13 @@ public final class HintArrowController {
             return false;
         }
 
-        // The native arrow exposes a target, not a writer; identical-target replacements are indistinguishable.
+        // The native arrow exposes a target, not a writer; identical-target or dual-despawned replacements are indistinguishable.
         if (ownedNpc != null) {
             NPC current = client.getHintArrowNpc();
-            return current == ownedNpc || (current == null && client.getHintArrowType() == HintArrowType.NPC);
+            return current == ownedNpc
+                || (current == null
+                    && client.getHintArrowType() == HintArrowType.NPC
+                    && !targets.findNpcs(Set.of(ownedNpc.getId())).contains(ownedNpc));
         }
         return ownedPoint != null && ownedPoint.equals(client.getHintArrowPoint());
     }

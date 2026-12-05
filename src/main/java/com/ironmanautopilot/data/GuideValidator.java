@@ -8,6 +8,8 @@ import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.VarpRequirement;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -74,10 +76,23 @@ public final class GuideValidator {
         }
     }
 
-    private static boolean isWikiUrl(String url) {
-        return url.startsWith(WIKI_URL_PREFIX)
-            && url.length() > WIKI_URL_PREFIX.length()
-            && url.codePoints().noneMatch(character -> Character.isWhitespace(character) || Character.isSpaceChar(character));
+    static boolean isWikiUrl(String url) {
+        if (!url.startsWith(WIKI_URL_PREFIX)
+                || url.codePoints().anyMatch(character -> Character.isWhitespace(character) || Character.isSpaceChar(character))) {
+            return false;
+        }
+
+        try {
+            URI parsed = new URI(url);
+            String path = parsed.getRawPath();
+            return "https".equals(parsed.getScheme())
+                && "oldschool.runescape.wiki".equals(parsed.getHost())
+                && path != null
+                && path.startsWith("/w/")
+                && path.length() > "/w/".length();
+        } catch (URISyntaxException exception) {
+            return false;
+        }
     }
 
     private static boolean requiresManualCompletion(Requirement requirement) {

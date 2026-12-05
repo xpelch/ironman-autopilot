@@ -457,6 +457,22 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     @Test
+    void onGameTick_foreignArrowClearedWhileStationary_restoresAutopilotArrow() {
+        WorldPoint foreignPoint = new WorldPoint(3000, 3000, 0);
+        client.hintPoint = foreignPoint;
+        startAtCloakClaim();
+        assertEquals(foreignPoint, client.hintPoint);
+        assertNull(client.hintNpc);
+        AutopilotSnapshot before = snapshot();
+
+        client.hintPoint = null;
+        tick();
+
+        assertSame(before, snapshot());
+        assertNotNull(client.hintNpc);
+    }
+
+    @Test
     void onNpcChanged_transformation_refreshesArrowWithoutNewSnapshot() {
         startAtCloakClaim();
         NPC target = client.hintNpc;

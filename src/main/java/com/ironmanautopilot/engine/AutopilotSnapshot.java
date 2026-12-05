@@ -126,7 +126,7 @@ public final class AutopilotSnapshot {
         }
 
         Builder questHandoffMode(QuestHandoffMode questHandoffMode) {
-            this.questHandoffMode = questHandoffMode;
+            this.questHandoffMode = Objects.requireNonNull(questHandoffMode, "questHandoffMode");
             return this;
         }
 

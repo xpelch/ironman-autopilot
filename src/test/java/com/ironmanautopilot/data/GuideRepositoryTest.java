@@ -238,12 +238,7 @@ public final class GuideRepositoryTest {
         TaskDefinition task = BUNDLED.getTask(taskId);
         assertFalse(task.getTitle().isBlank(), taskId + " title");
         assertTrue(task.getSummary().filter(summary -> !summary.isBlank()).isPresent(), taskId + " summary");
-        String wikiPrefix = "https://oldschool.runescape.wiki/w/";
-        assertTrue(task.getWikiUrl().filter(url -> url.startsWith(wikiPrefix)
-            && url.length() > wikiPrefix.length()
-            && url.codePoints().noneMatch(character -> Character.isWhitespace(character)
-                || Character.isSpaceChar(character))).isPresent(),
-            taskId + " wikiUrl");
+        assertTrue(task.getWikiUrl().filter(GuideValidator::isWikiUrl).isPresent(), taskId + " wikiUrl");
         assertFalse(task.getSteps().isEmpty(), taskId + " steps");
         assertTrue(task.getRecommendedItems().stream().allMatch(item -> item.getItemId() >= 0),
             taskId + " recommendedItems.itemId");

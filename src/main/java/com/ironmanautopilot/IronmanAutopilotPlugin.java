@@ -199,6 +199,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         if (active != null) {
             active.session.onGameTick();
+            active.syncHintArrow();
         }
     }
 

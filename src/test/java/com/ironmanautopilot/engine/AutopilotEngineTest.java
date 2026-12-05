@@ -383,6 +383,37 @@ public final class AutopilotEngineTest {
     }
 
     @Test
+    void evaluate_notStartedQuestWithNpcOnly_activatesGoToStartAndNpcHighlight() {
+        StepDefinition questStep = StepDefinition.builder(StepType.DO_QUEST, "Start quest")
+            .quest(Quest.WATERFALL_QUEST).npcIds(List.of(NpcID.HANS)).build();
+        AutopilotSnapshot snapshot = evaluate(engineWithSteps(questStep), AccountState.builder().build());
+
+        assertEquals(QuestHandoffMode.GO_TO_START, snapshot.getQuestHandoffMode());
+        assertEquals(Set.of(NpcID.HANS), snapshot.getHighlightNpcIds());
+        assertEquals(Optional.empty(), snapshot.getNavigationTarget());
+    }
+
+    @Test
+    void evaluate_notStartedQuestWithObjectOnly_activatesGoToStartAndObjectHighlight() {
+        StepDefinition questStep = StepDefinition.builder(StepType.DO_QUEST, "Start quest")
+            .quest(Quest.WATERFALL_QUEST).objectIds(List.of(ObjectID.WELL)).build();
+        AutopilotSnapshot snapshot = evaluate(engineWithSteps(questStep), AccountState.builder().build());
+
+        assertEquals(QuestHandoffMode.GO_TO_START, snapshot.getQuestHandoffMode());
+        assertEquals(Set.of(ObjectID.WELL), snapshot.getHighlightObjectIds());
+        assertEquals(Optional.empty(), snapshot.getNavigationTarget());
+    }
+
+    @Test
+    void evaluate_notStartedQuestWithoutStartMetadata_usesInProgressHandoff() {
+        StepDefinition questStep = StepDefinition.builder(StepType.DO_QUEST, "Start quest")
+            .quest(Quest.WATERFALL_QUEST).build();
+        AutopilotSnapshot snapshot = evaluate(engineWithSteps(questStep), AccountState.builder().build());
+
+        assertEquals(QuestHandoffMode.IN_PROGRESS_HANDOFF, snapshot.getQuestHandoffMode());
+    }
+
+    @Test
     void evaluate_skillAtTarget_advancesToNextStep() {
         StepDefinition training =
             StepDefinition.builder(StepType.SKILL_UNTIL, "Train Mining").skill(Skill.MINING).targetLevel(10).build();

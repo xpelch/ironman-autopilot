@@ -10,7 +10,9 @@ import static org.mockito.Mockito.when;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.WorldLocation;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
@@ -127,29 +129,109 @@ final class HintArrowControllerTest {
     }
 
     @Test
-    void sync_sameDistanceNpc_prefersLowestWorldCoordinates() {
-        NPC east = npc(world, 0);
-        NPC west = npc(world, 0);
-        when(west.getWorldLocation()).thenReturn(new WorldPoint(3198, 3200, 0));
-        tracker.onNpcSpawned(east);
-        tracker.onNpcSpawned(west);
+    void sync_anchorBoundary_includesDistance24AndExcludesDistance25() {
+        NPC onBoundary = npc(world, 0);
+        when(onBoundary.getWorldLocation()).thenReturn(new WorldPoint(3224, 3200, 0));
+        tracker.onNpcSpawned(onBoundary);
 
         sync();
+        verify(client).setHintArrow(onBoundary);
 
-        verify(client).setHintArrow(west);
+        tracker.onNpcDespawned(onBoundary);
+        NPC outside = npc(world, 0);
+        when(outside.getWorldLocation()).thenReturn(new WorldPoint(3225, 3200, 0));
+        tracker.onNpcSpawned(outside);
+        when(client.hasHintArrow()).thenReturn(false);
+
+        sync();
+        verify(client).setHintArrow(DESTINATION);
+    }
+
+    @Test
+    void sync_customStepRadiusAboveMinimum_honorsConfiguredBoundary() {
+        OverlaySessionFixture wide = new OverlaySessionFixture(task("wide").steps(List.of(
+            StepDefinition.builder(StepType.TALK_TO_NPC, "Find target")
+                .worldPoint(new WorldLocation(3200, 3200, 0)).radius(30)
+                .npcIds(List.of(NpcID.HANS)).build())).build());
+        wide.publishInitialSnapshot();
+        SceneTargetTracker localTargets = new SceneTargetTracker(wide.catalog);
+        HintArrowController localController = new HintArrowController(client, localTargets);
+        NPC onCustomBoundary = npc(world, 0);
+        when(onCustomBoundary.getWorldLocation()).thenReturn(new WorldPoint(3230, 3200, 0));
+        localTargets.onNpcSpawned(onCustomBoundary);
+
+        localController.sync(wide.session.getViewSnapshot(), true);
+        verify(client).setHintArrow(onCustomBoundary);
+
+        localTargets.onNpcDespawned(onCustomBoundary);
+        NPC beyondCustomBoundary = npc(world, 0);
+        when(beyondCustomBoundary.getWorldLocation()).thenReturn(new WorldPoint(3231, 3200, 0));
+        localTargets.onNpcSpawned(beyondCustomBoundary);
+        when(client.hasHintArrow()).thenReturn(false);
+
+        localController.sync(wide.session.getViewSnapshot(), true);
+        verify(client).setHintArrow(DESTINATION);
+    }
+
+    @Test
+    void sync_adversarialEncounterOrder_picksLowestCoordinatesIdAndIndex() {
+        NPC first = npc(world, 0);
+        NPC second = npc(world, 0);
+        tracker.onNpcSpawned(first);
+        tracker.onNpcSpawned(second);
+        List<NPC> encountered = new ArrayList<>(tracker.findNpcs(Set.of(NpcID.HANS)));
+        NPC encounteredFirst = encountered.get(0);
+        NPC encounteredSecond = encountered.get(1);
+        when(encounteredFirst.getWorldLocation()).thenReturn(new WorldPoint(3202, 3200, 0));
+        when(encounteredSecond.getWorldLocation()).thenReturn(new WorldPoint(3198, 3200, 0));
+
+        sync();
+        verify(client).setHintArrow(encounteredSecond);
+
+        when(client.hasHintArrow()).thenReturn(false);
+        when(encounteredFirst.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
+        when(encounteredSecond.getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
+        when(encounteredFirst.getIndex()).thenReturn(20);
+        when(encounteredSecond.getIndex()).thenReturn(5);
+
+        sync();
+        verify(client, times(2)).setHintArrow(encounteredSecond);
+    }
+
+    @Test
+    void sync_sameLocationDifferentNpcIds_prefersLowestIdAdversarially() {
+        OverlaySessionFixture multiId = new OverlaySessionFixture(task("multi").steps(List.of(
+            StepDefinition.builder(StepType.TALK_TO_NPC, "Find NPC")
+                .worldPoint(new WorldLocation(3200, 3200, 0))
+                .npcIds(List.of(NpcID.HANS, NpcID.ARDY_TWOPINTS_DIARY)).build())).build());
+        multiId.publishInitialSnapshot();
+        SceneTargetTracker localTargets = new SceneTargetTracker(multiId.catalog);
+        HintArrowController localController = new HintArrowController(client, localTargets);
+        NPC higherId = npc(world, 0);
+        NPC lowerId = npc(world, 0);
+        int low = Math.min(NpcID.HANS, NpcID.ARDY_TWOPINTS_DIARY);
+        int high = Math.max(NpcID.HANS, NpcID.ARDY_TWOPINTS_DIARY);
+        when(higherId.getId()).thenReturn(high);
+        when(lowerId.getId()).thenReturn(low);
+        localTargets.onNpcSpawned(higherId);
+        localTargets.onNpcSpawned(lowerId);
+
+        localController.sync(multiId.session.getViewSnapshot(), true);
+
+        verify(client).setHintArrow(lowerId);
     }
 
     @Test
     void sync_multipleObjects_selectsNearestThenLowestCoordinates() {
-        GameObject farther = object(world, 0);
-        GameObject east = object(world, 0);
-        GameObject west = object(world, 0);
+        GameObject first = object(world, 0);
+        GameObject second = object(world, 0);
+        tracker.onTileObjectSpawned(first);
+        tracker.onTileObjectSpawned(second);
+        List<GameObject> encountered = new ArrayList<>();
+        tracker.findObjects(Set.of(ObjectID.WELL)).forEach(item -> encountered.add((GameObject) item));
         WorldPoint chosen = new WorldPoint(3199, 3200, 0);
-        when(farther.getWorldLocation()).thenReturn(new WorldPoint(3198, 3200, 0));
-        when(west.getWorldLocation()).thenReturn(chosen);
-        tracker.onTileObjectSpawned(farther);
-        tracker.onTileObjectSpawned(east);
-        tracker.onTileObjectSpawned(west);
+        when(encountered.get(0).getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 0));
+        when(encountered.get(1).getWorldLocation()).thenReturn(chosen);
 
         sync();
 
@@ -168,18 +250,35 @@ final class HintArrowControllerTest {
         when(client.getLocalPlayer()).thenReturn(player);
         when(world.getPlane()).thenReturn(1);
         when(player.getWorldLocation()).thenReturn(new WorldPoint(3200, 3200, 1));
+        NPC first = npc(world, 1);
+        NPC second = npc(world, 1);
+        localTargets.onNpcSpawned(first);
+        localTargets.onNpcSpawned(second);
+        List<NPC> encountered = new ArrayList<>(localTargets.findNpcs(Set.of(NpcID.HANS)));
+        when(encountered.get(0).getWorldLocation()).thenReturn(new WorldPoint(3205, 3200, 1));
+        when(encountered.get(1).getWorldLocation()).thenReturn(new WorldPoint(3201, 3200, 1));
         NPC offPlane = npc(world, 0);
-        NPC farther = npc(world, 1);
-        NPC nearer = npc(world, 1);
         when(offPlane.getWorldLocation()).thenReturn(new WorldPoint(3200, 3200, 0));
-        when(farther.getWorldLocation()).thenReturn(new WorldPoint(3203, 3200, 1));
         localTargets.onNpcSpawned(offPlane);
-        localTargets.onNpcSpawned(farther);
-        localTargets.onNpcSpawned(nearer);
 
         localController.sync(unanchored.session.getViewSnapshot(), true);
 
-        verify(client).setHintArrow(nearer);
+        verify(client).setHintArrow(encountered.get(1));
+    }
+
+    @Test
+    void sync_activeOwnedArrowReplacedByForeignArrow_dropsOwnershipAndPreservesForeignArrow() {
+        sync();
+        when(client.hasHintArrow()).thenReturn(true);
+        when(client.getHintArrowPoint()).thenReturn(OBJECT_POINT);
+
+        sync();
+        verify(client, never()).setHintArrow(OBJECT_POINT);
+
+        when(client.getHintArrowPoint()).thenReturn(DESTINATION);
+        controller.clear();
+
+        verify(client, never()).clearHintArrow();
     }
 
     @Test
@@ -196,15 +295,31 @@ final class HintArrowControllerTest {
     }
 
     @Test
-    void clear_ownedNpcNoLongerResolves_clearsDanglingIndex() {
-        tracker.onNpcSpawned(npc(world, 0));
+    void clear_ownedNpcDespawnedAndUnresolved_clearsDanglingIndex() {
+        NPC target = npc(world, 0);
+        tracker.onNpcSpawned(target);
         sync();
+        tracker.onNpcDespawned(target);
         when(client.hasHintArrow()).thenReturn(true);
         when(client.getHintArrowType()).thenReturn(HintArrowType.NPC);
 
         controller.clear();
 
         verify(client).clearHintArrow();
+    }
+
+    @Test
+    void clear_foreignNpcUnresolvedWhileOwnedNpcRemainsLive_preservesForeignArrow() {
+        NPC owned = npc(world, 0);
+        tracker.onNpcSpawned(owned);
+        sync();
+        when(client.hasHintArrow()).thenReturn(true);
+        when(client.getHintArrowType()).thenReturn(HintArrowType.NPC);
+        when(client.getHintArrowNpc()).thenReturn(null);
+
+        controller.clear();
+
+        verify(client, never()).clearHintArrow();
     }
 
     @Test
