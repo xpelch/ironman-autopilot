@@ -1,0 +1,531 @@
+package com.ironmanautopilot.overlay.bank;
+
+import com.google.inject.Inject;
+import com.ironmanautopilot.IronmanAutopilotConfig;
+import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.GuidancePhase;
+import com.ironmanautopilot.state.AutopilotSession;
+import com.ironmanautopilot.state.SessionViewSnapshot;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.function.IntUnaryOperator;
+import net.runelite.api.Client;
+import net.runelite.api.ScriptID;
+import net.runelite.api.events.MenuOptionClicked;
+import net.runelite.api.events.ScriptCallbackEvent;
+import net.runelite.api.events.ScriptPostFired;
+import net.runelite.api.events.WidgetClosed;
+import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.widgets.JavaScriptCallback;
+import net.runelite.api.widgets.Widget;
+import net.runelite.api.widgets.WidgetPositionMode;
+import net.runelite.api.widgets.WidgetSizeMode;
+import net.runelite.api.widgets.WidgetType;
+import net.runelite.client.callback.ClientThread;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.plugins.bank.BankSearch;
+
+public final class AutopilotBankTabController {
+    public static final String ACTION_VIEW_TAB = "View Ironman Autopilot";
+    public static final String BANK_SEARCH_FILTER_CALLBACK = "bankSearchFilter";
+    public static final String SEARCHING_TAG_TAB_CALLBACK = "getSearchingTagTab";
+
+    private static final String TITLE_PREFIX = "Ironman Autopilot";
+    private static final String BUTTON_NAME = "<col=ff981f>Ironman Autopilot</col>";
+
+    private static final int BUTTON_LEFT = 64;
+    private static final int BUTTON_TOP = 5;
+    private static final int BUTTON_WIDTH = 26;
+    private static final int BUTTON_HEIGHT = 24;
+    private static final int ICON_INSET_LEFT = 3;
+    private static final int ICON_INSET_TOP = 2;
+    private static final int ICON_WIDTH = 20;
+    private static final int ICON_HEIGHT = 20;
+
+    private static final int BORDER_COLOR_ACTIVE = 0xFF981F;
+    private static final int BORDER_COLOR_PULSE = 0xFFCC33;
+    private static final int BORDER_COLOR_IDLE = 0x5B4F3F;
+    private static final int BORDER_OPACITY_ACTIVE = 0;
+    private static final int BORDER_OPACITY_IDLE = 120;
+    private static final int[] PULSE_OPACITIES = {20, 55, 95, 135, 175, 135, 95, 55};
+
+    private final Client client;
+    private final IronmanAutopilotConfig config;
+    private final AutopilotSession session;
+    private final IntUnaryOperator canonicalizer;
+    private final Runnable layoutBankAction;
+
+    private boolean tabActive;
+    private int pulseTick;
+    private Optional<BankTabItemPlan> currentPlan = Optional.empty();
+    private SessionViewSnapshot cachedSnapshot;
+    private Widget attachedUniverse;
+    private Widget borderWidget;
+    private Widget toggleButtonWidget;
+
+    @Inject
+    public AutopilotBankTabController(
+            Client client,
+            ClientThread clientThread,
+            ItemManager itemManager,
+            BankSearch bankSearch,
+            IronmanAutopilotConfig config,
+            AutopilotSession session) {
+        this(
+                client,
+                config,
+                session,
+                Objects.requireNonNull(itemManager, "itemManager")::canonicalize,
+                createLayoutBankAction(
+                        Objects.requireNonNull(clientThread, "clientThread"),
+                        Objects.requireNonNull(bankSearch, "bankSearch")));
+    }
+
+    AutopilotBankTabController(
+            Client client,
+            IronmanAutopilotConfig config,
+            AutopilotSession session,
+            IntUnaryOperator canonicalizer,
+            Runnable layoutBankAction) {
+        this.client = Objects.requireNonNull(client, "client");
+        this.config = Objects.requireNonNull(config, "config");
+        this.session = Objects.requireNonNull(session, "session");
+        this.canonicalizer = Objects.requireNonNull(canonicalizer, "canonicalizer");
+        this.layoutBankAction = Objects.requireNonNull(layoutBankAction, "layoutBankAction");
+        syncPlan();
+    }
+
+    public void onWidgetLoaded(WidgetLoaded event) {
+        if (event == null || event.getGroupId() != InterfaceID.BANKMAIN) {
+            return;
+        }
+
+        syncPlan();
+        Widget universe = client.getWidget(InterfaceID.Bankmain.UNIVERSE);
+        if (universe == null) {
+            return;
+        }
+
+        if (!shouldEnableTab()) {
+            deactivateAndHide();
+            return;
+        }
+
+        ensureToggleButton(universe);
+        updateButtonVisuals();
+    }
+
+    public void onWidgetClosed(WidgetClosed event) {
+        if (event == null || event.getGroupId() != InterfaceID.BANKMAIN) {
+            return;
+        }
+
+        tabActive = false;
+        pulseTick = 0;
+        destroySyntheticWidgets();
+    }
+
+    public void onMenuOptionClicked(MenuOptionClicked event) {
+        if (event == null) {
+            return;
+        }
+
+        if (isToggleButtonClick(event)) {
+            handleToggleClick(event);
+            return;
+        }
+
+        if (!tabActive) {
+            return;
+        }
+
+        if (isNativeBankTabClick(event)) {
+            tabActive = false;
+            pulseTick = 0;
+            updateButtonVisuals();
+            layoutBankAction.run();
+            return;
+        }
+
+        if (isNativeBankSearchClick(event)) {
+            tabActive = false;
+            pulseTick = 0;
+            updateButtonVisuals();
+        }
+    }
+
+    public void onScriptCallbackEvent(ScriptCallbackEvent event) {
+        if (event == null) {
+            return;
+        }
+
+        String eventName = event.getEventName();
+        if (SEARCHING_TAG_TAB_CALLBACK.equals(eventName)) {
+            handleSearchingTagTabCallback();
+            return;
+        }
+
+        if (BANK_SEARCH_FILTER_CALLBACK.equals(eventName)) {
+            handleBankSearchFilterCallback();
+        }
+    }
+
+    public void onScriptPostFired(ScriptPostFired event) {
+        if (event == null) {
+            return;
+        }
+
+        int scriptId = event.getScriptId();
+        if (scriptId == ScriptID.BANKMAIN_SEARCHING) {
+            if (tabActive) {
+                tabActive = false;
+                pulseTick = 0;
+                updateButtonVisuals();
+            }
+            return;
+        }
+
+        if (scriptId != ScriptID.BANKMAIN_FINISHBUILDING && scriptId != ScriptID.BANKMAIN_BUILD) {
+            return;
+        }
+
+        syncPlan();
+        if (!shouldEnableTab()) {
+            deactivateAndHide();
+            return;
+        }
+
+        Widget universe = client.getWidget(InterfaceID.Bankmain.UNIVERSE);
+        if (universe != null && !universe.isHidden()) {
+            ensureToggleButton(universe);
+            updateButtonVisuals();
+        }
+
+        if (tabActive) {
+            updateBankTitle();
+        }
+    }
+
+    public void onGameTick() {
+        if (!isBankOpen() || borderWidget == null || borderWidget.isHidden()) {
+            return;
+        }
+
+        if (!shouldPulse()) {
+            if (pulseTick != 0) {
+                pulseTick = 0;
+                updateButtonVisuals();
+            }
+            return;
+        }
+
+        pulseTick = (pulseTick + 1) % PULSE_OPACITIES.length;
+        borderWidget.setTextColor(BORDER_COLOR_PULSE);
+        borderWidget.setOpacity(PULSE_OPACITIES[pulseTick]);
+        borderWidget.revalidate();
+    }
+
+    public void onStateChanged() {
+        syncPlan();
+        boolean bankOpen = isBankOpen();
+
+        if (!shouldEnableTab()) {
+            boolean wasTabActive = tabActive;
+            deactivateAndHide();
+            if (wasTabActive && bankOpen) {
+                layoutBankAction.run();
+            }
+            return;
+        }
+
+        if (!bankOpen) {
+            return;
+        }
+
+        Widget universe = client.getWidget(InterfaceID.Bankmain.UNIVERSE);
+        if (universe != null) {
+            ensureToggleButton(universe);
+            updateButtonVisuals();
+        }
+
+        if (tabActive) {
+            layoutBankAction.run();
+        }
+    }
+
+    public void shutDown() {
+        boolean wasTabActive = tabActive;
+        boolean bankOpen = isBankOpen();
+        tabActive = false;
+        pulseTick = 0;
+        currentPlan = Optional.empty();
+        cachedSnapshot = null;
+        destroySyntheticWidgets();
+
+        if (wasTabActive && bankOpen) {
+            layoutBankAction.run();
+        }
+    }
+
+    public boolean isTabActive() {
+        return tabActive;
+    }
+
+    public boolean shouldEnableTab() {
+        return isSnapshotEligible(session.getViewSnapshot());
+    }
+
+    public boolean shouldPulse() {
+        SessionViewSnapshot snapshot = session.getViewSnapshot();
+        if (tabActive || !isSnapshotEligible(snapshot)) {
+            return false;
+        }
+
+        if (snapshot.resolveGuidancePhase() != GuidancePhase.PREP) {
+            return false;
+        }
+
+        BankTabItemPlan plan = resolvePlanForSnapshot(snapshot);
+        return plan.hasBankableMissingItems();
+    }
+
+    public Optional<BankTabItemPlan> getCurrentPlan() {
+        return currentPlan;
+    }
+
+    private static Runnable createLayoutBankAction(ClientThread clientThread, BankSearch bankSearch) {
+        return () -> clientThread.invoke(bankSearch::layoutBank);
+    }
+
+    private boolean isSnapshotEligible(SessionViewSnapshot snapshot) {
+        if (!config.showBankFilterTab() || !snapshot.isLoggedIn() || snapshot.isGuidancePaused()) {
+            return false;
+        }
+
+        AutopilotSnapshot autopilot = snapshot.getAutopilotSnapshot().orElse(null);
+        if (autopilot == null || autopilot.getActiveTask().isEmpty()) {
+            return false;
+        }
+
+        GuidancePhase phase = snapshot.resolveGuidancePhase();
+        return phase != GuidancePhase.INACTIVE && phase != GuidancePhase.YIELDED_TO_QUEST_HELPER;
+    }
+
+    private void syncPlan() {
+        SessionViewSnapshot snapshot = session.getViewSnapshot();
+        cachedSnapshot = snapshot;
+
+        if (!isSnapshotEligible(snapshot)) {
+            currentPlan = Optional.empty();
+            return;
+        }
+
+        currentPlan = Optional.of(BankTabItemPlan.fromSnapshot(snapshot, canonicalizer));
+    }
+
+    private BankTabItemPlan resolvePlanForSnapshot(SessionViewSnapshot snapshot) {
+        if (snapshot == cachedSnapshot && currentPlan.isPresent()) {
+            return currentPlan.orElseThrow();
+        }
+
+        return BankTabItemPlan.fromSnapshot(snapshot, canonicalizer);
+    }
+
+    private void handleToggleClick(MenuOptionClicked event) {
+        event.consume();
+        syncPlan();
+
+        if (!shouldEnableTab()) {
+            deactivateAndHide();
+            return;
+        }
+
+        tabActive = !tabActive;
+        pulseTick = 0;
+        updateButtonVisuals();
+        layoutBankAction.run();
+    }
+
+    private void handleSearchingTagTabCallback() {
+        if (!tabActive || !shouldEnableTab()) {
+            return;
+        }
+
+        int[] intStack = client.getIntStack();
+        int intStackSize = client.getIntStackSize();
+        if (intStack != null && intStackSize >= 1 && intStackSize <= intStack.length) {
+            intStack[intStackSize - 1] = 1;
+        }
+    }
+
+    private void handleBankSearchFilterCallback() {
+        if (!tabActive || !shouldEnableTab()) {
+            return;
+        }
+
+        int[] intStack = client.getIntStack();
+        int intStackSize = client.getIntStackSize();
+        if (intStack == null || intStackSize < 2 || intStackSize > intStack.length) {
+            return;
+        }
+
+        BankTabItemPlan plan = resolvePlanForSnapshot(session.getViewSnapshot());
+        int rawItemId = intStack[intStackSize - 1];
+        boolean matches = rawItemId >= 0
+                && plan.getMatchingItemIds().contains(canonicalizer.applyAsInt(rawItemId));
+        intStack[intStackSize - 2] = matches ? 1 : 0;
+    }
+
+    private boolean isToggleButtonClick(MenuOptionClicked event) {
+        if (toggleButtonWidget == null || toggleButtonWidget.isHidden()) {
+            return false;
+        }
+
+        Widget clickedWidget = event.getWidget();
+        if (clickedWidget == toggleButtonWidget) {
+            return true;
+        }
+
+        return event.getParam1() == InterfaceID.Bankmain.UNIVERSE
+                && event.getParam0() == toggleButtonWidget.getIndex()
+                && ACTION_VIEW_TAB.equals(event.getMenuOption());
+    }
+
+    private boolean isNativeBankTabClick(MenuOptionClicked event) {
+        if (event.getParam1() == InterfaceID.Bankmain.TABS) {
+            return true;
+        }
+
+        Widget clickedWidget = event.getWidget();
+        if (clickedWidget == null) {
+            return false;
+        }
+
+        return clickedWidget.getId() == InterfaceID.Bankmain.TABS
+                || clickedWidget.getParentId() == InterfaceID.Bankmain.TABS;
+    }
+
+    private boolean isNativeBankSearchClick(MenuOptionClicked event) {
+        int componentId = event.getParam1();
+        if (componentId == InterfaceID.Bankmain.SEARCH || componentId == InterfaceID.Bankmain.SEARCH_GRAPHIC) {
+            return true;
+        }
+
+        Widget clickedWidget = event.getWidget();
+        if (clickedWidget == null) {
+            return false;
+        }
+
+        int clickedId = clickedWidget.getId();
+        return clickedId == InterfaceID.Bankmain.SEARCH || clickedId == InterfaceID.Bankmain.SEARCH_GRAPHIC;
+    }
+
+    private boolean isBankOpen() {
+        Widget universe = client.getWidget(InterfaceID.Bankmain.UNIVERSE);
+        return universe != null && !universe.isHidden();
+    }
+
+    private void ensureToggleButton(Widget universe) {
+        if (attachedUniverse != universe || borderWidget == null || toggleButtonWidget == null) {
+            borderWidget = universe.createChild(WidgetType.RECTANGLE);
+            toggleButtonWidget = universe.createChild(WidgetType.GRAPHIC);
+            attachedUniverse = universe;
+        }
+
+        configureBorderWidget(borderWidget);
+        configureToggleButtonWidget(toggleButtonWidget);
+    }
+
+    private void configureBorderWidget(Widget widget) {
+        widget.setOriginalX(BUTTON_LEFT);
+        widget.setOriginalY(BUTTON_TOP);
+        widget.setOriginalWidth(BUTTON_WIDTH);
+        widget.setOriginalHeight(BUTTON_HEIGHT);
+        widget.setXPositionMode(WidgetPositionMode.ABSOLUTE_LEFT);
+        widget.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
+        widget.setWidthMode(WidgetSizeMode.ABSOLUTE);
+        widget.setHeightMode(WidgetSizeMode.ABSOLUTE);
+        widget.setFilled(false);
+        widget.setHidden(false);
+        widget.revalidate();
+    }
+
+    private void configureToggleButtonWidget(Widget widget) {
+        widget.setOriginalX(BUTTON_LEFT + ICON_INSET_LEFT);
+        widget.setOriginalY(BUTTON_TOP + ICON_INSET_TOP);
+        widget.setOriginalWidth(ICON_WIDTH);
+        widget.setOriginalHeight(ICON_HEIGHT);
+        widget.setXPositionMode(WidgetPositionMode.ABSOLUTE_LEFT);
+        widget.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
+        widget.setWidthMode(WidgetSizeMode.ABSOLUTE);
+        widget.setHeightMode(WidgetSizeMode.ABSOLUTE);
+        widget.setSpriteId(SpriteID.SideiconsInterface.QUESTS);
+        widget.setName(BUTTON_NAME);
+        widget.setAction(0, ACTION_VIEW_TAB);
+        widget.setHasListener(true);
+        widget.setNoClickThrough(true);
+        // OSRS builds menu entries for dynamic widget actions only when an op listener is attached.
+        widget.setOnOpListener((JavaScriptCallback) scriptEvent -> { });
+        widget.setHidden(false);
+        widget.revalidate();
+    }
+
+    private void updateButtonVisuals() {
+        if (borderWidget == null || toggleButtonWidget == null || toggleButtonWidget.isHidden()) {
+            return;
+        }
+
+        if (tabActive) {
+            borderWidget.setTextColor(BORDER_COLOR_ACTIVE);
+            borderWidget.setOpacity(BORDER_OPACITY_ACTIVE);
+        } else if (shouldPulse()) {
+            borderWidget.setTextColor(BORDER_COLOR_PULSE);
+            borderWidget.setOpacity(PULSE_OPACITIES[pulseTick]);
+        } else {
+            borderWidget.setTextColor(BORDER_COLOR_IDLE);
+            borderWidget.setOpacity(BORDER_OPACITY_IDLE);
+        }
+
+        borderWidget.revalidate();
+    }
+
+    private void updateBankTitle() {
+        Widget titleWidget = client.getWidget(InterfaceID.Bankmain.TITLE);
+        if (titleWidget == null) {
+            return;
+        }
+
+        String taskTitle = currentPlan.map(BankTabItemPlan::getActiveTaskTitle).orElse("");
+        String fullTitle = taskTitle.isEmpty() ? TITLE_PREFIX : TITLE_PREFIX + ": " + taskTitle;
+        titleWidget.setText(fullTitle);
+    }
+
+    private void deactivateAndHide() {
+        tabActive = false;
+        pulseTick = 0;
+        hideSyntheticWidgets();
+    }
+
+    private void hideSyntheticWidgets() {
+        if (toggleButtonWidget != null) {
+            toggleButtonWidget.setHidden(true);
+            toggleButtonWidget.setAction(0, null);
+            toggleButtonWidget.setHasListener(false);
+            toggleButtonWidget.setOnOpListener((Object[]) null);
+            toggleButtonWidget.revalidate();
+        }
+        if (borderWidget != null) {
+            borderWidget.setHidden(true);
+            borderWidget.revalidate();
+        }
+    }
+
+    private void destroySyntheticWidgets() {
+        hideSyntheticWidgets();
+        toggleButtonWidget = null;
+        borderWidget = null;
+        attachedUniverse = null;
+    }
+}
