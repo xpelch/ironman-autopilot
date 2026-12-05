@@ -63,6 +63,7 @@ import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
+import net.runelite.client.util.LinkBrowser;
 
 import java.time.Clock;
 import java.util.List;
@@ -463,6 +464,11 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         private PanelActions(ActiveRuntime active) {
             this.active = active;
+        }
+
+        @Override
+        public void openWiki(String wikiUrl) {
+            LinkBrowser.browse(wikiUrl);
         }
 
         @Override

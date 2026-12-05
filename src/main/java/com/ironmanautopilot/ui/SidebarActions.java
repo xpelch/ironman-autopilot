@@ -24,6 +24,10 @@ final class SidebarActions {
         action.accept(actions);
     }
 
+    void openWiki(String wikiUrl) {
+        actions.openWiki(wikiUrl);
+    }
+
     void complete(String taskId, String title) {
         actions.completeTask(taskId);
         setUndo.accept(Optional.of(new UndoAction(UndoActionType.COMPLETED, taskId, title)));

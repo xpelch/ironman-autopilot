@@ -7,6 +7,7 @@ import com.ironmanautopilot.state.AccountState;
 import java.util.List;
 import java.util.Optional;
 import lombok.Value;
+import net.runelite.api.QuestState;
 
 @Value
 public class StepRowViewModel {
@@ -14,7 +15,9 @@ public class StepRowViewModel {
     StepRowStatus status;
     String description;
     Optional<SkillProgressViewModel> skillProgress;
-    boolean questHelperHandoff;
+    QuestHandoffMode questHandoffMode;
+    Optional<String> locationHint;
+    List<String> tips;
     List<String> dialogHints;
 
     StepRowViewModel(int index, AutopilotSnapshot snapshot, AccountState state) {
@@ -24,8 +27,24 @@ public class StepRowViewModel {
         status = statusFor(index, snapshot.getActiveStepIndex());
         description = step.getDescription();
         skillProgress = status == StepRowStatus.CURRENT ? getSkillProgress(step, state) : Optional.empty();
-        questHelperHandoff = status == StepRowStatus.CURRENT && step.getType() == StepType.DO_QUEST;
+        questHandoffMode = handoffMode(step, state);
+        locationHint = step.getLocationHint();
+        tips = step.getTips();
         dialogHints = step.getDialogHints();
+    }
+
+    public boolean isQuestHelperHandoff() {
+        return status == StepRowStatus.CURRENT && questHandoffMode != QuestHandoffMode.NONE;
+    }
+
+    private static QuestHandoffMode handoffMode(StepDefinition step, AccountState state) {
+        if (step.getType() != StepType.DO_QUEST) {
+            return QuestHandoffMode.NONE;
+        }
+
+        boolean notStarted = step.getQuest().filter(quest -> state.getQuestState(quest) == QuestState.NOT_STARTED).isPresent();
+        return notStarted && (step.getWorldPoint().isPresent() || step.getLocationHint().isPresent())
+            ? QuestHandoffMode.GO_TO_START : QuestHandoffMode.IN_PROGRESS_HANDOFF;
     }
 
     private static StepRowStatus statusFor(int index, int activeStepIndex) {

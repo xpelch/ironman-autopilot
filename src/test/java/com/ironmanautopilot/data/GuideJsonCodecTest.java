@@ -111,6 +111,8 @@ final class GuideJsonCodecTest {
         String fields = String.join(",",
             "\"tags\":[\"ACTIVE\",\"MILESTONE\"]",
             "\"estimatedMinutes\":23",
+            "\"summary\":\"Unlocks travel\"",
+            "\"wikiUrl\":\"https://oldschool.runescape.wiki/w/Travel\"",
             "\"impactWeight\":60",
             "\"prerequisites\":{\"type\":\"VARP\",\"varpId\":2,\"minValue\":4}",
             MANUAL_COMPLETION,
@@ -124,6 +126,8 @@ final class GuideJsonCodecTest {
         assertEquals(TaskCategory.QUEST, task.getCategory());
         assertEquals(Set.of(TaskTag.ACTIVE, TaskTag.MILESTONE), task.getTags());
         assertEquals(23, task.getEstimatedMinutes());
+        assertEquals(Optional.of("Unlocks travel"), task.getSummary());
+        assertEquals(Optional.of("https://oldschool.runescape.wiki/w/Travel"), task.getWikiUrl());
         assertEquals(60, task.getImpactWeight());
         VarpRequirement prerequisites = assertInstanceOf(VarpRequirement.class, task.getPrerequisites());
         assertEquals(2, prerequisites.getVarpId());
@@ -134,6 +138,7 @@ final class GuideJsonCodecTest {
         assertEquals(StepType.NOTE, task.getSteps().get(0).getType());
         assertEquals("Check off the task", task.getSteps().get(0).getDescription());
         assertEquals(Optional.empty(), task.getSteps().get(0).getCompletion());
+        assertEquals(List.of(), task.getSteps().get(0).getTips());
     }
 
     @Test
@@ -144,6 +149,8 @@ final class GuideJsonCodecTest {
         assertEquals("Test", task.getTitle());
         assertEquals(TaskCategory.QUEST, task.getCategory());
         assertEquals(Set.of(), task.getTags());
+        assertEquals(Optional.empty(), task.getSummary());
+        assertEquals(Optional.empty(), task.getWikiUrl());
         assertEquals(0, task.getEstimatedMinutes());
         assertEquals(0, task.getImpactWeight());
         AllOfRequirement prerequisites = assertInstanceOf(AllOfRequirement.class, task.getPrerequisites());
@@ -157,7 +164,7 @@ final class GuideJsonCodecTest {
     void readTasks_populatedSteps_preservesStepFields() {
         String steps = String.join(",",
             "{\"type\":\"GO_TO\",\"description\":\"Walk west\",\"worldPoint\":{\"x\":3200,\"y\":3210,\"plane\":2},"
-                + "\"radius\":4,\"locationHint\":\"West bank\"}",
+                + "\"radius\":4,\"locationHint\":\"West bank\",\"tips\":[\"Bring coins\",\"Check supplies\"]}",
             "{\"type\":\"TALK_TO_NPC\",\"description\":\"Talk to Hans\",\"npcIds\":[" + NpcID.HANS + "],"
                 + "\"dialogHints\":[\"Hello\",\"Goodbye\"]}",
             "{\"type\":\"INTERACT_OBJECT\",\"description\":\"Inspect the well\",\"objectIds\":["
@@ -184,6 +191,7 @@ final class GuideJsonCodecTest {
         assertEquals(Optional.of(new WorldLocation(3200, 3210, 2)), travel.getWorldPoint());
         assertEquals(4, travel.getRadius());
         assertEquals(Optional.of("West bank"), travel.getLocationHint());
+        assertEquals(List.of("Bring coins", "Check supplies"), travel.getTips());
 
         StepDefinition talk = decoded.get(1);
         assertEquals(Set.of(NpcID.HANS), talk.getNpcIds());
@@ -240,6 +248,12 @@ final class GuideJsonCodecTest {
 
     private static Stream<Arguments> malformedTaskFields() {
         return Stream.of(
+            Arguments.of("non-string summary", MANUAL_COMPLETION + ",\"summary\":5", "Field 'summary': Expected a string"),
+            Arguments.of("non-string wikiUrl", MANUAL_COMPLETION + ",\"wikiUrl\":false", "Field 'wikiUrl': Expected a string"),
+            Arguments.of("non-string tip", MANUAL_COMPLETION + ",\"steps\":[{\"type\":\"NOTE\",\"description\":\"Note\",\"tips\":[5]}]",
+                "Field 'tips': Array index 0: Expected a string"),
+            Arguments.of("non-array tips", MANUAL_COMPLETION + ",\"steps\":[{\"type\":\"NOTE\",\"description\":\"Note\",\"tips\":\"Note\"}]",
+                "Field 'tips': Expected an array"),
             Arguments.of(
                 "missing completion",
                 "\"steps\":[]",

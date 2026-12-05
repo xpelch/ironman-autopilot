@@ -5,9 +5,11 @@ import com.ironmanautopilot.engine.MissingItem;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.AccountState;
 
 import lombok.Getter;
+import lombok.Value;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,11 +19,15 @@ import java.util.Optional;
 @Getter
 public final class StepHudModel {
     private static final int MAX_DISPLAYED_MISSING_ITEMS = 4;
+    private static final int MIN_ARRIVAL_RADIUS = 2;
 
     private final String header = "Ironman Autopilot";
     private final String taskTitle;
     private final String stepText;
     private final Optional<String> hintLine;
+    private final Optional<String> locationHint;
+    private final Optional<String> firstTip;
+    private final Optional<DistanceReadout> distanceReadout;
     private final List<String> missingItemLines;
     private final boolean showBankSyncNotice;
 
@@ -37,6 +43,10 @@ public final class StepHudModel {
                                         ? "All steps done — mark complete"
                                         : "All tasks finished");
         hintLine = activeStep.flatMap(step -> getHint(step, accountState));
+        locationHint = activeStep.flatMap(StepDefinition::getLocationHint);
+        firstTip = activeStep.flatMap(step -> step.getTips().stream().findFirst());
+        distanceReadout = snapshot.getNavigationTarget().flatMap(target ->
+            accountState.getPlayerLocation().map(player -> distanceReadout(player, target, activeStep.orElseThrow())));
         missingItemLines = formatMissingItems(snapshot.getMissingItems());
         showBankSyncNotice = !accountState.hasBankSnapshot() && !missingItemLines.isEmpty();
     }
@@ -45,6 +55,31 @@ public final class StepHudModel {
         return new StepHudModel(
                 Objects.requireNonNull(snapshot, "snapshot"),
                 Objects.requireNonNull(accountState, "accountState"));
+    }
+
+    private static DistanceReadout distanceReadout(WorldLocation player, WorldLocation target, StepDefinition step) {
+        if (player.getPlane() != target.getPlane()) {
+            return new DistanceReadout("Different plane", DistanceStatus.DIFFERENT_PLANE);
+        }
+
+        int distance = player.distanceTo(target);
+        if (distance <= Math.max(step.getRadius(), MIN_ARRIVAL_RADIUS)) {
+            return new DistanceReadout("Arrived", DistanceStatus.ARRIVED);
+        }
+
+        return new DistanceReadout(distance + " tiles away", DistanceStatus.AWAY);
+    }
+
+    public enum DistanceStatus {
+        DIFFERENT_PLANE,
+        ARRIVED,
+        AWAY
+    }
+
+    @Value
+    public static class DistanceReadout {
+        String text;
+        DistanceStatus status;
     }
 
     private static Optional<String> getHint(StepDefinition step, AccountState accountState) {

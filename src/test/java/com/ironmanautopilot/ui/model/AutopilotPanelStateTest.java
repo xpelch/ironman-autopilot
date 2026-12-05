@@ -23,6 +23,7 @@ import com.ironmanautopilot.model.SkillRequirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
@@ -60,6 +61,36 @@ final class AutopilotPanelStateTest {
     private static final StepDefinition QUEST = StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest")
         .quest(Quest.WATERFALL_QUEST)
         .build();
+
+    @ParameterizedTest
+    @CsvSource({"NOT_STARTED,true,false,GO_TO_START", "NOT_STARTED,false,true,GO_TO_START",
+        "NOT_STARTED,false,false,IN_PROGRESS_HANDOFF", "IN_PROGRESS,true,true,IN_PROGRESS_HANDOFF"})
+    void from_questMetadata_exposesNotesAndHandoffMode(QuestState questState, boolean worldPoint,
+        boolean locationHint, QuestHandoffMode expected) {
+        StepDefinition.Builder step = StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest")
+            .quest(Quest.WATERFALL_QUEST).tips(List.of("Check supplies", "Bring coins"));
+        if (worldPoint) {
+            step.worldPoint(new WorldLocation(3200, 3200, 0));
+        }
+        if (locationHint) {
+            step.locationHint("West bank");
+        }
+        String wikiUrl = "https://oldschool.runescape.wiki/w/Waterfall_Quest";
+        TaskDefinition task = task(FIRST_TASK).summary("Unlocks experience").wikiUrl(wikiUrl)
+            .steps(List.of(step.build(), NOTE)).build();
+        GuideCatalog catalog = GuideCatalog.of(List.of(task), List.of(route(ROUTE_ID, FIRST_TASK)));
+        AccountState state = AccountState.builder().questStates(Map.of(Quest.WATERFALL_QUEST, questState)).build();
+
+        ActiveTaskViewModel active = panel(catalog, AutopilotRequest.builder(ROUTE_ID, state)).getActiveTask().orElseThrow();
+
+        assertEquals(Optional.of("Unlocks experience"), active.getSummary());
+        assertEquals(Optional.of(wikiUrl), active.getWikiUrl());
+        StepRowViewModel row = active.getSteps().get(0);
+        assertEquals(expected, row.getQuestHandoffMode());
+        assertEquals(locationHint ? Optional.of("West bank") : Optional.empty(), row.getLocationHint());
+        assertEquals(List.of("Check supplies", "Bring coins"), row.getTips());
+        assertEquals(QuestHandoffMode.NONE, active.getSteps().get(1).getQuestHandoffMode());
+    }
 
     @Test
     void from_loggedOut_hasNoTaskOrRoute() {

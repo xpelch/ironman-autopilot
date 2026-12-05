@@ -6,6 +6,7 @@ import static com.ironmanautopilot.ui.theme.OsrsTheme.*;
 import com.ironmanautopilot.ui.model.ActiveTaskViewModel;
 import com.ironmanautopilot.ui.model.ItemChecklistRow;
 import com.ironmanautopilot.ui.model.PrerequisiteRow;
+import com.ironmanautopilot.ui.model.QuestHandoffMode;
 import com.ironmanautopilot.ui.model.SkillProgressViewModel;
 import com.ironmanautopilot.ui.model.StepRowStatus;
 import com.ironmanautopilot.ui.model.StepRowViewModel;
@@ -110,6 +111,15 @@ final class ActiveTaskCard extends JPanel {
 
         header.add(Box.createVerticalStrut(ROW_GAP));
         header.add(meta);
+        task.getSummary().ifPresent(summary -> {
+            header.add(Box.createVerticalStrut(ROW_GAP));
+            header.add(wrapped(summary, small("", OSRS_TEXT), CARD_WIDTH - 2));
+        });
+        task.getWikiUrl().ifPresent(url -> {
+            JButton wiki = link("Wiki", () -> actions.openWiki(url));
+            wiki.setAlignmentX(Component.LEFT_ALIGNMENT);
+            header.add(wiki);
+        });
         header.add(Box.createVerticalStrut(ROW_GAP));
         return header;
     }
@@ -151,14 +161,15 @@ final class ActiveTaskCard extends JPanel {
             row.setBackground(STONE_ACTIVE_ROW);
             step.getSkillProgress().ifPresent(progress -> row.add(skillProgress(progress)));
 
+            step.getLocationHint().ifPresent(hint -> row.add(stepNote(hint, OSRS_QUEST_BLUE)));
+            step.getTips().forEach(tip -> row.add(stepNote("• " + tip, OSRS_TEXT)));
+
             if (step.isQuestHelperHandoff()) {
-                row.add(questNote());
+                row.add(questNote(step.getQuestHandoffMode()));
             }
 
             for (String hint : step.getDialogHints()) {
-                OsrsShadowLabel text = wrapped(hint, small("", OSRS_TEXT), CARD_WIDTH - STEP_INDENT - 6);
-                text.setBorder(new EmptyBorder(1, STEP_INDENT, 1, 0));
-                row.add(text);
+                row.add(stepNote(hint, OSRS_TEXT));
             }
         }
 
@@ -209,7 +220,13 @@ final class ActiveTaskCard extends JPanel {
         return section;
     }
 
-    private JPanel questNote() {
+    private static OsrsShadowLabel stepNote(String note, Color color) {
+        OsrsShadowLabel text = wrapped(note, small("", color), CARD_WIDTH - STEP_INDENT - 6);
+        text.setBorder(new EmptyBorder(1, STEP_INDENT, 1, 0));
+        return text;
+    }
+
+    private JPanel questNote(QuestHandoffMode mode) {
         JPanel row = line();
         row.setBorder(new EmptyBorder(1, STEP_INDENT, 1, 0));
         JLabel sprite = new JLabel();
@@ -217,7 +234,8 @@ final class ActiveTaskCard extends JPanel {
         sprites.applyQuestIcon(sprite);
         row.add(sprite, BorderLayout.WEST);
         row.add(wrapped(
-            "Follow in Quest Helper — auto-completes on finish.",
+            mode == QuestHandoffMode.GO_TO_START ? "Head to the quest start, then follow in Quest Helper."
+                : "Follow in Quest Helper — auto-completes on finish.",
             small("", OSRS_QUEST_BLUE),
             CARD_WIDTH - STEP_INDENT - 22), BorderLayout.CENTER);
         return row;

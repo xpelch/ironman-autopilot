@@ -1,6 +1,8 @@
 package com.ironmanautopilot.ui;
 
 public interface AutopilotPanelActions {
+    void openWiki(String wikiUrl);
+
     void selectRoute(String routeId);
 
     void advanceStep(String taskId, int expectedStepIndex);

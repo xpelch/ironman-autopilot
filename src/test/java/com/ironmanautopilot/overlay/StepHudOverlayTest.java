@@ -1,22 +1,33 @@
 package com.ironmanautopilot.overlay;
 
 import static com.ironmanautopilot.TestFixtures.task;
+import static com.ironmanautopilot.ui.theme.OsrsTheme.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
+import com.ironmanautopilot.model.WorldLocation;
+import com.ironmanautopilot.state.AccountState;
+import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.testsupport.RecordingGraphics;
 import java.awt.Dimension;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
+import net.runelite.api.Quest;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
 import org.junit.jupiter.api.Test;
@@ -36,6 +47,55 @@ final class StepHudOverlayTest {
                 StepDefinition.builder(StepType.NOTE, NEXT_STEP).build()))
             .build(),
         Map.of(ItemID.COINS, 40));
+
+    @Test
+    void render_sameSnapshotWithNewPlayerLocation_refreshesDistanceAndKeepsReferenceNotes() {
+        WorldLocation target = new WorldLocation(3200, 3200, 0);
+        OverlaySessionFixture quest = new OverlaySessionFixture(task("quest")
+            .steps(List.of(StepDefinition.builder(StepType.DO_QUEST, "Finish quest")
+                .quest(Quest.WATERFALL_QUEST).worldPoint(target).locationHint("West bank")
+                .tips(List.of("Check supplies", "Bring coins")).build())).build());
+        quest.publishInitialSnapshot();
+        AutopilotSession session = mock(AutopilotSession.class);
+        when(session.getLatestSnapshot()).thenReturn(quest.session.getLatestSnapshot());
+        when(session.getCurrentAccountState()).thenReturn(
+            AccountState.builder().playerLocation(new WorldLocation(3205, 3203, 0)).build());
+        StepHudOverlay overlay = overlay(true, session);
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+            assertEquals(List.of("Ironman Autopilot", "Task quest", "Finish quest", "West bank",
+                "Check supplies", "5 tiles away", "Follow in Quest Helper"), renderedLines(graphics));
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_ORANGE);
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_YELLOW);
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_QUEST_BLUE);
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_TEXT);
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_MUTED);
+        }
+
+        when(session.getCurrentAccountState()).thenReturn(AccountState.builder().playerLocation(target).build());
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+            assertTrue(renderedLines(graphics).contains("Arrived"));
+            assertFalse(renderedLines(graphics).contains("5 tiles away"));
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_GREEN);
+        }
+
+        when(session.getCurrentAccountState()).thenReturn(
+            AccountState.builder().playerLocation(new WorldLocation(3200, 3200, 1)).build());
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+            assertTrue(renderedLines(graphics).contains("Different plane"));
+            assertFalse(renderedLines(graphics).contains("Arrived"));
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_AMBER);
+        }
+
+        when(session.getCurrentAccountState()).thenReturn(AccountState.builder().build());
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+            assertFalse(renderedLines(graphics).contains("Different plane"));
+        }
+    }
 
     @ParameterizedTest
     @CsvSource({"false, true", "true, false"})
@@ -63,6 +123,8 @@ final class StepHudOverlayTest {
             assertEquals(List.of("Ironman Autopilot", "Task supplies", INITIAL_STEP,
                 "Progress: 1 / 10 Mining", "Coins: 40/100 (bank: 0)", "Open bank to sync"),
                 renderedLines(graphics));
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_RED);
+            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_AMBER);
         }
     }
 
@@ -88,12 +150,16 @@ final class StepHudOverlayTest {
     }
 
     private StepHudOverlay overlay(boolean visible) {
+        return overlay(visible, fixture.session);
+    }
+
+    private static StepHudOverlay overlay(boolean visible, AutopilotSession session) {
         StepHudOverlay overlay = new StepHudOverlay(new IronmanAutopilotConfig() {
             @Override
             public boolean showStepHudOverlay() {
                 return visible;
             }
-        }, fixture.session);
+        }, session);
         overlay.setPreferredSize(new Dimension(280, 0));
         return overlay;
     }

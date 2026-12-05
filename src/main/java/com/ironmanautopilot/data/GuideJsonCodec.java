@@ -119,6 +119,8 @@ public final class GuideJsonCodec {
             category);
 
         fields.optional("estimatedMinutes", GuideJsonObject::integer).ifPresent(builder::estimatedMinutes);
+        fields.optional("summary", GuideJsonObject::string).ifPresent(builder::summary);
+        fields.optional("wikiUrl", GuideJsonObject::string).ifPresent(builder::wikiUrl);
         fields.optional("impactWeight", GuideJsonObject::integer).ifPresent(builder::impactWeight);
         fields.optional("repeatable", GuideJsonObject::bool).ifPresent(builder::repeatable);
         fields.optional("prerequisites", entry -> gson.fromJson(entry, Requirement.class))
@@ -222,6 +224,7 @@ public final class GuideJsonCodec {
         return builder
             .npcIds(fields.optionalArray("npcIds", GuideJsonObject::integer))
             .dialogHints(fields.optionalArray("dialogHints", GuideJsonObject::string))
+            .tips(fields.optionalArray("tips", GuideJsonObject::string))
             .objectIds(fields.optionalArray("objectIds", GuideJsonObject::integer))
             .items(fields.optionalArray("items", GuideJsonCodec::readItem))
             .build();

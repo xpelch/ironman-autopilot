@@ -16,6 +16,8 @@ import lombok.Value;
 public class ActiveTaskViewModel {
     String taskId;
     String title;
+    Optional<String> summary;
+    Optional<String> wikiUrl;
     TaskCategory category;
     int estimatedMinutes;
     int activeStepIndex;
@@ -39,6 +41,8 @@ public class ActiveTaskViewModel {
 
         taskId = task.getId();
         title = task.getTitle();
+        summary = task.getSummary();
+        wikiUrl = task.getWikiUrl();
         category = task.getCategory();
         estimatedMinutes = task.getEstimatedMinutes();
         totalStepCount = task.getSteps().size();

@@ -16,6 +16,7 @@ import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.AccountState;
 
 import net.runelite.api.Quest;
@@ -45,6 +46,44 @@ public final class StepHudModelTest {
                     .build();
     private static final ItemRequirement COINS = new ItemRequirement(ItemID.COINS, 100, "Coins");
 
+    @ParameterizedTest
+    @CsvSource({"3205,3203,0,0,5 tiles away,AWAY", "3202,3201,0,0,Arrived,ARRIVED",
+        "3204,3204,0,4,Arrived,ARRIVED", "3200,3200,1,4,Different plane,DIFFERENT_PLANE"})
+    void from_navigationTarget_showsFirstTipAndTileDistance(int playerX, int playerY, int plane, int radius,
+        String text, StepHudModel.DistanceStatus status) {
+        StepDefinition step = StepDefinition.builder(StepType.DO_QUEST, "Finish quest")
+            .quest(Quest.WATERFALL_QUEST).worldPoint(new WorldLocation(3200, 3200, 0)).radius(radius)
+            .locationHint("West bank").tips(List.of("Check supplies", "Bring coins")).build();
+        TaskDefinition task = task(TASK_ID).steps(List.of(step)).build();
+        AccountState state = AccountState.builder().playerLocation(new WorldLocation(playerX, playerY, plane)).build();
+
+        StepHudModel model = model(task, state);
+
+        assertEquals(Optional.of("West bank"), model.getLocationHint());
+        assertEquals(Optional.of("Check supplies"), model.getFirstTip());
+        assertEquals(Optional.of(new StepHudModel.DistanceReadout(text, status)), model.getDistanceReadout());
+    }
+
+    @Test
+    void from_unknownPlayerLocation_omitsDistance() {
+        StepDefinition step = StepDefinition.builder(StepType.GO_TO, "West bank")
+            .worldPoint(new WorldLocation(3200, 3200, 0)).build();
+        TaskDefinition task = task(TASK_ID).steps(List.of(step)).build();
+
+        assertTrue(model(task, EMPTY_STATE).getDistanceReadout().isEmpty());
+    }
+
+    @Test
+    void from_questInProgress_omitsDistanceEvenWithWorldPoint() {
+        StepDefinition step = StepDefinition.builder(StepType.DO_QUEST, "Finish quest")
+            .quest(Quest.WATERFALL_QUEST).worldPoint(new WorldLocation(3200, 3200, 0)).build();
+        TaskDefinition task = task(TASK_ID).steps(List.of(step)).build();
+        AccountState state = AccountState.builder().playerLocation(new WorldLocation(3210, 3210, 0))
+            .questStates(Map.of(Quest.WATERFALL_QUEST, QuestState.IN_PROGRESS)).build();
+
+        assertTrue(model(task, state).getDistanceReadout().isEmpty());
+    }
+
     @Test
     void from_activeStep_showsHeaderTaskTitleAndDescription() {
         TaskDefinition task = task(TASK_ID).steps(List.of(NOTE)).build();
@@ -55,6 +94,9 @@ public final class StepHudModelTest {
         assertEquals(task.getTitle(), model.getTaskTitle());
         assertEquals(NOTE.getDescription(), model.getStepText());
         assertTrue(model.getHintLine().isEmpty());
+        assertTrue(model.getLocationHint().isEmpty());
+        assertTrue(model.getFirstTip().isEmpty());
+        assertTrue(model.getDistanceReadout().isEmpty());
         assertTrue(model.getMissingItemLines().isEmpty());
     }
 

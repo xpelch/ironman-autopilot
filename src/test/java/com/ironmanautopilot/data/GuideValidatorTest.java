@@ -39,6 +39,39 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 public final class GuideValidatorTest {
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  ", "\t"})
+    void validate_blankSummaryAndTip_rejectsMetadata(String blank) {
+        TaskDefinition task = task("first").summary(blank)
+            .steps(List.of(step(StepType.NOTE).tips(List.of(blank)).build())).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertErrorsContain(result, "summary must not be blank", "tips must not contain blank strings");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "http://oldschool.runescape.wiki/w/Travel", "https://example.org/w/Travel",
+        "https://oldschool.runescape.wiki/w/", "https://oldschool.runescape.wiki/w/Travel guide",
+        "https://oldschool.runescape.wiki/w/Travel\tguide", "https://oldschool.runescape.wiki/w/Travel\u00a0guide"})
+    void validate_invalidWikiUrl_rejectsMetadata(String url) {
+        TaskDefinition task = task("first").wikiUrl(url).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertErrorsContain(result, "wikiUrl must reference an OSRS Wiki page");
+    }
+
+    @Test
+    void validate_validMetadata_acceptsGuide() {
+        TaskDefinition task = task("first").summary("Unlocks travel").wikiUrl("https://oldschool.runescape.wiki/w/Travel")
+            .steps(List.of(step(StepType.NOTE).tips(List.of("Check supplies")).build())).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertTrue(result.isValid());
+    }
+
     @Test
     void validate_validGuide_acceptsAllStepTypes() {
         WorldLocation location = new WorldLocation(3200, 3200, 0);

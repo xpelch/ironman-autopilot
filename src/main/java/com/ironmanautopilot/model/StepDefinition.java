@@ -25,6 +25,7 @@ public final class StepDefinition {
     private final Optional<Skill> skill;
     private final int targetLevel;
     private final Optional<String> locationHint;
+    private final List<String> tips;
     private final Optional<Requirement> completion;
 
     private StepDefinition(Builder builder) {
@@ -41,6 +42,7 @@ public final class StepDefinition {
         skill = builder.skill;
         targetLevel = builder.targetLevel;
         locationHint = builder.locationHint;
+        tips = List.copyOf(builder.tips);
         completion = builder.completion;
     }
 
@@ -62,6 +64,7 @@ public final class StepDefinition {
         private Optional<Skill> skill = Optional.empty();
         private int targetLevel;
         private Optional<String> locationHint = Optional.empty();
+        private List<String> tips = List.of();
         private Optional<Requirement> completion = Optional.empty();
 
         private Builder(StepType type, String description) {
@@ -121,6 +124,11 @@ public final class StepDefinition {
 
         public Builder locationHint(String locationHint) {
             this.locationHint = Optional.of(locationHint);
+            return this;
+        }
+
+        public Builder tips(List<String> tips) {
+            this.tips = Objects.requireNonNull(tips, "tips");
             return this;
         }
 

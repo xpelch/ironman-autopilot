@@ -39,6 +39,7 @@ import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
 import com.ironmanautopilot.model.VarbitRequirement;
+import com.ironmanautopilot.ui.theme.OsrsTheme;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.SessionPhase;
 import com.ironmanautopilot.state.SessionViewSnapshot;
@@ -69,6 +70,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import net.runelite.api.Quest;
+import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarbitID;
@@ -489,6 +491,77 @@ final class AutopilotPanelTest {
 
             assertFitsMoodBar(panel);
         });
+    }
+
+    @Test
+    void layoutAndPaint_enrichedQuestCard_wrapsNotesAndOpensWiki() throws Exception {
+        String wikiUrl = "https://oldschool.runescape.wiki/w/Waterfall_Quest";
+        TaskDefinition enriched = task(QUEST_TASK, TaskCategory.QUEST)
+            .summary("Early experience rewards unlock additional training and quest requirements.")
+            .wikiUrl(wikiUrl)
+            .steps(List.of(
+                StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest")
+                    .quest(Quest.WATERFALL_QUEST).locationHint("West bank near the waterfall, beside the river crossing.")
+                    .tips(List.of("Check supplies before following the reference guide.", "Bring coins for travel."))
+                    .build(),
+                StepDefinition.builder(StepType.NOTE, "Check rewards").tips(List.of("Future note")).build()))
+            .build();
+        GuideCatalog enrichedCatalog = GuideCatalog.of(List.of(enriched), List.of(route(OTHER_ROUTE, QUEST_TASK)));
+        RequirementEvaluator enrichedEvaluator = new RequirementEvaluator(enrichedCatalog);
+        AutopilotEngine enrichedEngine = new AutopilotEngine(enrichedCatalog, enrichedEvaluator);
+
+        withRuneLiteLookAndFeel(() -> {
+            AutopilotPanel panel = new AutopilotPanel(enrichedCatalog, new SuggestionEngine(enrichedCatalog, enrichedEvaluator),
+                new AutopilotPanel.Controls(sprites(), actions));
+            AccountState state = account().build();
+            panel.updateState(new SessionViewSnapshot(SessionPhase.SYNCED,
+                Optional.of(enrichedEngine.evaluate(AutopilotRequest.builder(OTHER_ROUTE, state).build())), state));
+
+            assertTrue(hasLabel(panel, "Early experience"));
+            JLabel location = find(panel, JLabel.class, label -> label.getText() != null && label.getText().contains("West bank"))
+                .orElseThrow();
+            assertEquals(OsrsTheme.OSRS_QUEST_BLUE, location.getForeground());
+            assertTrue(hasLabel(panel, "Check supplies"));
+            assertTrue(hasLabel(panel, "Bring coins"));
+            assertFalse(hasLabel(panel, "Future note"));
+            assertTrue(hasLabel(panel, "Head to the quest"));
+            assertLayoutsAndPaints(panel);
+            assertCardFits(panel);
+            click(panel, "Wiki");
+            verify(actions).openWiki(wikiUrl);
+            verifyNoMoreInteractions(actions);
+
+            AccountState inProgress = account().questStates(Map.of(Quest.WATERFALL_QUEST, QuestState.IN_PROGRESS)).build();
+            panel.updateState(new SessionViewSnapshot(SessionPhase.SYNCED,
+                Optional.of(enrichedEngine.evaluate(AutopilotRequest.builder(OTHER_ROUTE, inProgress).build())), inProgress));
+
+            assertTrue(hasLabel(panel, "Follow in Quest Helper"));
+            assertFalse(hasLabel(panel, "Head to the quest"));
+            assertLayoutsAndPaints(panel);
+            assertCardFits(panel);
+        });
+    }
+
+    private static void assertCardFits(AutopilotPanel panel) {
+        JScrollPane scroll = panel.getScrollPane();
+        assertFalse(scroll.getHorizontalScrollBar().isVisible());
+        ActiveTaskCard card = find(panel, ActiveTaskCard.class, component -> true).orElseThrow();
+        Rectangle cardBounds = SwingUtilities.convertRectangle(card.getParent(), card.getBounds(), scroll.getViewport().getView());
+        assertTrue(cardBounds.x >= 0 && cardBounds.x + cardBounds.width <= scroll.getViewport().getWidth());
+        assertChildrenFit(card, card);
+    }
+
+    private static void assertChildrenFit(Container parent, ActiveTaskCard card) {
+        for (Component child : parent.getComponents()) {
+            Rectangle bounds = SwingUtilities.convertRectangle(parent, child.getBounds(), card);
+            assertTrue(bounds.x >= 0 && bounds.x + bounds.width <= card.getWidth(), child + " outside card " + card.getWidth());
+            if (child instanceof JLabel || child instanceof AbstractButton) {
+                assertTrue(child.getWidth() >= child.getPreferredSize().width, child.toString());
+            }
+            if (child instanceof Container) {
+                assertChildrenFit((Container) child, card);
+            }
+        }
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.ironmanautopilot.model;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -11,6 +12,8 @@ public final class TaskDefinition {
     @Getter(AccessLevel.NONE)
     private final String taskId;
     private final String title;
+    private final Optional<String> summary;
+    private final Optional<String> wikiUrl;
     private final TaskCategory category;
     private final Set<TaskTag> tags;
     private final int estimatedMinutes;
@@ -24,6 +27,8 @@ public final class TaskDefinition {
     private TaskDefinition(Builder builder) {
         taskId = builder.taskId;
         title = builder.title;
+        summary = builder.summary;
+        wikiUrl = builder.wikiUrl;
         category = builder.category;
         tags = Set.copyOf(builder.tags);
         estimatedMinutes = builder.estimatedMinutes;
@@ -47,6 +52,8 @@ public final class TaskDefinition {
         private final String taskId;
         private final String title;
         private final TaskCategory category;
+        private Optional<String> summary = Optional.empty();
+        private Optional<String> wikiUrl = Optional.empty();
         private Set<TaskTag> tags = Set.of();
         private int estimatedMinutes;
         private int impactWeight;
@@ -60,6 +67,16 @@ public final class TaskDefinition {
             this.taskId = Objects.requireNonNull(taskId, "taskId");
             this.title = Objects.requireNonNull(title, "title");
             this.category = Objects.requireNonNull(category, "category");
+        }
+
+        public Builder summary(String summary) {
+            this.summary = Optional.of(summary);
+            return this;
+        }
+
+        public Builder wikiUrl(String wikiUrl) {
+            this.wikiUrl = Optional.of(wikiUrl);
+            return this;
         }
 
         public Builder tags(Set<TaskTag> tags) {

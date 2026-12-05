@@ -21,6 +21,7 @@ import java.util.Set;
 public final class GuideValidator {
     private static final int MIN_SKILL_LEVEL = 1;
     private static final int MAX_SKILL_LEVEL = 99;
+    private static final String WIKI_URL_PREFIX = "https://oldschool.runescape.wiki/w/";
 
     private GuideValidator() {
     }
@@ -54,6 +55,8 @@ public final class GuideValidator {
         String context = "Task '" + task.getId() + "': ";
 
         check(!task.getTitle().isBlank(), context + "title must not be blank", errors);
+        task.getSummary().ifPresent(summary -> check(!summary.isBlank(), context + "summary must not be blank", errors));
+        task.getWikiUrl().ifPresent(url -> check(isWikiUrl(url), context + "wikiUrl must reference an OSRS Wiki page", errors));
         check(task.getEstimatedMinutes() >= 0, context + "estimatedMinutes must be non-negative", errors);
         check(task.getImpactWeight() >= 0, context + "impactWeight must be non-negative", errors);
 
@@ -69,6 +72,12 @@ public final class GuideValidator {
         for (int index = 0; index < steps.size(); index++) {
             validateStep(steps.get(index), context + "step " + (index + 1) + ": ", errors);
         }
+    }
+
+    private static boolean isWikiUrl(String url) {
+        return url.startsWith(WIKI_URL_PREFIX)
+            && url.length() > WIKI_URL_PREFIX.length()
+            && url.codePoints().noneMatch(character -> Character.isWhitespace(character) || Character.isSpaceChar(character));
     }
 
     private static boolean requiresManualCompletion(Requirement requirement) {
@@ -139,6 +148,7 @@ public final class GuideValidator {
     private static void validateStep(StepDefinition step, String context, List<String> errors) {
         step.getCompletion().ifPresent(requirement -> validateRequirement(requirement, context + "completion: ", errors));
         check(!step.getDescription().isBlank(), context + "description must not be blank", errors);
+        check(step.getTips().stream().noneMatch(String::isBlank), context + "tips must not contain blank strings", errors);
         check(step.getRadius() >= 0, context + "radius must be non-negative", errors);
         check(step.getNpcIds().stream().allMatch(npcId -> npcId >= 0), context + "npcIds must be non-negative", errors);
         check(

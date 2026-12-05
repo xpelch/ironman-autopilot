@@ -1,8 +1,12 @@
 package com.ironmanautopilot.overlay;
 
+import static com.ironmanautopilot.ui.theme.OsrsTheme.*;
+
 import com.google.inject.Inject;
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.model.WorldLocation;
+import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.AutopilotSession;
 
 import net.runelite.client.ui.overlay.OverlayPanel;
@@ -10,13 +14,16 @@ import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.TitleComponent;
 
+import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.util.Optional;
 
 public final class StepHudOverlay extends OverlayPanel {
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
     private AutopilotSnapshot renderedSnapshot;
+    private Optional<WorldLocation> renderedLocation = Optional.empty();
 
     @Inject
     public StepHudOverlay(IronmanAutopilotConfig config, AutopilotSession session) {
@@ -36,10 +43,13 @@ public final class StepHudOverlay extends OverlayPanel {
             return null;
         }
 
-        if (snapshot != renderedSnapshot) {
-            StepHudModel model = StepHudModel.from(snapshot, session.getCurrentAccountState());
+        AccountState accountState = session.getCurrentAccountState();
+        Optional<WorldLocation> location = accountState.getPlayerLocation();
+        if (snapshot != renderedSnapshot || !location.equals(renderedLocation)) {
+            StepHudModel model = StepHudModel.from(snapshot, accountState);
             renderModel(model);
             renderedSnapshot = snapshot;
+            renderedLocation = location;
         }
 
         return super.render(graphics);
@@ -47,18 +57,34 @@ public final class StepHudOverlay extends OverlayPanel {
 
     private void renderModel(StepHudModel model) {
         panelComponent.getChildren().clear();
-        panelComponent.getChildren().add(TitleComponent.builder().text(model.getHeader()).build());
-        addLine(model.getTaskTitle());
-        addLine(model.getStepText());
-        model.getHintLine().ifPresent(this::addLine);
-        model.getMissingItemLines().forEach(this::addLine);
+        panelComponent.getChildren().add(TitleComponent.builder().text(model.getHeader()).color(OSRS_ORANGE).build());
+        addLine(model.getTaskTitle(), OSRS_ORANGE);
+        addLine(model.getStepText(), OSRS_YELLOW);
+        model.getLocationHint().ifPresent(text -> addLine(text, OSRS_QUEST_BLUE));
+        model.getFirstTip().ifPresent(text -> addLine(text, OSRS_TEXT));
+        model.getDistanceReadout().ifPresent(readout -> addLine(readout.getText(), distanceColor(readout.getStatus())));
+        model.getHintLine().ifPresent(text -> addLine(text, OSRS_TEXT));
+        model.getMissingItemLines().forEach(text -> addLine(text, OSRS_RED));
 
         if (model.isShowBankSyncNotice()) {
-            addLine("Open bank to sync");
+            addLine("Open bank to sync", OSRS_AMBER);
         }
     }
 
-    private void addLine(String text) {
-        panelComponent.getChildren().add(LineComponent.builder().left(text).build());
+    private static Color distanceColor(StepHudModel.DistanceStatus status) {
+        switch (status) {
+            case DIFFERENT_PLANE:
+                return OSRS_AMBER;
+            case ARRIVED:
+                return OSRS_GREEN;
+            case AWAY:
+                return OSRS_MUTED;
+            default:
+                throw new IllegalArgumentException("Unsupported distance status: " + status);
+        }
+    }
+
+    private void addLine(String text, Color color) {
+        panelComponent.getChildren().add(LineComponent.builder().left(text).leftColor(color).build());
     }
 }
