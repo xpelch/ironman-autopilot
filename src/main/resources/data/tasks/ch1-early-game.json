@@ -2,6 +2,8 @@
   {
     "id": "quest_cooks_assistant",
     "title": "Help the Lumbridge cook",
+    "summary": "Open the cook's range and earn an early Cooking experience boost.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Cook%27s_Assistant",
     "category": "QUEST",
     "tags": ["QUICK_WIN", "ACTIVE"],
     "estimatedMinutes": 8,
@@ -11,6 +13,10 @@
       {
         "type": "DO_QUEST",
         "description": "Cook's Assistant. Use Quest Helper to collect the cook's ingredients in and around Lumbridge.",
+        "locationHint": "Lumbridge Castle kitchen",
+        "tips": ["Collect an egg, milk and flour before returning to the cook."],
+        "worldPoint": {"x": 3208, "y": 3216, "plane": 0},
+        "npcIds": [4626],
         "quest": "COOKS_ASSISTANT"
       }
     ]
@@ -18,6 +24,8 @@
   {
     "id": "lumbridge_starter_quests",
     "title": "Follow the Lumbridge treasure trail",
+    "summary": "Gain a flexible experience lamp and unlock rune essence mining.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/X_Marks_the_Spot",
     "category": "QUEST",
     "tags": ["QUICK_WIN", "ACTIVE"],
     "estimatedMinutes": 20,
@@ -33,11 +41,19 @@
       {
         "type": "DO_QUEST",
         "description": "X Marks the Spot. Work through Veos's clues and keep the experience lamp for a useful early skill.",
+        "locationHint": "Lumbridge, Sheared Ram pub",
+        "tips": ["Bring a spade and save the lamp for a slow early skill."],
+        "worldPoint": {"x": 3228, "y": 3244, "plane": 0},
+        "npcIds": [8484],
         "quest": "X_MARKS_THE_SPOT"
       },
       {
         "type": "DO_QUEST",
         "description": "Rune Mysteries. Deliver the air talisman to unlock rune essence mine access.",
+        "locationHint": "Lumbridge Castle, first floor",
+        "tips": ["Allow space for the talisman and letters exchanged during the quest."],
+        "worldPoint": {"x": 3210, "y": 3224, "plane": 1},
+        "npcIds": [815],
         "quest": "RUNE_MYSTERIES"
       }
     ]
@@ -45,6 +61,8 @@
   {
     "id": "quest_morytania_access",
     "title": "Open the road to Morytania",
+    "summary": "Open Morytania for future travel, quests and training options.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Priest_in_Peril",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 35,
@@ -60,11 +78,19 @@
       {
         "type": "DO_QUEST",
         "description": "The Restless Ghost. Get the ghostspeak amulet and resolve the haunting in Lumbridge.",
+        "locationHint": "Lumbridge church",
+        "tips": ["Keep the ghostspeak amulet for later quests in Morytania."],
+        "worldPoint": {"x": 3243, "y": 3212, "plane": 0},
+        "npcIds": [2812],
         "quest": "THE_RESTLESS_GHOST"
       },
       {
         "type": "DO_QUEST",
         "description": "Priest in Peril. Help Drezel at Paterdomus and open the gate into Morytania.",
+        "locationHint": "Varrock Palace, ground floor",
+        "tips": ["Bring a bucket and 50 unnoted rune essence for the temple."],
+        "worldPoint": {"x": 3221, "y": 3475, "plane": 0},
+        "npcIds": [5215],
         "quest": "PRIEST_IN_PERIL"
       }
     ]
@@ -72,6 +98,8 @@
   {
     "id": "quest_waterfall",
     "title": "Complete Waterfall Quest",
+    "summary": "Jump-start Attack and Strength without a lengthy melee grind.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Waterfall_Quest",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 25,
@@ -81,6 +109,10 @@
       {
         "type": "DO_QUEST",
         "description": "Use Quest Helper to reach the Baxtorian Falls treasure and collect the melee experience.",
+        "locationHint": "Almera's house, east of Baxtorian Falls",
+        "tips": ["Pack a rope and six each of air, water and earth runes."],
+        "worldPoint": {"x": 2521, "y": 3499, "plane": 0},
+        "npcIds": [4181],
         "quest": "WATERFALL_QUEST"
       }
     ]
@@ -88,6 +120,8 @@
   {
     "id": "quest_early_combat_xp",
     "title": "Build early Hitpoints and Attack",
+    "summary": "Build a stronger combat foundation through large quest rewards.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Fight_Arena",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 40,
@@ -103,11 +137,19 @@
       {
         "type": "DO_QUEST",
         "description": "Witch's House. Recover the ball from the witch's shed for an early Hitpoints boost.",
+        "locationHint": "Taverley, near the southern gate",
+        "tips": ["Bring food and a way to deal with the shapeshifting monster."],
+        "worldPoint": {"x": 2928, "y": 3458, "plane": 0},
+        "npcIds": [3994],
         "quest": "WITCHS_HOUSE"
       },
       {
         "type": "DO_QUEST",
         "description": "Fight Arena. Rescue the prisoners south of Ardougne for Attack experience.",
+        "locationHint": "West of Ardougne Monastery",
+        "tips": ["Pack food and ranged or magic supplies for the arena fights."],
+        "worldPoint": {"x": 2566, "y": 3201, "plane": 0},
+        "npcIds": [12029],
         "quest": "FIGHT_ARENA"
       }
     ]
@@ -115,6 +157,8 @@
   {
     "id": "quest_gnome_transport",
     "title": "Open gnome spirit trees and gliders",
+    "summary": "Unlock spirit trees and gliders for faster trips across Gielinor.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Grand_Tree",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -130,17 +174,29 @@
       {
         "type": "DO_QUEST",
         "description": "Tree Gnome Village. Recover the village orbs to gain access to spirit trees.",
+        "locationHint": "Tree Gnome Village maze centre",
+        "tips": ["Bring six ordinary logs for the battlefield commander."],
+        "worldPoint": {"x": 2542, "y": 3171, "plane": 0},
+        "npcIds": [4963],
         "quest": "TREE_GNOME_VILLAGE"
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 25 Agility for The Grand Tree.",
+        "locationHint": "Gnome Stronghold Agility Course",
+        "tips": ["Start at the gnome course; move to Draynor rooftops at level 10."],
+        "worldPoint": {"x": 2480, "y": 3428, "plane": 0},
+        "objectIds": [23145],
         "skill": "AGILITY",
         "targetLevel": 25
       },
       {
         "type": "DO_QUEST",
         "description": "Investigate the Grand Tree with Quest Helper and unlock gnome gliders.",
+        "locationHint": "Grand Tree, ground floor",
+        "tips": ["Bring combat supplies and leave room for quest documents."],
+        "worldPoint": {"x": 2466, "y": 3497, "plane": 0},
+        "npcIds": [8019],
         "quest": "THE_GRAND_TREE"
       }
     ]
@@ -148,6 +204,8 @@
   {
     "id": "quest_west_ardougne",
     "title": "Gain access to West Ardougne",
+    "summary": "Unlock regular access to West Ardougne and the city's teleport.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Biohazard",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 45,
@@ -163,11 +221,19 @@
       {
         "type": "DO_QUEST",
         "description": "Plague City. Enter West Ardougne and unlock Ardougne Teleport for later use.",
+        "locationHint": "North-west East Ardougne",
+        "tips": ["Take dwellberries, a spade and buckets of water on the trip."],
+        "worldPoint": {"x": 2569, "y": 3335, "plane": 0},
+        "npcIds": [4256],
         "quest": "PLAGUE_CITY"
       },
       {
         "type": "DO_QUEST",
         "description": "Biohazard. Continue the investigation to gain regular entry to West Ardougne.",
+        "locationHint": "Elena's house, East Ardougne",
+        "tips": ["Leave room for samples and the items needed for the investigation."],
+        "worldPoint": {"x": 2592, "y": 3338, "plane": 0},
+        "npcIds": [1102],
         "quest": "BIOHAZARD"
       }
     ]
@@ -175,6 +241,8 @@
   {
     "id": "unlock_ardougne_cloak_1",
     "title": "Unlock Ardougne Cloak 1",
+    "summary": "Gain a free monastery teleport and a useful early Prayer bonus.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Ardougne_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 30,
@@ -189,12 +257,16 @@
     },
     "completion": {"type": "VARBIT", "varbitId": 4499, "minValue": 1},
     "recommendedItems": [
-      {"itemId": 995, "quantity": 500, "label": "Coins"}
+      {"itemId": 995, "quantity": 500, "label": "Coins"},
+      {"itemId": 686, "quantity": 1, "label": "Rusty sword"},
+      {"itemId": 950, "quantity": 1, "label": "Silk"}
     ],
     "steps": [
       {
         "type": "WITHDRAW_BANK",
         "description": "Carry 500 coins for the Ardougne errands and fare.",
+        "locationHint": "Any accessible bank",
+        "tips": ["Withdraw the fare before starting the diary errands."],
         "items": [
           {"itemId": 995, "quantity": 500, "label": "Coins"}
         ]
@@ -202,11 +274,15 @@
       {
         "type": "NOTE",
         "description": "Use the Ardougne Easy checklist in Quest Helper and finish the local diary tasks.",
+        "locationHint": "East Ardougne and surrounding area",
+        "tips": ["Check the diary list first and group errands by location."],
         "completion": {"type": "VARBIT", "varbitId": 4458, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Two-pints to collect the easy reward.",
+        "locationHint": "Flying Horse Inn, East Ardougne",
+        "tips": ["Talk to Two-pints after all easy tasks have been checked off."],
         "npcIds": [5519],
         "worldPoint": {"x": 2574, "y": 3323, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4499, "minValue": 1}
@@ -216,6 +292,8 @@
   {
     "id": "quest_druidic_ritual",
     "title": "Set up Herblore and Construction",
+    "summary": "Unlock Herblore and establish a starter player-owned house.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Druidic_Ritual",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 35,
@@ -231,11 +309,19 @@
       {
         "type": "DO_QUEST",
         "description": "Druidic Ritual. Bring four raw meats to the druids and finish the ritual to unlock Herblore.",
+        "locationHint": "Taverley stone circle",
+        "tips": ["Bring uncooked bear, chicken, rat and cow meat for the ritual."],
+        "worldPoint": {"x": 2926, "y": 3486, "plane": 0},
+        "npcIds": [5045],
         "quest": "DRUIDIC_RITUAL"
       },
       {
         "type": "DO_QUEST",
         "description": "Daddy's Home. Repair Marlo's father's furniture and claim the starter player-owned house.",
+        "locationHint": "Varrock estate agent",
+        "tips": ["Carry the repair materials and tools to avoid repeat bank trips."],
+        "worldPoint": {"x": 3240, "y": 3476, "plane": 0},
+        "npcIds": [10408],
         "quest": "DADDYS_HOME"
       }
     ]
@@ -243,21 +329,35 @@
   {
     "id": "wintertodt_85_firemaking",
     "title": "Train Firemaking at Wintertodt",
+    "summary": "Build Firemaking levels while obtaining useful early account supplies.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Wintertodt",
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 420,
     "impactWeight": 94,
     "completion": {"type": "SKILL", "skill": "FIREMAKING", "level": 85},
+    "recommendedItems": [
+      {"itemId": 590, "quantity": 1, "label": "Tinderbox"},
+      {"itemId": 1353, "quantity": 1, "label": "Steel axe"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 946, "quantity": 1, "label": "Knife"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
         "description": "Burn ordinary logs and then oak and willow logs to reach Wintertodt access.",
+        "locationHint": "Any bank near trees",
+        "tips": ["Bank logs near the training area and burn them in open space."],
         "skill": "FIREMAKING",
         "targetLevel": 50
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Wear warm gear and play Wintertodt rounds until 85 Firemaking.",
+        "locationHint": "Games necklace to Wintertodt Camp",
+        "tips": ["Wear four warm items and bank supplies before entering."],
+        "worldPoint": {"x": 1630, "y": 3965, "plane": 0},
+        "objectIds": [29322],
         "skill": "FIREMAKING",
         "targetLevel": 85
       }
@@ -266,6 +366,8 @@
   {
     "id": "quest_early_fishing",
     "title": "Unlock early Fishing experience",
+    "summary": "Skip early Fishing levels and unlock the White Wolf Mountain tunnel.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Sea_Slug",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 25,
@@ -282,11 +384,19 @@
       {
         "type": "DO_QUEST",
         "description": "Investigate the Fishing Platform to earn the Sea Slug Fishing reward.",
+        "locationHint": "Witchaven, northern shore",
+        "tips": ["Take swamp paste before setting off for the fishing platform."],
+        "worldPoint": {"x": 2716, "y": 3304, "plane": 0},
+        "npcIds": [5067],
         "quest": "SEA_SLUG"
       },
       {
         "type": "DO_QUEST",
         "description": "Fishing Contest. Win the Hemenster contest to open the shortcut under White Wolf Mountain.",
+        "locationHint": "Taverley, east of White Wolf Mountain",
+        "tips": ["Bring a fishing rod, spade and garlic; gather bait during the quest."],
+        "worldPoint": {"x": 2876, "y": 3483, "plane": 0},
+        "npcIds": [4077],
         "quest": "FISHING_CONTEST"
       }
     ]
@@ -294,6 +404,8 @@
   {
     "id": "fishing_58_tempoross",
     "title": "Set up Barbarian Fishing and Tempoross",
+    "summary": "Build Fishing levels and unlock two useful long-term training methods.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Tempoross",
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 210,
@@ -306,21 +418,39 @@
         {"type": "VARBIT", "varbitId": 3758, "minValue": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 309, "quantity": 1, "label": "Fly fishing rod"},
+      {"itemId": 314, "quantity": 200, "label": "Feathers"},
+      {"itemId": 311, "quantity": 1, "label": "Harpoon"},
+      {"itemId": 954, "quantity": 1, "label": "Rope"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 1925, "quantity": 2, "label": "Buckets"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
         "description": "Use fly fishing or Tempoross from 35 Fishing to reach 58 Fishing.",
+        "locationHint": "Barbarian Village river or Ruins of Unkah",
+        "tips": ["Use feathers for fly fishing until you can enter Tempoross."],
         "skill": "FISHING",
         "targetLevel": 58
       },
       {
         "type": "NOTE",
         "description": "Finish a Tempoross round at the Ruins of Unkah.",
+        "locationHint": "Ruins of Unkah, via Al Kharid ferry",
+        "tips": ["Take the free ferry with Sathwood south of Al Kharid bank."],
+        "worldPoint": {"x": 3133, "y": 2842, "plane": 0},
+        "npcIds": [10584],
         "completion": {"type": "VARP", "varpId": 2934, "minValue": 1}
       },
       {
         "type": "NOTE",
         "description": "At 15 Agility and Strength, ask Otto about catching leaping fish and take the rod from under his bed.",
+        "locationHint": "Otto's Grotto, Baxtorian Falls",
+        "tips": ["Ask Otto about fishing and check beneath his bed for a rod."],
+        "worldPoint": {"x": 2502, "y": 3489, "plane": 0},
+        "npcIds": [2914],
         "completion": {"type": "VARBIT", "varbitId": 3758, "minValue": 1}
       }
     ]
@@ -328,6 +458,8 @@
   {
     "id": "unlock_graceful",
     "title": "Collect Graceful and reach 55 Agility",
+    "summary": "Improve travel endurance with lighter equipment and faster run recovery.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Graceful_outfit",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 570,
@@ -524,16 +656,27 @@
         }
       ]
     },
+    "recommendedItems": [
+      {"itemId": 11849, "quantity": 260, "label": "Marks of grace"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
         "description": "Train on suitable rooftops and collect marks until at least 55 Agility.",
+        "locationHint": "Canifis rooftops from 40 Agility",
+        "tips": ["Train on Draynor rooftops from 10; keep the marks you collect."],
+        "worldPoint": {"x": 3507, "y": 3488, "plane": 0},
+        "objectIds": [14843],
         "skill": "AGILITY",
         "targetLevel": 55
       },
       {
         "type": "NOTE",
         "description": "Trade 260 marks of grace to Grace in the Rogues' Den for all six pieces. Use Mark complete if the set is already stored in your POH wardrobe.",
+        "locationHint": "Rogues' Den beneath Burthorpe pub",
+        "tips": ["Keep the marks until you can afford the full six-piece outfit."],
+        "worldPoint": {"x": 3050, "y": 4961, "plane": 0},
+        "npcIds": [5919],
         "completion": {
           "type": "ALL_OF",
           "conditions": [
@@ -732,6 +875,8 @@
   {
     "id": "quest_cat_and_kourend",
     "title": "Adopt a cat and visit Kourend",
+    "summary": "Start raising a cat and establish access to the Kourend quest chain.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Client_of_Kourend",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 40,
@@ -748,11 +893,19 @@
       {
         "type": "DO_QUEST",
         "description": "Gertrude's Cat. Help Gertrude find her cat and start raising the kitten for later quests.",
+        "locationHint": "Gertrude's house, west Varrock",
+        "tips": ["Bring milk, a raw sardine and 100 coins for the children."],
+        "worldPoint": {"x": 3150, "y": 3414, "plane": 0},
+        "npcIds": [7284],
         "quest": "GERTRUDES_CAT"
       },
       {
         "type": "DO_QUEST",
         "description": "Client of Kourend. Deliver Veos's requests across Great Kourend.",
+        "locationHint": "Port Piscarilius docks",
+        "tips": ["Take free transport to Kourend and leave room for quest supplies."],
+        "worldPoint": {"x": 1826, "y": 3692, "plane": 0},
+        "npcIds": [10727],
         "quest": "CLIENT_OF_KOUREND"
       }
     ]
@@ -760,6 +913,8 @@
   {
     "id": "quest_kourend_connections",
     "title": "Follow the Piscarilius and Hosidius leads",
+    "summary": "Advance local Kourend stories for later regional quest unlocks.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Depths_of_Despair",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 45,
@@ -783,11 +938,19 @@
       {
         "type": "DO_QUEST",
         "description": "The Queen of Thieves. Follow the Piscarilius investigation to the Warrens.",
+        "locationHint": "Port Piscarilius bank",
+        "tips": ["Bring a bowl of stew and reach 20 Thieving before the investigation."],
+        "worldPoint": {"x": 1796, "y": 3784, "plane": 0},
+        "npcIds": [7904],
         "quest": "THE_QUEEN_OF_THIEVES"
       },
       {
         "type": "DO_QUEST",
         "description": "The Depths of Despair. Find the lost Hosidius heir in the sand-crab caves.",
+        "locationHint": "Hosidius, north-west of the Vinery",
+        "tips": ["Bring combat supplies for the creature guarding the lost heir."],
+        "worldPoint": {"x": 1782, "y": 3572, "plane": 0},
+        "npcIds": [11033],
         "quest": "THE_DEPTHS_OF_DESPAIR"
       }
     ]
@@ -795,6 +958,8 @@
   {
     "id": "quest_temple_of_the_eye",
     "title": "Open Guardians of the Rift",
+    "summary": "Unlock Guardians of the Rift as a reliable early rune source.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Temple_of_the_Eye",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 70,
@@ -811,22 +976,38 @@
       {
         "type": "DO_QUEST",
         "description": "Enter the Abyss. Help the Mage of Zamorak prepare the scrying orb.",
+        "locationHint": "North of Edgeville, River Lum Wilderness",
+        "tips": ["Carry only expendable items on this brief Wilderness visit."],
+        "worldPoint": {"x": 3104, "y": 3563, "plane": 0},
+        "npcIds": [2580],
         "quest": "ENTER_THE_ABYSS"
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Craft air runes or use quest XP to reach 10 Runecraft.",
+        "locationHint": "Air altar, south of Falador",
+        "tips": ["Use an air talisman or tiara with essence to craft air runes."],
+        "worldPoint": {"x": 2984, "y": 3293, "plane": 0},
+        "objectIds": [28914, 29090],
         "skill": "RUNECRAFT",
         "targetLevel": 10
       },
       {
         "type": "DO_QUEST",
         "description": "Follow the Temple of the Eye quest to learn the rift mechanics.",
+        "locationHint": "Al Kharid, north of the gate",
+        "tips": ["Bring a bucket of water, chisel and pickaxe for the quest activities."],
+        "worldPoint": {"x": 3286, "y": 3234, "plane": 0},
+        "npcIds": [11436],
         "quest": "TEMPLE_OF_THE_EYE"
       },
       {
         "type": "NOTE",
         "description": "Complete a successful game of Guardians of the Rift.",
+        "locationHint": "Guardians of the Rift minigame teleport",
+        "tips": ["Bring a pickaxe and chisel; store runes between rounds."],
+        "worldPoint": {"x": 3617, "y": 9491, "plane": 0},
+        "npcIds": [11445, 6717, 12179, 12180],
         "completion": {"type": "VARP", "varpId": 3397, "minValue": 1}
       }
     ]
@@ -834,6 +1015,8 @@
   {
     "id": "unlock_rogues_outfit",
     "title": "Collect the Rogue outfit and reach 55 Thieving",
+    "summary": "Double most pickpocket loot to make future Thieving more rewarding.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Rogue_equipment",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 180,
@@ -850,16 +1033,28 @@
         {"type": "ITEM_OWNED", "itemId": 5557, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 3853, "quantity": 1, "label": "Games necklace (8)"},
+      {"itemId": 3008, "quantity": 1, "label": "Energy potion (4)"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
         "description": "Train Thieving to 55. The maze itself opens at 50 Thieving and 50 Agility.",
+        "locationHint": "East Ardougne market silk stall",
+        "tips": ["Steal cakes until 20 Thieving, then use silk or higher-level methods."],
+        "worldPoint": {"x": 2659, "y": 3310, "plane": 0},
+        "objectIds": [11729],
         "skill": "THIEVING",
         "targetLevel": 55
       },
       {
         "type": "NOTE",
         "description": "Run the Rogues' Den maze for five equipment crates and select a different outfit piece from each. Use Mark complete if the set is already in your POH armour case.",
+        "locationHint": "Rogues' Den, beneath Burthorpe pub",
+        "tips": ["Bank gear and food before entering; speak to Brian for the maze."],
+        "worldPoint": {"x": 3049, "y": 4977, "plane": 1},
+        "npcIds": [3189],
         "completion": {
           "type": "ALL_OF",
           "conditions": [
@@ -877,6 +1072,8 @@
   {
     "id": "unlock_fossil_island_birdhouses",
     "title": "Open Fossil Island and start birdhouse runs",
+    "summary": "Unlock repeatable birdhouse runs for Hunter experience and nests.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Bird_house_trapping",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 105,
@@ -897,25 +1094,48 @@
         {"type": "SKILL", "skill": "HUNTER", "level": 5}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 8792, "quantity": 4, "label": "Clockwork"},
+      {"itemId": 1511, "quantity": 4, "label": "Logs"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 1755, "quantity": 1, "label": "Chisel"},
+      {"itemId": 5305, "quantity": 40, "label": "Barley seeds"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
         "description": "Pass the Dig Site exams and unlock the museum's specimen cleaning activity.",
+        "locationHint": "Digsite Exam Centre, south of the site",
+        "tips": ["Take gloves, boots, a pestle and mortar, and room for finds."],
+        "worldPoint": {"x": 3361, "y": 3342, "plane": 0},
+        "npcIds": [3635],
         "quest": "THE_DIG_SITE"
       },
       {
         "type": "NOTE",
         "description": "Earn 100 museum kudos through the quiz, cleaned finds and quest stories.",
+        "locationHint": "Varrock Museum information desk",
+        "tips": ["Ask the clerk about kudos, then complete the basement quiz."],
+        "worldPoint": {"x": 3254, "y": 3454, "plane": 0},
+        "npcIds": [1909],
         "completion": {"type": "VARBIT", "varbitId": 3637, "minValue": 100}
       },
       {
         "type": "DO_QUEST",
         "description": "Bone Voyage. Launch the museum expedition. At 5 Hunter, fit clockwork into log birdhouses and bait the four island spots.",
+        "locationHint": "Varrock Museum, ground floor",
+        "tips": ["Check your kudos total before asking about the voyage."],
+        "worldPoint": {"x": 3260, "y": 3452, "plane": 0},
+        "npcIds": [5214],
         "quest": "BONE_VOYAGE"
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 5 Hunter with the museum quiz or a few bird catches to use normal birdhouses.",
+        "locationHint": "Varrock Museum natural history basement",
+        "tips": ["Complete the display quiz with Orlando for early Hunter experience."],
+        "worldPoint": {"x": 1759, "y": 4956, "plane": 0},
+        "npcIds": [6001],
         "skill": "HUNTER",
         "targetLevel": 5
       }
@@ -924,6 +1144,8 @@
   {
     "id": "quest_fairytale_i",
     "title": "Open Zanaris and earn the magic secateurs",
+    "summary": "Open Zanaris and obtain useful farming equipment for herb runs.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Fairytale_I_-_Growing_Pains",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 115,
@@ -948,16 +1170,28 @@
       {
         "type": "DO_QUEST",
         "description": "Lost City. Make a dramen staff to enter Zanaris from the Lumbridge Swamp shed.",
+        "locationHint": "North-west Lumbridge Swamp",
+        "tips": ["Plan for Entrana's ban on bringing armour and weapons."],
+        "worldPoint": {"x": 3150, "y": 3207, "plane": 0},
+        "npcIds": [1158],
         "quest": "LOST_CITY"
       },
       {
         "type": "DO_QUEST",
         "description": "Nature Spirit. Help Filliman restore his grotto in Mort Myre Swamp.",
+        "locationHint": "Paterdomus basement, River Salve",
+        "tips": ["Wear your ghostspeak amulet and carry a silver sickle."],
+        "worldPoint": {"x": 3440, "y": 9896, "plane": 0},
+        "npcIds": [9636],
         "quest": "NATURE_SPIRIT"
       },
       {
         "type": "DO_QUEST",
         "description": "Fairytale I - Growing Pains. Use Quest Helper to gather your assigned ingredients and restore the secateurs.",
+        "locationHint": "Draynor market pig pen",
+        "tips": ["Wait for your assigned ingredients before gathering rare items."],
+        "worldPoint": {"x": 3077, "y": 3260, "plane": 0},
+        "npcIds": [5832],
         "quest": "FAIRYTALE_I__GROWING_PAINS"
       }
     ]
@@ -965,6 +1199,8 @@
   {
     "id": "unlock_fairy_rings",
     "title": "Unlock Fairy Rings",
+    "summary": "Open the fairy ring network to shorten future travel across the map.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Fairytale_II_-_Cure_a_Queen",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 20,
@@ -975,6 +1211,10 @@
       {
         "type": "DO_QUEST",
         "description": "Fairytale II - Cure a Queen. Start Fairytale II and investigate the queen's disappearance until the Fairy Godfather grants ring access.",
+        "locationHint": "Draynor market pig pen",
+        "tips": ["Avoid pickpocketing Martin; stop once ring access is granted."],
+        "worldPoint": {"x": 3077, "y": 3260, "plane": 0},
+        "npcIds": [5832],
         "completion": {"type": "VARBIT", "varbitId": 2326, "minValue": 40},
         "quest": "FAIRYTALE_II__CURE_A_QUEEN"
       }
@@ -983,6 +1223,8 @@
   {
     "id": "diary_varrock_easy",
     "title": "Claim the Varrock easy diary reward",
+    "summary": "Unlock discounted daily battlestaves and a chance to mine extra ore.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Varrock_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 35,
@@ -1005,11 +1247,15 @@
       {
         "type": "NOTE",
         "description": "Use the Varrock Easy checklist and finish the city and Dig Site errands.",
+        "locationHint": "Varrock and Digsite surrounding area",
+        "tips": ["Review each task's item needs before leaving the city bank."],
         "completion": {"type": "VARBIT", "varbitId": 4479, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Toby to collect the easy reward.",
+        "locationHint": "Varrock Square, south-east of fountain",
+        "tips": ["Claim the armour after the diary checklist is fully completed."],
         "npcIds": [5525],
         "worldPoint": {"x": 3225, "y": 3415, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4519, "minValue": 1}
@@ -1019,6 +1265,8 @@
   {
     "id": "diary_lumbridge_easy",
     "title": "Claim the Lumbridge easy diary reward",
+    "summary": "Gain a ring with daily run energy restoration and Low Alchemy uses.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Lumbridge_%26_Draynor_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 35,
@@ -1041,11 +1289,15 @@
       {
         "type": "NOTE",
         "description": "Clear the Lumbridge & Draynor Easy checklist, including the swamp and water altar tasks.",
+        "locationHint": "Lumbridge, Draynor and nearby swamp",
+        "tips": ["Group local errands and check altar access before heading out."],
         "completion": {"type": "VARBIT", "varbitId": 4495, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Mikasi to collect the easy reward.",
+        "locationHint": "Lumbridge Castle, east courtyard",
+        "tips": ["Claim your ring only after all easy diary tasks are complete."],
         "npcIds": [16804],
         "worldPoint": {"x": 3233, "y": 3214, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4535, "minValue": 1}
@@ -1055,6 +1307,8 @@
   {
     "id": "quest_enlightened_journey",
     "title": "Set up the balloon network",
+    "summary": "Unlock the Gnome Stronghold balloon route needed for a later quest.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Enlightened_Journey",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -1079,17 +1333,27 @@
       {
         "type": "DO_QUEST",
         "description": "Enlightened Journey. Help Auguste launch his balloon from Entrana.",
+        "locationHint": "Entrana, north-west field",
+        "tips": ["Bank weapons and armour before boarding the Entrana boat."],
+        "worldPoint": {"x": 2810, "y": 3358, "plane": 0},
+        "npcIds": [4715],
         "quest": "ENLIGHTENED_JOURNEY"
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 60 Firemaking for the Tree Gnome Stronghold flight.",
+        "locationHint": "Any open area near a bank",
+        "tips": ["Use logs or return to Wintertodt if still training Firemaking."],
         "skill": "FIREMAKING",
         "targetLevel": 60
       },
       {
         "type": "NOTE",
         "description": "Unlock the Tree Gnome Stronghold balloon route for Monkey Madness II.",
+        "locationHint": "Auguste's balloon, Entrana",
+        "tips": ["Bring the route's required logs and leave combat gear in the bank."],
+        "worldPoint": {"x": 2810, "y": 3356, "plane": 0},
+        "npcIds": [4715],
         "completion": {"type": "VARBIT", "varbitId": 2870, "minValue": 1}
       }
     ]
@@ -1097,6 +1361,8 @@
   {
     "id": "quest_ghosts_ahoy",
     "title": "Get the Ectophial teleport",
+    "summary": "Gain an Ectophial for unlimited teleports near Port Phasmatys.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Ghosts_Ahoy",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 50,
@@ -1114,6 +1380,10 @@
       {
         "type": "DO_QUEST",
         "description": "Ghosts Ahoy. Resolve Port Phasmatys's dispute and collect the Ectophial from Velorina.",
+        "locationHint": "East Port Phasmatys",
+        "tips": ["Carry a ghostspeak amulet and ecto-tokens to enter town."],
+        "worldPoint": {"x": 3677, "y": 3512, "plane": 0},
+        "npcIds": [2985],
         "quest": "GHOSTS_AHOY"
       }
     ]
@@ -1121,6 +1391,8 @@
   {
     "id": "quest_animal_magnetism",
     "title": "Get Ava's ranged ammunition recovery",
+    "summary": "Unlock Ava's device to recover ammunition and conserve Ranged supplies.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Animal_Magnetism",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 50,
@@ -1181,22 +1453,38 @@
       {
         "type": "DO_QUEST",
         "description": "Ernest the Chicken. Help Professor Oddenstein restore Ernest at Draynor Manor.",
+        "locationHint": "Draynor Manor south gate",
+        "tips": ["Leave inventory space for parts from the manor and basement."],
+        "worldPoint": {"x": 3110, "y": 3332, "plane": 0},
+        "npcIds": [3561],
         "quest": "ERNEST_THE_CHICKEN"
       },
       {
         "type": "DO_QUEST",
         "description": "Animal Magnetism. Gather Ava's supplies and finish the device in Draynor Manor.",
+        "locationHint": "Draynor Manor, ground floor",
+        "tips": ["Bring your ghostspeak amulet and enough space for the components."],
+        "worldPoint": {"x": 3093, "y": 3360, "plane": 0},
+        "npcIds": [4407, 4408],
         "quest": "ANIMAL_MAGNETISM"
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 50 Ranged to use Ava's accumulator.",
+        "locationHint": "Hosidius coast sand crabs",
+        "tips": ["Use affordable ammunition and bank when your supplies run low."],
+        "worldPoint": {"x": 1767, "y": 3427, "plane": 0},
+        "npcIds": [5935],
         "skill": "RANGED",
         "targetLevel": 50
       },
       {
         "type": "NOTE",
         "description": "Trade Ava an attractor and 75 steel arrows for an accumulator if you received the starter device.",
+        "locationHint": "Ava, Draynor Manor",
+        "tips": ["Take the attractor and 75 steel arrows when you reach 50 Ranged."],
+        "worldPoint": {"x": 3093, "y": 3360, "plane": 0},
+        "npcIds": [4407, 4408],
         "completion": {
           "type": "ANY_OF",
           "conditions": [
@@ -1239,6 +1527,8 @@
   {
     "id": "quest_cannon_and_troll_access",
     "title": "Open the cannon shop and Troll Stronghold",
+    "summary": "Open the troll mountain route and unlock multicannon purchases.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Troll_Stronghold",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -1256,16 +1546,28 @@
       {
         "type": "DO_QUEST",
         "description": "Dwarf Cannon. Repair the dwarf outpost's defences to unlock multicannon purchases.",
+        "locationHint": "Dwarf camp, south of Coal Trucks",
+        "tips": ["Bring a hammer and spare inventory space for the railings."],
+        "worldPoint": {"x": 2567, "y": 3463, "plane": 0},
+        "npcIds": [5191],
         "quest": "DWARF_CANNON"
       },
       {
         "type": "DO_QUEST",
         "description": "Find a path around the Death Plateau for the Burthorpe Guard.",
+        "locationHint": "Burthorpe, guard camp",
+        "tips": ["Pack coins and an Asgarnian ale before visiting the camp."],
+        "worldPoint": {"x": 2896, "y": 3530, "plane": 0},
+        "npcIds": [4083],
         "quest": "DEATH_PLATEAU"
       },
       {
         "type": "DO_QUEST",
         "description": "Use the mountain route to rescue the prisoners.",
+        "locationHint": "Burthorpe, guard camp",
+        "tips": ["Bring climbing boots, food and working combat equipment."],
+        "worldPoint": {"x": 2896, "y": 3530, "plane": 0},
+        "npcIds": [4083],
         "quest": "TROLL_STRONGHOLD"
       }
     ]
@@ -1273,6 +1575,8 @@
   {
     "id": "quest_desert_training",
     "title": "Train through the Tourist Trap and the Feud",
+    "summary": "Gain flexible quest experience and unlock blackjacking for Thieving.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Feud",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 80,
@@ -1296,11 +1600,19 @@
       {
         "type": "DO_QUEST",
         "description": "Rescue Ana and use the experience reward on Agility or another needed skill.",
+        "locationHint": "Shantay Pass, southern side",
+        "tips": ["Bring desert clothing, waterskins and a bronze bar for darts."],
+        "worldPoint": {"x": 3303, "y": 3115, "plane": 0},
+        "npcIds": [4640],
         "quest": "THE_TOURIST_TRAP"
       },
       {
         "type": "DO_QUEST",
         "description": "Finish the Pollnivneach dispute and unlock blackjacking.",
+        "locationHint": "Al Kharid, near the gem shop",
+        "tips": ["Carry coins for the disguise and supplies for the desert."],
+        "worldPoint": {"x": 3302, "y": 3213, "plane": 0},
+        "npcIds": [3533],
         "quest": "THE_FEUD"
       }
     ]
@@ -1308,6 +1620,8 @@
   {
     "id": "quest_shadow_of_the_storm",
     "title": "Finish the Uzer quest chain",
+    "summary": "Earn a selectable combat experience reward and unlock Darklight.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Shadow_of_the_Storm",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 80,
@@ -1331,16 +1645,28 @@
       {
         "type": "DO_QUEST",
         "description": "Restore the golem at Uzer and recover what it needs from the ruins.",
+        "locationHint": "Uzer ruins, east of Shantay Pass",
+        "tips": ["Bring four soft clay and a papyrus for your work at Uzer."],
+        "worldPoint": {"x": 3488, "y": 3091, "plane": 0},
+        "npcIds": [5134],
         "quest": "THE_GOLEM"
       },
       {
         "type": "DO_QUEST",
         "description": "Demon Slayer. Recover Silverlight and stop Delrith in Varrock.",
+        "locationHint": "Varrock Square, west-side tent",
+        "tips": ["Bring one coin and collect the 25 bones needed for the keys."],
+        "worldPoint": {"x": 3203, "y": 3426, "plane": 0},
+        "npcIds": [11868],
         "quest": "DEMON_SLAYER"
       },
       {
         "type": "DO_QUEST",
         "description": "Shadow of the Storm. Return to Uzer with Silverlight and put the combat reward toward a useful skill.",
+        "locationHint": "Al Kharid, south of the bank",
+        "tips": ["Bring Silverlight and plan which combat skill to reward."],
+        "worldPoint": {"x": 3271, "y": 3160, "plane": 0},
+        "npcIds": [893],
         "quest": "SHADOW_OF_THE_STORM"
       }
     ]
@@ -1348,6 +1674,8 @@
   {
     "id": "quest_ikov_and_troll_romance",
     "title": "Finish the Ikov and Troll Romance detours",
+    "summary": "Clear a Desert Treasure prerequisite and earn extra Agility experience.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Temple_of_Ikov",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 70,
@@ -1371,11 +1699,19 @@
       {
         "type": "DO_QUEST",
         "description": "Temple of Ikov. For the Fire Warrior, use a bow at 40 Ranged or bring iron darts or knives.",
+        "locationHint": "East Ardougne, Flying Horse Inn",
+        "tips": ["Pack a light source and keep your carried weight low for the bridge."],
+        "worldPoint": {"x": 2573, "y": 3322, "plane": 0},
+        "npcIds": [13645, 13609],
         "quest": "TEMPLE_OF_IKOV"
       },
       {
         "type": "DO_QUEST",
         "description": "Help Ug and finish the Trollheim quest for its Agility reward.",
+        "locationHint": "Troll Stronghold, first floor",
+        "tips": ["Bring climbing boots and materials for a sled before the trip."],
+        "worldPoint": {"x": 2827, "y": 10067, "plane": 1},
+        "npcIds": [640],
         "quest": "TROLL_ROMANCE"
       }
     ]
@@ -1383,6 +1719,8 @@
   {
     "id": "quest_underground_pass",
     "title": "Clear Underground Pass and secure Iban's staff",
+    "summary": "Obtain Iban's staff for a substantial early Magic combat upgrade.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Underground_Pass",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 85,
@@ -1415,11 +1753,17 @@
       {
         "type": "DO_QUEST",
         "description": "Cross the pass with Quest Helper. Bring spare food and ropes for failed obstacles.",
+        "locationHint": "Ardougne Castle, first floor",
+        "tips": ["Bring several ropes, a bow and arrows, plus spare food."],
+        "worldPoint": {"x": 2577, "y": 3295, "plane": 1},
+        "npcIds": [9005],
         "quest": "UNDERGROUND_PASS"
       },
       {
         "type": "NOTE",
         "description": "Keep Iban's staff or upgrade it to hold more charges.",
+        "locationHint": "Any bank; upgrade in West Ardougne",
+        "tips": ["Keep the usual or upgraded staff; the upgrade costs 200,000 coins."],
         "completion": {
           "type": "ANY_OF",
           "conditions": [
@@ -1437,6 +1781,8 @@
   {
     "id": "quest_desert_treasure_i",
     "title": "Unlock Ancient Magicks and earn a god cape",
+    "summary": "Unlock Ancient Magicks and obtain a god cape for Magic equipment.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Desert_Treasure_I",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 170,
@@ -1470,21 +1816,36 @@
         {"type": "QUEST", "quest": "MAGE_ARENA_I", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1387, "quantity": 1, "label": "Staff of fire"},
+      {"itemId": 556, "quantity": 300, "label": "Air runes"},
+      {"itemId": 560, "quantity": 300, "label": "Death runes"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
         "description": "Desert Treasure I. Gather the four diamonds. Take a gas mask or use a facemask at 10 Slayer for the smoke dungeon.",
+        "locationHint": "Bedabin Camp, Kharidian Desert",
+        "tips": ["Bank between diamond trips and check your supplies for each area."],
+        "worldPoint": {"x": 3178, "y": 3045, "plane": 0},
+        "npcIds": [12162],
         "quest": "DESERT_TREASURE_I"
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 60 Magic for Kolodion's duel.",
+        "locationHint": "Any safe combat or Magic training spot",
+        "tips": ["Use affordable spells or alchemy until you reach 60 Magic."],
         "skill": "MAGIC",
         "targetLevel": 60
       },
       {
         "type": "DO_QUEST",
         "description": "Mage Arena I. Bring combat runes to Kolodion and collect a god cape after the duel.",
+        "locationHint": "Mage Arena bank via Wilderness lever",
+        "tips": ["Bring only replaceable combat supplies into the Wilderness."],
+        "worldPoint": {"x": 2538, "y": 4718, "plane": 0},
+        "npcIds": [1603],
         "quest": "MAGE_ARENA_I"
       }
     ]
@@ -1492,6 +1853,8 @@
   {
     "id": "diary_varrock_medium",
     "title": "Upgrade the Varrock diary reward",
+    "summary": "Upgrade daily battlestaff supplies and unlock the Grand Exchange teleport.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Varrock_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 95,
@@ -1541,21 +1904,37 @@
       {
         "type": "DO_QUEST",
         "description": "Creature of Fenkenstrain. Help Dr Fenkenstrain to open the Garden of Tranquillity quest.",
+        "locationHint": "Canifis town centre signpost",
+        "tips": ["Read the notice first, then visit the doctor's castle."],
+        "worldPoint": {"x": 3488, "y": 3487, "plane": 0},
+        "objectIds": [5164],
         "quest": "CREATURE_OF_FENKENSTRAIN"
       },
       {
         "type": "DO_QUEST",
         "description": "Garden of Tranquillity. Restore the palace garden for the diary's white-tree task.",
+        "locationHint": "Varrock Palace garden",
+        "tips": ["Bring farming tools and protect plants against disease as they grow."],
+        "worldPoint": {"x": 3228, "y": 3479, "plane": 0},
+        "npcIds": [1390],
         "quest": "GARDEN_OF_TRANQUILLITY"
       },
       {
         "type": "DO_QUEST",
         "description": "Finish A Soul's Bane to reach the rift's reward room.",
+        "locationHint": "East of Varrock, south of Earth Altar",
+        "tips": ["Bring a rope and combat supplies before entering the rift."],
+        "worldPoint": {"x": 3308, "y": 3456, "plane": 0},
+        "npcIds": [1054],
         "quest": "A_SOULS_BANE"
       },
       {
         "type": "NOTE",
         "description": "Clean museum finds for the pendant enchantment. Bring a charged Digsite pendant or use a mounted one in your POH.",
+        "locationHint": "Varrock Museum, specimen cleaning area",
+        "tips": ["Clean finds until you discover the necklace and learn its enchantment."],
+        "worldPoint": {"x": 3260, "y": 3445, "plane": 0},
+        "objectIds": [24556],
         "completion": {
           "type": "ANY_OF",
           "conditions": [
@@ -1572,11 +1951,15 @@
       {
         "type": "NOTE",
         "description": "Finish Varrock Medium in Quest Helper, including the balloon route and garden tasks.",
+        "locationHint": "Varrock, Digsite and balloon network",
+        "tips": ["Check transport requirements and bring the diary items in batches."],
         "completion": {"type": "VARBIT", "varbitId": 4480, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Toby to collect the medium reward.",
+        "locationHint": "Varrock Square, south-east of fountain",
+        "tips": ["Speak to Toby once all medium diary tasks are checked off."],
         "npcIds": [5525],
         "worldPoint": {"x": 3225, "y": 3415, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4520, "minValue": 1}
@@ -1586,15 +1969,28 @@
   {
     "id": "farming_62_contracts",
     "title": "Reach 62 Farming for boosted medium contracts",
+    "summary": "Reach the level needed to boost into medium seed contracts at the guild.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Farming_contracts",
     "category": "SKILL",
     "tags": ["MILESTONE"],
     "estimatedMinutes": 360,
     "impactWeight": 90,
     "completion": {"type": "SKILL", "skill": "FARMING", "level": 62},
+    "recommendedItems": [
+      {"itemId": 7178, "quantity": 1, "label": "Garden pie"},
+      {"itemId": 952, "quantity": 1, "label": "Spade"},
+      {"itemId": 5341, "quantity": 1, "label": "Rake"},
+      {"itemId": 5343, "quantity": 1, "label": "Seed dibber"},
+      {"itemId": 21483, "quantity": 5, "label": "Ultracompost"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
         "description": "Mix tree, fruit tree and herb runs to reach 62 Farming. Use a garden pie to reach 65 when taking a medium contract.",
+        "locationHint": "Tree patches; Farming Guild from 45 Farming",
+        "tips": ["Plant trees regularly and save a garden pie for medium contracts."],
+        "worldPoint": {"x": 1249, "y": 3727, "plane": 0},
+        "npcIds": [8586, 8587],
         "skill": "FARMING",
         "targetLevel": 62
       }
@@ -1603,6 +1999,8 @@
   {
     "id": "diary_kourend_easy",
     "title": "Claim the Kourend easy diary reward",
+    "summary": "Gain Rada's blessing for a chance to obtain additional fish.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Kourend_%26_Kebos_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 40,
@@ -1623,11 +2021,15 @@
       {
         "type": "NOTE",
         "description": "Complete the Kourend & Kebos Easy checklist, including a Hosidius house visit.",
+        "locationHint": "Great Kourend and Kebos Lowlands",
+        "tips": ["Group the house visit with nearby Hosidius errands where possible."],
         "completion": {"type": "VARBIT", "varbitId": 7925, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Elise to collect the easy reward.",
+        "locationHint": "Kourend Castle courtyard",
+        "tips": ["Return to Elise once every easy task is checked off."],
         "npcIds": [8538],
         "worldPoint": {"x": 1648, "y": 3665, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 7929, "minValue": 1}
@@ -1637,6 +2039,8 @@
   {
     "id": "quest_icthlarins_little_helper",
     "title": "Open access to Sophanem",
+    "summary": "Unlock regular access to Sophanem and advance the desert quest chain.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Icthlarin%27s_Little_Helper",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 50,
@@ -1647,6 +2051,10 @@
       {
         "type": "DO_QUEST",
         "description": "Icthlarin's Little Helper. Bring a cat or kitten to the desert wanderer and work through the Sophanem memories.",
+        "locationHint": "Desert camp, west of Agility Pyramid",
+        "tips": ["Bring a following cat, full waterskin and tinderbox to the camp."],
+        "worldPoint": {"x": 3315, "y": 2851, "plane": 0},
+        "npcIds": [4194],
         "quest": "ICTHLARINS_LITTLE_HELPER"
       }
     ]
