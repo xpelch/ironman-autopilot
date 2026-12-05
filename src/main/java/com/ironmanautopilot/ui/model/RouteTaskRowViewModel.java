@@ -10,6 +10,7 @@ import lombok.Value;
 public class RouteTaskRowViewModel {
     String taskId;
     String title;
+    Optional<String> wikiUrl;
     RouteTaskStatus status;
     boolean manuallyCompleted;
     boolean skipped;
@@ -18,6 +19,7 @@ public class RouteTaskRowViewModel {
     RouteTaskRowViewModel(RouteTaskEntry entry, AccountState state, Optional<String> activeTaskId) {
         taskId = entry.getTask().getId();
         title = entry.getTask().getTitle();
+        wikiUrl = entry.getTask().getWikiUrl();
         status = entry.getStatus();
         manuallyCompleted = state.isManuallyCompleted(taskId);
         skipped = state.isSkipped(taskId);

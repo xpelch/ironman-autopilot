@@ -16,6 +16,9 @@ import com.ironmanautopilot.ui.theme.OsrsStoneButton.Variant;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -29,6 +32,7 @@ import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.SwingUtilities;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
 
@@ -200,7 +204,27 @@ final class AutopilotRouteView extends JPanel {
         row.setComponentPopupMenu(taskMenu(task));
         icon.setInheritsPopupMenu(true);
         title.setInheritsPopupMenu(true);
+
+        if (isPinnable(task)) {
+            row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            MouseAdapter pinListener = new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent event) {
+                    if (SwingUtilities.isLeftMouseButton(event) && !event.isPopupTrigger()) {
+                        actions.focus(task.getTaskId());
+                    }
+                }
+            };
+            row.addMouseListener(pinListener);
+            icon.addMouseListener(pinListener);
+            title.addMouseListener(pinListener);
+        }
+
         return row;
+    }
+
+    private static boolean isPinnable(RouteTaskRowViewModel task) {
+        return task.getStatus() != RouteTaskStatus.COMPLETED && !task.isSkipped();
     }
 
     private JPopupMenu taskMenu(RouteTaskRowViewModel task) {
@@ -209,7 +233,7 @@ final class AutopilotRouteView extends JPanel {
         menu.setBorder(new OsrsBevelBorder(OsrsBevelBorder.Mode.RAISED));
         String taskId = task.getTaskId();
 
-        if (task.getStatus() != RouteTaskStatus.COMPLETED && !task.isSkipped()) {
+        if (isPinnable(task)) {
             addMenuItem(menu, "Pin task", () -> actions.focus(taskId));
             addMenuItem(menu, "Skip", () -> actions.skip(taskId, task.getTitle()));
         }
@@ -223,6 +247,8 @@ final class AutopilotRouteView extends JPanel {
         } else if (task.getStatus() != RouteTaskStatus.COMPLETED) {
             addMenuItem(menu, "Mark complete", () -> actions.complete(taskId, task.getTitle()));
         }
+
+        task.getWikiUrl().ifPresent(url -> addMenuItem(menu, "Open Wiki", () -> actions.openWiki(url)));
 
         return menu.getComponentCount() > 0 ? menu : null;
     }
