@@ -2,6 +2,8 @@
   {
     "id": "quest_fremennik_trials",
     "title": "Earn the Fremennik vote",
+    "summary": "Gain Fremennik citizenship and access to Rellekka's services.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Fremennik_Trials",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 70,
@@ -11,13 +13,19 @@
       {
         "type": "DO_QUEST",
         "description": "The Fremennik Trials. Win enough votes in Rellekka. Craft a lyre or get one as a drop.",
-        "quest": "THE_FREMENNIK_TRIALS"
+        "quest": "THE_FREMENNIK_TRIALS",
+        "locationHint": "Rellekka longhall, speak to Brundt",
+        "tips": ["The council votes can be earned in any order."],
+        "worldPoint": {"x": 2658, "y": 3669, "plane": 0},
+        "npcIds": [9263]
       }
     ]
   },
   {
     "id": "quest_fremennik_isles",
     "title": "Earn the helm of Neitiznot",
+    "summary": "Earn Neitiznot's helm and access the settlements of the Fremennik Isles.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Fremennik_Isles",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -36,13 +44,19 @@
       {
         "type": "DO_QUEST",
         "description": "The Fremennik Isles. Support Neitiznot during the troll conflict and claim the helm.",
-        "quest": "THE_FREMENNIK_ISLES"
+        "quest": "THE_FREMENNIK_ISLES",
+        "locationHint": "Northern Rellekka pier, Mord Gunnars",
+        "tips": ["Keep a yak-hide shield for the Neitiznot portion."],
+        "worldPoint": {"x": 2644, "y": 3709, "plane": 0},
+        "npcIds": [1900]
       }
     ]
   },
   {
     "id": "quest_dragon_slayer_i",
     "title": "Earn the right to wear rune platebodies",
+    "summary": "Unlock rune platebodies and green dragonhide bodies for combat.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Dragon_Slayer_I",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -53,13 +67,19 @@
       {
         "type": "DO_QUEST",
         "description": "Dragon Slayer I. Collect the map pieces, prepare an anti-dragon shield and defeat Elvarg.",
-        "quest": "DRAGON_SLAYER_I"
+        "quest": "DRAGON_SLAYER_I",
+        "locationHint": "Champions' Guild south of Varrock",
+        "tips": ["The Duke of Lumbridge supplies an anti-dragon shield."],
+        "worldPoint": {"x": 3190, "y": 3360, "plane": 0},
+        "npcIds": [814]
       }
     ]
   },
   {
     "id": "quest_heroes",
     "title": "Enter the Heroes' Guild",
+    "summary": "Complete the quest chain granting access to the Heroes' Guild.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Heroes%27_Quest",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 100,
@@ -88,23 +108,37 @@
       {
         "type": "DO_QUEST",
         "description": "Shield of Arrav. Find a partner from the other Varrock gang and turn in both certificate halves.",
-        "quest": "SHIELD_OF_ARRAV"
+        "quest": "SHIELD_OF_ARRAV",
+        "locationHint": "Varrock Palace library, Reldo",
+        "tips": ["Coordinate gang membership with a partner before committing to a side."],
+        "worldPoint": {"x": 3210, "y": 3494, "plane": 0},
+        "npcIds": [4243]
       },
       {
         "type": "DO_QUEST",
         "description": "Merlin's Crystal. Free Merlin and obtain Excalibur for the Camelot quests.",
-        "quest": "MERLINS_CRYSTAL"
+        "quest": "MERLINS_CRYSTAL",
+        "locationHint": "Camelot Castle, King Arthur",
+        "tips": ["Keep Excalibur for later quests in the Camelot series."],
+        "worldPoint": {"x": 2763, "y": 3513, "plane": 0},
+        "npcIds": [3531]
       },
       {
         "type": "DO_QUEST",
         "description": "Heroes' Quest. Bring the Heroes' Guild its three trophies.",
-        "quest": "HEROES_QUEST"
+        "quest": "HEROES_QUEST",
+        "locationHint": "Heroes' Guild entrance south of Burthorpe",
+        "tips": ["The gang you joined in Shield of Arrav determines your partner's role."],
+        "worldPoint": {"x": 2904, "y": 3511, "plane": 0},
+        "npcIds": [4923]
       }
     ]
   },
   {
     "id": "quest_throne_of_miscellania",
     "title": "Take charge of Miscellania",
+    "summary": "Unlock the kingdom workforce as a recurring source of raw materials.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Managing_Miscellania",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 95,
@@ -138,18 +172,28 @@
       {
         "type": "DO_QUEST",
         "description": "Throne of Miscellania. Earn the court's approval and open the kingdom resource interface.",
-        "quest": "THRONE_OF_MISCELLANIA"
+        "quest": "THRONE_OF_MISCELLANIA",
+        "locationHint": "Miscellania castle upstairs, King Vargas",
+        "tips": ["The kingdom's output depends on coffers and subject approval."],
+        "worldPoint": {"x": 2501, "y": 3860, "plane": 1},
+        "npcIds": [3668]
       },
       {
         "type": "DO_QUEST",
         "description": "Royal Trouble. Investigate the dispute under the islands and upgrade the kingdom workforce.",
-        "quest": "ROYAL_TROUBLE"
+        "quest": "ROYAL_TROUBLE",
+        "locationHint": "Miscellania castle upstairs, Advisor Ghrim",
+        "tips": ["The additional workers expand the kingdom's daily gathering capacity."],
+        "worldPoint": {"x": 2499, "y": 3857, "plane": 1},
+        "npcIds": [5448]
       }
     ]
   },
   {
     "id": "quest_monkey_madness_i",
     "title": "Open the dragon scimitar shop",
+    "summary": "Unlock dragon scimitars and travel through the settlements of Ape Atoll.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Monkey_Madness_I",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 105,
@@ -160,13 +204,19 @@
       {
         "type": "DO_QUEST",
         "description": "Monkey Madness I. Find the missing 10th Squad and defeat the jungle demon to open Daga's shop.",
-        "quest": "MONKEY_MADNESS_I"
+        "quest": "MONKEY_MADNESS_I",
+        "locationHint": "Grand Tree ground floor, King Narnode",
+        "tips": ["Keep a monkey greegree for future visits to Ape Atoll."],
+        "worldPoint": {"x": 2465, "y": 3496, "plane": 0},
+        "npcIds": [8019]
       }
     ]
   },
   {
     "id": "quest_legends_preparation",
     "title": "Open Shilo Village and choose a Family Crest gauntlet",
+    "summary": "Unlock Shilo Village services and the specialised Family Crest gauntlets.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Family_Crest",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 115,
@@ -194,23 +244,37 @@
       {
         "type": "DO_QUEST",
         "description": "Jungle Potion. Help Trufitus identify the jungle herbs needed for his ritual.",
-        "quest": "JUNGLE_POTION"
+        "quest": "JUNGLE_POTION",
+        "locationHint": "Tai Bwo Wannai, Trufitus",
+        "tips": ["Each requested herb has its own source in the surrounding jungle."],
+        "worldPoint": {"x": 2809, "y": 3085, "plane": 0},
+        "npcIds": [4625]
       },
       {
         "type": "DO_QUEST",
         "description": "Investigate the ruins and put Rashiliyia to rest.",
-        "quest": "SHILO_VILLAGE"
+        "quest": "SHILO_VILLAGE",
+        "locationHint": "Eastern entrance to Shilo Village",
+        "tips": ["Carry the wampum belt when returning to Trufitus."],
+        "worldPoint": {"x": 2884, "y": 2951, "plane": 0},
+        "npcIds": [5340]
       },
       {
         "type": "DO_QUEST",
         "description": "Help the three brothers and choose the gauntlet enchantment you need first.",
-        "quest": "FAMILY_CREST"
+        "quest": "FAMILY_CREST",
+        "locationHint": "South-east Varrock, Dimintheis' house",
+        "tips": ["The gauntlets can later be changed to a different enchantment."],
+        "worldPoint": {"x": 3280, "y": 3402, "plane": 0},
+        "npcIds": [4984]
       }
     ]
   },
   {
     "id": "quest_legends",
     "title": "Enter the Legends' Guild",
+    "summary": "Gain access to the Legends' Guild and its cape and shop.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Legends%27_Quest",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 150,
@@ -240,13 +304,19 @@
       {
         "type": "DO_QUEST",
         "description": "Legends' Quest. Survey the Kharazi Jungle and complete the Legends' Guild initiation.",
-        "quest": "LEGENDS_QUEST"
+        "quest": "LEGENDS_QUEST",
+        "locationHint": "Legends' Guild entrance north-east of Ardougne",
+        "tips": ["The jungle survey requires mapping its western, central and eastern areas."],
+        "worldPoint": {"x": 2729, "y": 3348, "plane": 0},
+        "npcIds": [3951]
       }
     ]
   },
   {
     "id": "quest_recipe_for_disaster",
     "title": "Earn Barrows gloves",
+    "summary": "Finish the banquet and unlock the chest's highest-tier gloves.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 35,
@@ -266,27 +336,43 @@
         {"type": "ITEM_OWNED", "itemId": 7462, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 995, "quantity": 130000, "label": "Coins for Barrows gloves"},
+      {"itemId": 1580, "quantity": 1, "label": "Ice gloves"}
+    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Finish the preceding route's quest groups to reach 175 quest points before the final fight.",
-        "completion": {"type": "VARP", "varpId": 101, "minValue": 175}
+        "completion": {"type": "VARP", "varpId": 101, "minValue": 175},
+        "locationHint": "Quest list and Lumbridge Castle",
+        "tips": ["The final encounter requires at least 175 quest points."]
       },
       {
         "type": "DO_QUEST",
         "description": "Defeat the Culinaromancer and the banquet bosses.",
-        "quest": "RECIPE_FOR_DISASTER__CULINAROMANCER"
+        "quest": "RECIPE_FOR_DISASTER__CULINAROMANCER",
+        "locationHint": "Lumbridge Castle kitchen portal",
+        "tips": ["The chest's glove selection expands after all banquet guests are freed."],
+        "worldPoint": {"x": 3209, "y": 3218, "plane": 0},
+        "objectIds": [12354]
       },
       {
         "type": "NOTE",
         "description": "Buy Barrows gloves from the Culinaromancer's Chest.",
-        "completion": {"type": "ITEM_OWNED", "itemId": 7462, "quantity": 1}
+        "completion": {"type": "ITEM_OWNED", "itemId": 7462, "quantity": 1},
+        "locationHint": "Lumbridge Castle cellar",
+        "tips": ["The gloves are sold by the chest once the final quest is completed."],
+        "worldPoint": {"x": 3208, "y": 9616, "plane": 0},
+        "objectIds": [12308]
       }
     ]
   },
   {
     "id": "unlock_dragon_defender",
     "title": "Earn a dragon defender",
+    "summary": "Obtain a strong melee off-hand from the Warriors' Guild cyclopes.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Dragon_defender",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 150,
@@ -326,13 +412,19 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Earn Warriors' Guild tokens, work up to a rune defender upstairs and fight the basement cyclopes for dragon."
+        "description": "Earn Warriors' Guild tokens, work up to a rune defender upstairs and fight the basement cyclopes for dragon.",
+        "locationHint": "Warriors' Guild in Burthorpe",
+        "tips": ["Keep at least 100 guild tokens available to enter the cyclops rooms."],
+        "worldPoint": {"x": 2877, "y": 3546, "plane": 0},
+        "npcIds": [2461, 2135]
       }
     ]
   },
   {
     "id": "unlock_fighter_torso",
     "title": "Trade Barbarian Assault points for a fighter torso",
+    "summary": "Earn a melee strength chestplate through the Barbarian Assault minigame.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Fighter_torso",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 180,
@@ -362,16 +454,25 @@
         {"type": "ITEM_OWNED", "itemId": 30303, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1163, "quantity": 1, "label": "Defensive helm"}
+    ],
     "steps": [
       {
         "type": "NOTE",
-        "description": "Defeat the Penance Queen and earn 375 points in each role. Spend the points on the fighter torso."
+        "description": "Defeat the Penance Queen and earn 375 points in each role. Spend the points on the fighter torso.",
+        "locationHint": "Barbarian Outpost, Barbarian Assault",
+        "tips": ["Each of the four roles has its own points balance and progress."],
+        "worldPoint": {"x": 2532, "y": 3577, "plane": 0},
+        "npcIds": [1656]
       }
     ]
   },
   {
     "id": "quest_defender_of_varrock",
     "title": "Open the armoured zombie tunnels",
+    "summary": "Unlock the armoured zombie dungeon and its distinctive equipment drops.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Defender_of_Varrock",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 115,
@@ -403,34 +504,56 @@
       {
         "type": "DO_QUEST",
         "description": "Below Ice Mountain. Help Willow assemble her team and open the Ruins of Camdozaal.",
-        "quest": "BELOW_ICE_MOUNTAIN"
+        "quest": "BELOW_ICE_MOUNTAIN",
+        "locationHint": "South of Ice Mountain near the road",
+        "tips": ["Willow's expedition unlocks the activities inside Camdozaal."],
+        "worldPoint": {"x": 3003, "y": 3435, "plane": 0},
+        "npcIds": [10655]
       },
       {
         "type": "DO_QUEST",
         "description": "Romeo & Juliet. Resolve Romeo and Juliet's dispute in Varrock.",
-        "quest": "ROMEO__JULIET"
+        "quest": "ROMEO__JULIET",
+        "locationHint": "Varrock Square, Romeo",
+        "tips": ["Cadava berries grow near the south-east Varrock mine."],
+        "worldPoint": {"x": 3211, "y": 3422, "plane": 0},
+        "npcIds": [5037]
       },
       {
         "type": "DO_QUEST",
         "description": "What Lies Below. Investigate the Chaos altar for Rat Burgiss.",
-        "quest": "WHAT_LIES_BELOW"
+        "quest": "WHAT_LIES_BELOW",
+        "locationHint": "Road south of Varrock, Rat Burgiss",
+        "tips": ["The chaos talisman or tiara is useful for the altar portion."],
+        "worldPoint": {"x": 3266, "y": 3333, "plane": 0},
+        "npcIds": [4158]
       },
       {
         "type": "DO_QUEST",
         "description": "Defender of Varrock. Follow the shield's trail and investigate the armoured zombies beneath the city.",
-        "quest": "DEFENDER_OF_VARROCK"
+        "quest": "DEFENDER_OF_VARROCK",
+        "locationHint": "Jolly Boar Inn north-east of Varrock",
+        "tips": ["The armoured zombie dungeon remains accessible after the quest."],
+        "worldPoint": {"x": 3283, "y": 3501, "plane": 0},
+        "npcIds": [12610]
       }
     ]
   },
   {
     "id": "unlock_zombie_axe",
     "title": "Secure a zombie axe",
+    "summary": "Repair an armoured zombie drop into a powerful one-handed melee weapon.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Zombie_axe",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 210,
     "impactWeight": 90,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_defender_of_varrock"},
     "completion": {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1},
+    "recommendedItems": [
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 379, "quantity": 10, "label": "Food"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -441,18 +564,28 @@
             {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 28813, "quantity": 1}
           ]
-        }
+        },
+        "locationHint": "Armoured zombie dungeon under the Wilderness",
+        "tips": ["The broken axe drop must be repaired before it can be equipped."],
+        "worldPoint": {"x": 3343, "y": 3515, "plane": 0},
+        "npcIds": [12720]
       },
       {
         "type": "NOTE",
         "description": "Repair the broken axe at an anvil at 70 Smithing. Equip it at 65 Attack.",
-        "completion": {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1}
+        "completion": {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1},
+        "locationHint": "Varrock west bank anvil",
+        "tips": ["The repair requires 70 Smithing and does not consume a metal bar."],
+        "worldPoint": {"x": 3187, "y": 3425, "plane": 0},
+        "objectIds": [2097]
       }
     ]
   },
   {
     "id": "quest_path_of_glouphrie",
     "title": "Open the warped creature dungeon",
+    "summary": "Open the Poison Waste dungeon and access its warped creatures.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Path_of_Glouphrie",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 100,
@@ -483,18 +616,28 @@
       {
         "type": "DO_QUEST",
         "description": "The Eyes of Glouphrie. Help Brimstail identify the creature infiltrating the Stronghold.",
-        "quest": "THE_EYES_OF_GLOUPHRIE"
+        "quest": "THE_EYES_OF_GLOUPHRIE",
+        "locationHint": "Brimstail's cave in western Gnome Stronghold",
+        "tips": ["Keep the coloured discs available while solving the machine puzzles."],
+        "worldPoint": {"x": 2404, "y": 3419, "plane": 0},
+        "objectIds": [17209]
       },
       {
         "type": "DO_QUEST",
         "description": "The Path of Glouphrie. Track the impostor to the Poison Waste dungeon.",
-        "quest": "THE_PATH_OF_GLOUPHRIE"
+        "quest": "THE_PATH_OF_GLOUPHRIE",
+        "locationHint": "Tree Gnome Village, King Bolren",
+        "tips": ["The warped creatures become a repeatable source of sceptres."],
+        "worldPoint": {"x": 2542, "y": 3169, "plane": 0},
+        "npcIds": [4963]
       }
     ]
   },
   {
     "id": "unlock_warped_sceptre",
     "title": "Get a powered warped sceptre",
+    "summary": "Obtain a powered magic weapon charged with chaos and earth runes.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Warped_sceptre",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 110,
@@ -508,6 +651,10 @@
       ]
     },
     "completion": {"type": "ITEM_OWNED", "itemId": 28585, "quantity": 1},
+    "recommendedItems": [
+      {"itemId": 562, "quantity": 100, "label": "Chaos runes"},
+      {"itemId": 557, "quantity": 200, "label": "Earth runes"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -518,18 +665,26 @@
             {"type": "ITEM_OWNED", "itemId": 28585, "quantity": 1},
             {"type": "ITEM_OWNED", "itemId": 28583, "quantity": 1}
           ]
-        }
+        },
+        "locationHint": "Poison Waste Dungeon southwest of Castle Wars",
+        "tips": ["Both warped creature types have the sceptre on their drop tables."],
+        "worldPoint": {"x": 2322, "y": 3101, "plane": 0},
+        "npcIds": [12490, 12491, 12492, 12493, 12494]
       },
       {
         "type": "NOTE",
         "description": "Charge the sceptre with chaos and earth runes. It requires 62 Magic to wield.",
-        "completion": {"type": "ITEM_OWNED", "itemId": 28585, "quantity": 1}
+        "completion": {"type": "ITEM_OWNED", "itemId": 28585, "quantity": 1},
+        "locationHint": "Any bank, then inventory",
+        "tips": ["The sceptre stores its own spell charges rather than requiring manual casts."]
       }
     ]
   },
   {
     "id": "quest_perilous_moons",
     "title": "Open the Moons of Peril encounter",
+    "summary": "Unlock Neypotzli and its repeatable equipment reward chest.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Perilous_Moons",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 110,
@@ -556,23 +711,37 @@
       {
         "type": "DO_QUEST",
         "description": "Children of the Sun. Help the Varlamorian delegation and open travel to Varlamore.",
-        "quest": "CHILDREN_OF_THE_SUN"
+        "quest": "CHILDREN_OF_THE_SUN",
+        "locationHint": "East of Varrock Square, Alina",
+        "tips": ["Completing this short quest opens travel to the Varlamore mainland."],
+        "worldPoint": {"x": 3225, "y": 3426, "plane": 0},
+        "npcIds": [12644]
       },
       {
         "type": "DO_QUEST",
         "description": "Twilight's Promise. Resolve the trouble in Civitas illa Fortis and unlock the quetzal network.",
-        "quest": "TWILIGHTS_PROMISE"
+        "quest": "TWILIGHTS_PROMISE",
+        "locationHint": "Varrock east gate, quetzal keeper",
+        "tips": ["The quest introduces the quetzal transport network across Varlamore."],
+        "worldPoint": {"x": 3281, "y": 3413, "plane": 0},
+        "npcIds": [12883]
       },
       {
         "type": "DO_QUEST",
         "description": "Perilous Moons. Meet Eyatlalli and defeat the three Moons beneath Ralos' Rise.",
-        "quest": "PERILOUS_MOONS"
+        "quest": "PERILOUS_MOONS",
+        "locationHint": "South of Ralos' Rise, Attala",
+        "tips": ["Neypotzli provides its own supplies for use inside the dungeon."],
+        "worldPoint": {"x": 1435, "y": 3124, "plane": 0},
+        "npcIds": [12861]
       }
     ]
   },
   {
     "id": "quest_one_small_favour",
     "title": "Finish the chain of favours",
+    "summary": "Earn flexible experience rewards and unlock the steel key ring.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/One_Small_Favour",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 105,
@@ -594,13 +763,19 @@
       {
         "type": "DO_QUEST",
         "description": "One Small Favour. Work through the requests from Shilo to Seers' Village and claim the two lamps.",
-        "quest": "ONE_SMALL_FAVOUR"
+        "quest": "ONE_SMALL_FAVOUR",
+        "locationHint": "Shilo Village antique shop, Yanni Salika",
+        "tips": ["Save the experience lamps for a skill that needs the experience most."],
+        "worldPoint": {"x": 2836, "y": 2983, "plane": 0},
+        "npcIds": [5361]
       }
     ]
   },
   {
     "id": "quest_swan_song",
     "title": "Open monkfish fishing",
+    "summary": "Unlock the Piscatoris Fishing Colony and its monkfish fishing spots.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Swan_Song",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -624,13 +799,19 @@
       {
         "type": "DO_QUEST",
         "description": "Swan Song. Help the Wise Old Man defend the Piscatoris Fishing Colony.",
-        "quest": "SWAN_SONG"
+        "quest": "SWAN_SONG",
+        "locationHint": "Piscatoris Fishing Colony entrance",
+        "tips": ["The colony offers a bank close to monkfish fishing spots."],
+        "worldPoint": {"x": 2345, "y": 3651, "plane": 0},
+        "npcIds": [4291]
       }
     ]
   },
   {
     "id": "quest_rum_deal_and_cabin_fever",
     "title": "Open Mos Le'Harmless",
+    "summary": "Complete the pirate quest chain and open travel to Mos Le'Harmless.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Cabin_Fever",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 115,
@@ -667,28 +848,46 @@
       {
         "type": "DO_QUEST",
         "description": "Pirate's Treasure. Follow Redbeard Frank's clue to the buried pirate treasure.",
-        "quest": "PIRATES_TREASURE"
+        "quest": "PIRATES_TREASURE",
+        "locationHint": "Port Sarim docks, Redbeard Frank",
+        "tips": ["Karamjan rum cannot be carried through the standard customs route."],
+        "worldPoint": {"x": 3053, "y": 3251, "plane": 0},
+        "npcIds": [3643]
       },
       {
         "type": "DO_QUEST",
         "description": "Zogre Flesh Eaters. Investigate the undead ogres and learn to make brutal arrows.",
-        "quest": "ZOGRE_FLESH_EATERS"
+        "quest": "ZOGRE_FLESH_EATERS",
+        "locationHint": "South of Castle Wars at the ogre barricade",
+        "tips": ["Ogre coffin keys and the local bones are tied to this quest area."],
+        "worldPoint": {"x": 2447, "y": 3049, "plane": 0},
+        "npcIds": [860]
       },
       {
         "type": "DO_QUEST",
         "description": "Rum Deal. Repair the brewing operation and collect the holy wrench.",
-        "quest": "RUM_DEAL"
+        "quest": "RUM_DEAL",
+        "locationHint": "North-east of the Ectofuntus, Pirate Pete",
+        "tips": ["The fishbowl and diving apparatus can be useful for later quests."],
+        "worldPoint": {"x": 3680, "y": 3537, "plane": 0},
+        "npcIds": [601]
       },
       {
         "type": "DO_QUEST",
         "description": "Cabin Fever. Crew the pirate ship and unlock Mos Le'Harmless.",
-        "quest": "CABIN_FEVER"
+        "quest": "CABIN_FEVER",
+        "locationHint": "Port Phasmatys inn, Bill Teach",
+        "tips": ["Bill Teach offers transport to Mos Le'Harmless after completion."],
+        "worldPoint": {"x": 3678, "y": 3494, "plane": 0},
+        "npcIds": [4011]
       }
     ]
   },
   {
     "id": "unlock_piety",
     "title": "Finish King's Ransom and unlock Piety",
+    "summary": "Unlock the higher-tier melee prayer through the Camelot quest chain.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Piety",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 125,
@@ -713,44 +912,69 @@
         {"type": "SKILL", "skill": "DEFENCE", "level": 70}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 536, "quantity": 20, "label": "Dragon bones"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
         "description": "Infiltrate the Black Knights' Fortress to spoil the potion.",
-        "quest": "BLACK_KNIGHTS_FORTRESS"
+        "quest": "BLACK_KNIGHTS_FORTRESS",
+        "locationHint": "Falador Castle top floor, Sir Amik Varze",
+        "tips": ["Bring an ordinary cabbage rather than one from Draynor Manor."],
+        "worldPoint": {"x": 2959, "y": 3339, "plane": 2},
+        "npcIds": [4771]
       },
       {
         "type": "DO_QUEST",
         "description": "Holy Grail. Use Excalibur to reach the Fisher Realm and recover the Grail.",
-        "quest": "HOLY_GRAIL"
+        "quest": "HOLY_GRAIL",
+        "locationHint": "Camelot Castle, King Arthur",
+        "tips": ["Excalibur from Merlin's Crystal is needed during this quest."],
+        "worldPoint": {"x": 2763, "y": 3513, "plane": 0},
+        "npcIds": [3531]
       },
       {
         "type": "DO_QUEST",
         "description": "Complete the Camelot investigation and trial.",
-        "quest": "KINGS_RANSOM"
+        "quest": "KINGS_RANSOM",
+        "locationHint": "South of Sinclair Mansion, Gossip",
+        "tips": ["Knight Waves is a separate training activity after the quest."],
+        "worldPoint": {"x": 2741, "y": 3557, "plane": 0},
+        "npcIds": [4219]
       },
       {
         "type": "NOTE",
         "description": "Finish the Knight Waves training upstairs in Camelot to unlock the prayer.",
-        "completion": {"type": "VARBIT", "varbitId": 3909, "minValue": 8}
+        "completion": {"type": "VARBIT", "varbitId": 3909, "minValue": 8},
+        "locationHint": "Camelot Castle, Knight Waves training room",
+        "tips": ["The training reward unlocks Chivalry and Piety together."],
+        "worldPoint": {"x": 2759, "y": 3511, "plane": 2},
+        "npcIds": [4321]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Train to 70 Prayer for Piety.",
         "skill": "PRAYER",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Gilded altar or the Ectofuntus",
+        "tips": ["Bank bones during the route to fund the remaining Prayer experience."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 70 Defence to use Piety.",
         "skill": "DEFENCE",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Slayer tasks or other melee training areas",
+        "tips": ["Defence experience can accumulate while completing other combat goals."]
       }
     ]
   },
   {
     "id": "quest_darkness_of_hallowvale",
     "title": "Open the route through Meiyerditch",
+    "summary": "Advance the Myreque storyline and open routes through Meiyerditch.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Darkness_of_Hallowvale",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 140,
@@ -780,23 +1004,37 @@
       {
         "type": "DO_QUEST",
         "description": "In Search of the Myreque. Find the Myreque hideout under the Hollows.",
-        "quest": "IN_SEARCH_OF_THE_MYREQUE"
+        "quest": "IN_SEARCH_OF_THE_MYREQUE",
+        "locationHint": "Canifis pub, Vanstrom Klause",
+        "tips": ["The bridge route through the swamp opens during the quest."],
+        "worldPoint": {"x": 3503, "y": 3477, "plane": 0},
+        "npcIds": [5056]
       },
       {
         "type": "DO_QUEST",
         "description": "In Aid of the Myreque. Set up the Burgh de Rott refuge.",
-        "quest": "IN_AID_OF_THE_MYREQUE"
+        "quest": "IN_AID_OF_THE_MYREQUE",
+        "locationHint": "Myreque hideout beneath the Canifis swamp",
+        "tips": ["Burgh de Rott's bank becomes available through rebuilding."],
+        "worldPoint": {"x": 3506, "y": 9837, "plane": 0},
+        "npcIds": [5048]
       },
       {
         "type": "DO_QUEST",
         "description": "Darkness of Hallowvale. Find the Myreque contacts in Meiyerditch.",
-        "quest": "DARKNESS_OF_HALLOWVALE"
+        "quest": "DARKNESS_OF_HALLOWVALE",
+        "locationHint": "Burgh de Rott pub cellar, Veliaf",
+        "tips": ["The Meiyerditch route is easier to revisit once its shortcuts are open."],
+        "worldPoint": {"x": 3494, "y": 9628, "plane": 0},
+        "npcIds": [9489]
       }
     ]
   },
   {
     "id": "quest_a_taste_of_hope",
     "title": "Earn Drakan's medallion",
+    "summary": "Earn Drakan's medallion and a convenient route to the Theatre of Blood.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/A_Taste_of_Hope",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -817,13 +1055,19 @@
       {
         "type": "DO_QUEST",
         "description": "A Taste of Hope. Make the Ivandis flail and finish the Myreque mission for the medallion.",
-        "quest": "A_TASTE_OF_HOPE"
+        "quest": "A_TASTE_OF_HOPE",
+        "locationHint": "Outside the Theatre of Blood, Garth",
+        "tips": ["Drakan's medallion provides transport to the Theatre entrance."],
+        "worldPoint": {"x": 3668, "y": 3217, "plane": 0},
+        "npcIds": [8206]
       }
     ]
   },
   {
     "id": "quest_sins_of_the_father",
     "title": "Open Darkmeyer and the Hallowed Sepulchre",
+    "summary": "Unlock Darkmeyer and access to the Hallowed Sepulchre.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Sins_of_the_Father",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 130,
@@ -852,36 +1096,55 @@
       {
         "type": "DO_QUEST",
         "description": "Vampyre Slayer. Defeat Count Draynor with a stake and hammer.",
-        "quest": "VAMPYRE_SLAYER"
+        "quest": "VAMPYRE_SLAYER",
+        "locationHint": "Northern Draynor Village, Morgan's house",
+        "tips": ["Dr Harlow in Varrock supplies the stake for the quest."],
+        "worldPoint": {"x": 3098, "y": 3268, "plane": 0},
+        "npcIds": [3479]
       },
       {
         "type": "DO_QUEST",
         "description": "Sins of the Father. Follow the Darkmeyer infiltration and defeat Vanstrom Klause.",
-        "quest": "SINS_OF_THE_FATHER"
+        "quest": "SINS_OF_THE_FATHER",
+        "locationHint": "Slepe, Veliaf Hurtz",
+        "tips": ["Completing the quest grants access to the city of Darkmeyer."],
+        "worldPoint": {"x": 3729, "y": 3318, "plane": 0},
+        "npcIds": [9489]
       }
     ]
   },
   {
     "id": "sepulchre_72_agility",
     "title": "Train Agility at the Hallowed Sepulchre",
+    "summary": "Reach the Agility level required to explore the Sepulchre's third floor.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Hallowed_Sepulchre",
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 570,
     "impactWeight": 84,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_sins_of_the_father"},
     "completion": {"type": "SKILL", "skill": "AGILITY", "level": 72},
+    "recommendedItems": [
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 954, "quantity": 1, "label": "Rope"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
         "description": "Enter the Sepulchre at 52 Agility and train to 72 to reach the third floor.",
         "skill": "AGILITY",
-        "targetLevel": 72
+        "targetLevel": 72,
+        "locationHint": "Hallowed Sepulchre, north-east Darkmeyer",
+        "tips": ["The first two floors are available before the level-72 milestone."],
+        "npcIds": [9639, 9640]
       }
     ]
   },
   {
     "id": "diary_morytania_hard",
     "title": "Claim the Morytania hard diary reward",
+    "summary": "Earn the hard Morytania diary's legs and improved Barrows rune rewards.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Morytania_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 165,
@@ -908,39 +1171,61 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4529, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 952, "quantity": 1, "label": "Spade"},
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
         "description": "Open the Haunted Mine's lower levels for the mithril ore task.",
-        "quest": "HAUNTED_MINE"
+        "quest": "HAUNTED_MINE",
+        "locationHint": "Abandoned Mine entrance in south-west Morytania",
+        "tips": ["Salve crystals can be obtained from the mine after completion."],
+        "worldPoint": {"x": 3443, "y": 3258, "plane": 0},
+        "npcIds": [3611]
       },
       {
         "type": "DO_QUEST",
         "description": "Lair of Tarn Razorlor. Defeat Tarn to unlock the Terror Dogs for Morytania Medium.",
-        "quest": "LAIR_OF_TARN_RAZORLOR"
+        "quest": "LAIR_OF_TARN_RAZORLOR",
+        "locationHint": "Tarn's Lair, final chamber",
+        "tips": ["A Slayer ring offers a convenient route into Tarn's Lair."],
+        "worldPoint": {"x": 3186, "y": 4619, "plane": 0},
+        "npcIds": [6477]
       },
       {
         "type": "DO_QUEST",
         "description": "The Great Brain Robbery. Complete the Harmony Island quest to use its allotment.",
-        "quest": "THE_GREAT_BRAIN_ROBBERY"
+        "quest": "THE_GREAT_BRAIN_ROBBERY",
+        "locationHint": "Mos Le'Harmless docks, Brother Tranquility",
+        "tips": ["The barrelchest anchor is an optional reward to repair afterward."],
+        "worldPoint": {"x": 3681, "y": 2963, "plane": 0},
+        "npcIds": [550]
       },
       {
         "type": "NOTE",
         "description": "Use the Morytania diary checklist through Hard, from the Slayer Tower to the Harmony Island patch.",
-        "completion": {"type": "VARBIT", "varbitId": 4489, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4489, "minValue": 1},
+        "locationHint": "Morytania region, diary checklist",
+        "tips": ["Bring the task-specific equipment listed for each diary activity."]
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Le-sabrè to collect the hard reward.",
         "npcIds": [5521],
         "worldPoint": {"x": 3465, "y": 3478, "plane": 0},
-        "completion": {"type": "VARBIT", "varbitId": 4529, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4529, "minValue": 1},
+        "locationHint": "Canifis, Le-sabré",
+        "tips": ["Collect the new legs and diary lamp from the regional representative."]
       }
     ]
   },
   {
     "id": "diary_varrock_hard",
     "title": "Claim the Varrock hard diary reward",
+    "summary": "Unlock the hard Varrock armour and expanded daily battlestave allowance.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Varrock_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 110,
@@ -976,24 +1261,33 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4521, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 995, "quantity": 1000, "label": "Coins"}
+    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Reach 153 museum Kudos and catch two dashing kebbits for a spottier cape. Finish the Varrock Hard checklist.",
-        "completion": {"type": "VARBIT", "varbitId": 4481, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4481, "minValue": 1},
+        "locationHint": "Varrock Museum and the surrounding region",
+        "tips": ["The museum's exhibits and activities contribute to the Kudos total."]
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Toby to collect the hard reward.",
         "npcIds": [5525],
         "worldPoint": {"x": 3225, "y": 3415, "plane": 0},
-        "completion": {"type": "VARBIT", "varbitId": 4521, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4521, "minValue": 1},
+        "locationHint": "Varrock Square, Toby",
+        "tips": ["The upgraded armour expands the daily battlestave purchase limit."]
       }
     ]
   },
   {
     "id": "diary_lumbridge_hard",
     "title": "Claim the Lumbridge hard diary reward",
+    "summary": "Earn the hard Lumbridge ring and its expanded utility benefits.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Lumbridge_%26_Draynor_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 155,
@@ -1048,44 +1342,69 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
         "description": "The Lost Tribe. Open the Dorgeshuun mine under Lumbridge Castle.",
-        "quest": "THE_LOST_TRIBE"
+        "quest": "THE_LOST_TRIBE",
+        "locationHint": "Lumbridge Castle upstairs, Sigmund",
+        "tips": ["The quest reveals the route between Lumbridge and the cave goblins."],
+        "worldPoint": {"x": 3210, "y": 3222, "plane": 1},
+        "npcIds": [5322]
       },
       {
         "type": "DO_QUEST",
         "description": "Death to the Dorgeshuun. Help Zanik uncover the H.A.M. plot.",
-        "quest": "DEATH_TO_THE_DORGESHUUN"
+        "quest": "DEATH_TO_THE_DORGESHUUN",
+        "locationHint": "Dorgeshuun mines, Mistag",
+        "tips": ["Use the Lumbridge cellar passage to reach the cave goblin guides."],
+        "worldPoint": {"x": 3319, "y": 9615, "plane": 0},
+        "npcIds": [7298]
       },
       {
         "type": "DO_QUEST",
         "description": "Another Slice of H.A.M.. Open the Dorgesh-Kaan–Keldagrim train route.",
-        "quest": "ANOTHER_SLICE_OF_HAM"
+        "quest": "ANOTHER_SLICE_OF_HAM",
+        "locationHint": "Dorgesh-Kaan council chamber upstairs",
+        "tips": ["The railway becomes available as a link to Keldagrim."],
+        "worldPoint": {"x": 2733, "y": 5366, "plane": 1},
+        "npcIds": [2315]
       },
       {
         "type": "NOTE",
         "description": "Unlock Bones to Peaches at the Mage Training Arena and cast it for Lumbridge Hard.",
-        "completion": {"type": "VARBIT", "varbitId": 1505, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 1505, "minValue": 1},
+        "locationHint": "Mage Training Arena north of Al Kharid",
+        "tips": ["Bones to Peaches is purchased with points from all four training rooms."],
+        "worldPoint": {"x": 3363, "y": 3315, "plane": 0},
+        "npcIds": [5978]
       },
       {
         "type": "NOTE",
         "description": "For Medium, catch an impling in Puro-Puro and bring a mith grapple you made or looted in the Ancient Cavern. Finish the Medium and Hard checklists.",
-        "completion": {"type": "VARBIT", "varbitId": 4497, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4497, "minValue": 1},
+        "locationHint": "Puro-Puro, Ancient Cavern and Lumbridge region",
+        "tips": ["Consult the diary checklist for the exact impling and grapple tasks."]
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Mikasi to collect the hard reward.",
         "npcIds": [16804],
         "worldPoint": {"x": 3233, "y": 3214, "plane": 0},
-        "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1},
+        "locationHint": "Lumbridge Castle courtyard, Mikasi",
+        "tips": ["The upgraded Explorer's ring provides additional daily utility."]
       }
     ]
   },
   {
     "id": "diary_kandarin_hard",
     "title": "Claim the Kandarin hard diary reward",
+    "summary": "Earn Kandarin headgear and the diary's improved skilling benefits.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Kandarin_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 175,
@@ -1125,24 +1444,33 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Finish the Kandarin tiers through Hard, including the barbarian skills and Piety tasks.",
-        "completion": {"type": "VARBIT", "varbitId": 4477, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4477, "minValue": 1},
+        "locationHint": "Seers' Village, Barbarian Outpost and Kandarin",
+        "tips": ["Complete earlier diary tiers before claiming the hard-tier reward."]
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to the 'Wedge' to collect the hard reward.",
         "npcIds": [5517],
         "worldPoint": {"x": 2759, "y": 3476, "plane": 0},
-        "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1},
+        "locationHint": "Seers' Village, the Wedge",
+        "tips": ["The diary improves several activities around Seers' Village."]
       }
     ]
   },
   {
     "id": "diary_falador_hard",
     "title": "Claim the Falador hard diary reward",
+    "summary": "Earn the hard Falador shield and unlock its regional benefits.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Falador_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 175,
@@ -1314,44 +1642,69 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 1275, "quantity": 1, "label": "Pickaxe"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
         "description": "Recruitment Drive. Pass the initiation tests for the Temple Knights.",
-        "quest": "RECRUITMENT_DRIVE"
+        "quest": "RECRUITMENT_DRIVE",
+        "locationHint": "Falador Castle top floor, Sir Amik Varze",
+        "tips": ["The trials require banking your equipment and inventory before entry."],
+        "worldPoint": {"x": 2959, "y": 3339, "plane": 2},
+        "npcIds": [4771]
       },
       {
         "type": "DO_QUEST",
         "description": "Wanted!. Track Solus Dellagar for the Temple Knights.",
-        "quest": "WANTED"
+        "quest": "WANTED",
+        "locationHint": "Falador Park, Sir Tiffy Cashien",
+        "tips": ["The Commorb is used throughout the Temple Knights investigation."],
+        "worldPoint": {"x": 2997, "y": 3373, "plane": 0},
+        "npcIds": [4687]
       },
       {
         "type": "DO_QUEST",
         "description": "The Slug Menace. Complete the Temple Knight questline to equip proselyte.",
-        "quest": "THE_SLUG_MENACE"
+        "quest": "THE_SLUG_MENACE",
+        "locationHint": "Falador Park, Sir Tiffy Cashien",
+        "tips": ["Keep the Commorb from Wanted for the next Temple Knights assignment."],
+        "worldPoint": {"x": 2996, "y": 3373, "plane": 0},
+        "npcIds": [4687]
       },
       {
         "type": "DO_QUEST",
         "description": "Finish Grim Tales to obtain a dwarven helmet.",
-        "quest": "GRIM_TALES"
+        "quest": "GRIM_TALES",
+        "locationHint": "Taverley, Sylas",
+        "tips": ["The quest includes a beanstalk journey and varied skill requirements."],
+        "worldPoint": {"x": 2892, "y": 3454, "plane": 0},
+        "npcIds": [5118]
       },
       {
         "type": "NOTE",
         "description": "Clear Falador through Hard. For the 140 mind-rune task, use 56 Runecraft or 42 with at least three Raiments of the Eye.",
-        "completion": {"type": "VARBIT", "varbitId": 4464, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4464, "minValue": 1},
+        "locationHint": "Falador, White Knights' Castle and surrounding region",
+        "tips": ["The exact mind rune target is listed in the hard diary checklist."]
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Sir Rebral to collect the hard reward.",
         "npcIds": [5524],
         "worldPoint": {"x": 2978, "y": 3347, "plane": 0},
-        "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1},
+        "locationHint": "Falador Castle, Sir Rebral",
+        "tips": ["The hard shield has an expanded daily Prayer restoration benefit."]
       }
     ]
   },
   {
     "id": "quest_lunar_diplomacy",
     "title": "Unlock Lunar spells",
+    "summary": "Unlock the Lunar spellbook and its utility spells for resource training.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Lunar_Diplomacy",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 90,
@@ -1377,13 +1730,19 @@
       {
         "type": "DO_QUEST",
         "description": "Lunar Diplomacy. Build the ceremonial outfit and complete the Lunar Isle dream challenges.",
-        "quest": "LUNAR_DIPLOMACY"
+        "quest": "LUNAR_DIPLOMACY",
+        "locationHint": "Rellekka docks, Lokar Searunner",
+        "tips": ["Keep the seal of passage for early visits to Lunar Isle."],
+        "worldPoint": {"x": 2620, "y": 3693, "plane": 0},
+        "npcIds": [6648]
       }
     ]
   },
   {
     "id": "quest_eadgars_ruse",
     "title": "Open the Trollheim teleport",
+    "summary": "Unlock the Trollheim teleport for quicker access to the troll mountains.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Eadgar%27s_Ruse",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 45,
@@ -1401,13 +1760,19 @@
       {
         "type": "DO_QUEST",
         "description": "Eadgar's Ruse. Help Eadgar substitute for the trolls' intended meal.",
-        "quest": "EADGARS_RUSE"
+        "quest": "EADGARS_RUSE",
+        "locationHint": "Taverley herblore shop upstairs",
+        "tips": ["The Trollheim teleport shortens future trips to the Troll Stronghold."],
+        "worldPoint": {"x": 2899, "y": 3429, "plane": 1},
+        "npcIds": [5044]
       }
     ]
   },
   {
     "id": "quest_dream_mentor",
     "title": "Expand the Lunar spellbook",
+    "summary": "Expand the Lunar spellbook with additional high-level utility spells.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Dream_Mentor",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -1425,13 +1790,19 @@
       {
         "type": "DO_QUEST",
         "description": "Dream Mentor. Help Cyrisus recover and defeat the dream bosses. The quest starts at 85 combat.",
-        "quest": "DREAM_MENTOR"
+        "quest": "DREAM_MENTOR",
+        "locationHint": "Lunar Isle mine, entrance to Cyrisus' cave",
+        "tips": ["Bring several types of food when first helping the injured adventurer."],
+        "worldPoint": {"x": 2335, "y": 10346, "plane": 2},
+        "objectIds": [11399]
       }
     ]
   },
   {
     "id": "quest_my_arms_big_adventure",
     "title": "Open the Troll Stronghold herb patch",
+    "summary": "Unlock a disease-free herb patch at the Troll Stronghold.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/My_Arm%27s_Big_Adventure",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -1454,6 +1825,9 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "MY_ARMS_BIG_ADVENTURE", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 1359, "quantity": 1, "label": "Axe for jungle cleanup"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1464,18 +1838,26 @@
             {"type": "VARBIT", "varbitId": 907, "minValue": 60},
             {"type": "QUEST", "quest": "MY_ARMS_BIG_ADVENTURE", "state": "IN_PROGRESS"}
           ]
-        }
+        },
+        "locationHint": "Tai Bwo Wannai Cleanup activity",
+        "tips": ["Check the village cleanup progress before returning to the quest."]
       },
       {
         "type": "DO_QUEST",
         "description": "My Arm's Big Adventure. Teach My Arm to grow herbs and unlock the Troll Stronghold patch.",
-        "quest": "MY_ARMS_BIG_ADVENTURE"
+        "quest": "MY_ARMS_BIG_ADVENTURE",
+        "locationHint": "Troll Stronghold kitchen, Burntmeat",
+        "tips": ["The herb patch is protected from disease once unlocked."],
+        "worldPoint": {"x": 2845, "y": 10057, "plane": 1},
+        "npcIds": [4157]
       }
     ]
   },
   {
     "id": "quest_making_friends_with_my_arm",
     "title": "Open the Weiss herb patch",
+    "summary": "Open Weiss and gain a second disease-free mountain herb patch.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Making_Friends_with_My_Arm",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 90,
@@ -1506,18 +1888,28 @@
       {
         "type": "DO_QUEST",
         "description": "Cold War. Help Larry investigate the penguins at the iceberg.",
-        "quest": "COLD_WAR"
+        "quest": "COLD_WAR",
+        "locationHint": "East Ardougne Zoo, Larry",
+        "tips": ["The penguin disguise requires specific materials to construct."],
+        "worldPoint": {"x": 2597, "y": 3266, "plane": 0},
+        "npcIds": [827]
       },
       {
         "type": "DO_QUEST",
         "description": "Making Friends with My Arm. Visit Weiss and finish the quest to unlock its herb patch.",
-        "quest": "MAKING_FRIENDS_WITH_MY_ARM"
+        "quest": "MAKING_FRIENDS_WITH_MY_ARM",
+        "locationHint": "Troll Stronghold kitchen, Burntmeat",
+        "tips": ["The Weiss herb patch and basalt travel routes unlock with this quest."],
+        "worldPoint": {"x": 2845, "y": 10057, "plane": 1},
+        "npcIds": [4157]
       }
     ]
   },
   {
     "id": "quest_regicide_and_roving_elves",
     "title": "Open Tirannwn and follow the elven trail",
+    "summary": "Open Tirannwn and complete the next stage of the elven questline.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Regicide",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 115,
@@ -1542,18 +1934,28 @@
       {
         "type": "DO_QUEST",
         "description": "Regicide. Cross the Underground Pass into Tirannwn and complete the assignment from King Lathas.",
-        "quest": "REGICIDE"
+        "quest": "REGICIDE",
+        "locationHint": "Ardougne Castle upstairs, King Lathas",
+        "tips": ["A message from the king arrives after Underground Pass is complete."],
+        "worldPoint": {"x": 2578, "y": 3293, "plane": 1},
+        "npcIds": [9005]
       },
       {
         "type": "DO_QUEST",
         "description": "Roving Elves. Follow Islwyn and Eluned's lead to recover the consecration seed.",
-        "quest": "ROVING_ELVES"
+        "quest": "ROVING_ELVES",
+        "locationHint": "Isafdar, Islwyn's camp",
+        "tips": ["The elves travel between camps, so the marked camp may be empty."],
+        "worldPoint": {"x": 2207, "y": 3159, "plane": 0},
+        "npcIds": [7780]
       }
     ]
   },
   {
     "id": "quest_mournings_end",
     "title": "Finish the Mourning's End quests",
+    "summary": "Complete the Temple of Light story and prepare for Song of the Elves.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Mourning%27s_End_Part_II",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 165,
@@ -1579,23 +1981,37 @@
       {
         "type": "DO_QUEST",
         "description": "Sheep Herder. Drive the marked sheep into the pen outside Ardougne.",
-        "quest": "SHEEP_HERDER"
+        "quest": "SHEEP_HERDER",
+        "locationHint": "East Ardougne church, Councillor Halgrive",
+        "tips": ["The protective outfit and prod come from the quest's own suppliers."],
+        "worldPoint": {"x": 2615, "y": 3298, "plane": 0},
+        "npcIds": [8765]
       },
       {
         "type": "DO_QUEST",
         "description": "Mourning's End Part I. Infiltrate the mourners and help the Lletya elves.",
-        "quest": "MOURNINGS_END_PART_I"
+        "quest": "MOURNINGS_END_PART_I",
+        "locationHint": "Isafdar, Islwyn's camp",
+        "tips": ["Keep the mourner outfit for travel during the next quest."],
+        "worldPoint": {"x": 2207, "y": 3159, "plane": 0},
+        "npcIds": [8675]
       },
       {
         "type": "DO_QUEST",
         "description": "Mourning's End Part II. Open the Temple of Light and gain access to the death altar.",
-        "quest": "MOURNINGS_END_PART_II"
+        "quest": "MOURNINGS_END_PART_II",
+        "locationHint": "Lletya, Arianwyn",
+        "tips": ["The Temple of Light uses a network of mirrors and coloured crystals."],
+        "worldPoint": {"x": 2354, "y": 3170, "plane": 0},
+        "npcIds": [9014]
       }
     ]
   },
   {
     "id": "train_song_of_the_elves_skills",
     "title": "Meet the eight Song of the Elves skill requirements",
+    "summary": "Meet the eight level-70 skill gates required to enter the elven finale.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Song_of_the_Elves",
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 2400,
@@ -1613,60 +2029,84 @@
         {"type": "SKILL", "skill": "WOODCUTTING", "level": 70}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1275, "quantity": 1, "label": "Pickaxe"},
+      {"itemId": 1359, "quantity": 1, "label": "Axe"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 952, "quantity": 1, "label": "Spade"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
         "description": "Use rooftops or Sepulchre floors to reach 70 Agility.",
         "skill": "AGILITY",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Rooftop courses or Hallowed Sepulchre",
+        "tips": ["Marks of grace and Sepulchre rewards provide secondary benefits."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Use sustainable plank supplies at Mahogany Homes or in your house.",
         "skill": "CONSTRUCTION",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Mahogany Homes contracts or your POH",
+        "tips": ["Use a reliable plank supply to reach the Construction requirement."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Run contracts and plant trees and herbs until 70 Farming.",
         "skill": "FARMING",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Farming Guild and regional patches",
+        "tips": ["Contracts can help replenish the seeds used in regular farm runs."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Use herb runs, contracts and quest lamps to reach 70 Herblore.",
         "skill": "HERBLORE",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Any bank and regional herb patches",
+        "tips": ["Save secondary ingredients alongside herbs for potion production."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Mix birdhouse runs with active Hunter training.",
         "skill": "HUNTER",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Fossil Island and Hunter training areas",
+        "tips": ["Birdhouse runs complement active Hunter experience between trips."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Mine iron, use Motherlode Mine or mine shooting stars to 70.",
         "skill": "MINING",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Mining Guild, Motherlode Mine or shooting stars",
+        "tips": ["Bank useful ores when they can support your later Smithing training."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Use Giants' Foundry or smelt gold at the Blast Furnace.",
         "skill": "SMITHING",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Giants' Foundry or Blast Furnace in Keldagrim",
+        "tips": ["Foundry commissions can make use of bars from other route activities."]
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Cut and bank logs up to 70 Woodcutting.",
         "skill": "WOODCUTTING",
-        "targetLevel": 70
+        "targetLevel": 70,
+        "locationHint": "Woodcutting Guild or local tree stands",
+        "tips": ["Keep useful logs for Construction, Fletching and birdhouse runs."]
       }
     ]
   },
   {
     "id": "quest_song_of_the_elves",
     "title": "Open Prifddinas",
+    "summary": "Unlock Prifddinas, crystal equipment, the Gauntlet and new skilling areas.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Song_of_the_Elves",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 210,
@@ -1691,18 +2131,28 @@
       {
         "type": "DO_QUEST",
         "description": "Making History. Investigate the Ardougne outpost and record its history.",
-        "quest": "MAKING_HISTORY"
+        "quest": "MAKING_HISTORY",
+        "locationHint": "Outpost south of Tree Gnome Stronghold",
+        "tips": ["The enchanted key can lead to additional discoveries later."],
+        "worldPoint": {"x": 2436, "y": 3346, "plane": 0},
+        "npcIds": [3490]
       },
       {
         "type": "DO_QUEST",
         "description": "Song of the Elves. Rally the elves, explore the Grand Library and finish the fight for Prifddinas.",
-        "quest": "SONG_OF_THE_ELVES"
+        "quest": "SONG_OF_THE_ELVES",
+        "locationHint": "North-west East Ardougne, Edmond",
+        "tips": ["Prifddinas offers crystal equipment, skilling sites and the Gauntlet."],
+        "worldPoint": {"x": 2566, "y": 3337, "plane": 0},
+        "npcIds": [6204]
       }
     ]
   },
   {
     "id": "diary_ardougne_hard",
     "title": "Claim the Ardougne hard diary reward",
+    "summary": "Earn the Ardougne cloak's hard-tier teleports and regional bonuses.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Ardougne_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 155,
@@ -1733,24 +2183,33 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4501, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Complete Ardougne Medium and Hard. Ultimate Ironmen fill a bucket at Bert's sandpit in place of claiming a delivery.",
-        "completion": {"type": "VARBIT", "varbitId": 4460, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4460, "minValue": 1},
+        "locationHint": "Ardougne and surrounding Kandarin region",
+        "tips": ["Check both the medium and hard tasks before visiting the reward NPC."]
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Two-pints to collect the hard reward.",
         "npcIds": [5519],
         "worldPoint": {"x": 2574, "y": 3323, "plane": 0},
-        "completion": {"type": "VARBIT", "varbitId": 4501, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4501, "minValue": 1},
+        "locationHint": "East Ardougne pub, Two-pints",
+        "tips": ["The upgraded cloak provides more daily farm patch teleports."]
       }
     ]
   },
   {
     "id": "diary_western_hard",
     "title": "Claim the Western Provinces hard diary reward",
+    "summary": "Unlock the hard Western banner and eligibility for elite void upgrades.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Western_Provinces_Diary",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 175,
@@ -1781,24 +2240,33 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4513, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 995, "quantity": 1000, "label": "Coins for travel"}
+    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Finish the Western Provinces tiers through Hard, including a Zulrah kill and the elf lands tasks.",
-        "completion": {"type": "VARBIT", "varbitId": 4473, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4473, "minValue": 1},
+        "locationHint": "Gnome regions, Tirannwn and Pest Control",
+        "tips": ["The hard tier includes activities on both sides of the mountain pass."]
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to the Elder Gnome child to collect the hard reward.",
         "npcIds": [5518],
         "worldPoint": {"x": 2467, "y": 3459, "plane": 0},
-        "completion": {"type": "VARBIT", "varbitId": 4513, "minValue": 1}
+        "completion": {"type": "VARBIT", "varbitId": 4513, "minValue": 1},
+        "locationHint": "Tree Gnome Stronghold, Elder Gnome child",
+        "tips": ["The hard-tier reward opens access to the elite void equipment upgrade."]
       }
     ]
   },
   {
     "id": "quest_dorgeshuun_preparation",
     "title": "Meet the Consortium in Keldagrim",
+    "summary": "Unlock Keldagrim and its transport and smithing infrastructure.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Giant_Dwarf",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 55,
@@ -1817,13 +2285,19 @@
       {
         "type": "DO_QUEST",
         "description": "The Giant Dwarf. Take the boat to Keldagrim and resolve the Consortium statue dispute.",
-        "quest": "THE_GIANT_DWARF"
+        "quest": "THE_GIANT_DWARF",
+        "locationHint": "Keldagrim entrance mines, Dwarven Boatman",
+        "tips": ["The mine cart network links the city to other settlements."],
+        "worldPoint": {"x": 2829, "y": 10129, "plane": 0},
+        "npcIds": [7725]
       }
     ]
   },
   {
     "id": "quest_kandarin_workshops",
     "title": "Open the Elemental Workshop",
+    "summary": "Open the elemental workshop and learn to produce mind equipment.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Elemental_Workshop_II",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 50,
@@ -1848,18 +2322,28 @@
       {
         "type": "DO_QUEST",
         "description": "Elemental Workshop I. Open the Seers' Village workshop and make an elemental shield.",
-        "quest": "ELEMENTAL_WORKSHOP_I"
+        "quest": "ELEMENTAL_WORKSHOP_I",
+        "locationHint": "Seers' Village, bookcase in the south-west house",
+        "tips": ["The slashed book contains the clues for accessing the workshop."],
+        "worldPoint": {"x": 2716, "y": 3482, "plane": 0},
+        "objectIds": [26113]
       },
       {
         "type": "DO_QUEST",
         "description": "Elemental Workshop II. Make a mind helmet for Kandarin Medium.",
-        "quest": "ELEMENTAL_WORKSHOP_II"
+        "quest": "ELEMENTAL_WORKSHOP_II",
+        "locationHint": "Digsite Exam Centre library",
+        "tips": ["The second workshop quest unlocks production of mind equipment."],
+        "worldPoint": {"x": 3367, "y": 3335, "plane": 0},
+        "objectIds": [17382]
       }
     ]
   },
   {
     "id": "quest_tai_bwo_wannai_trio",
     "title": "Reunite the Tai Bwo Wannai brothers",
+    "summary": "Unlock karambwan fishing and preparation through the brothers' story.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Tai_Bwo_Wannai_Trio",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -1878,13 +2362,19 @@
       {
         "type": "DO_QUEST",
         "description": "Tai Bwo Wannai Trio. Finish the brothers' errands to unlock karambwan fishing and barbarian smithing supplies.",
-        "quest": "TAI_BWO_WANNAI_TRIO"
+        "quest": "TAI_BWO_WANNAI_TRIO",
+        "locationHint": "Tai Bwo Wannai, ladder to Timfraku",
+        "tips": ["Speak to each brother after completion for their additional rewards."],
+        "worldPoint": {"x": 2782, "y": 3087, "plane": 0},
+        "objectIds": [16683]
       }
     ]
   },
   {
     "id": "quest_falador_diary_preparation",
     "title": "Open Falador's lower diary activities",
+    "summary": "Complete the quests that open several lower Falador diary activities.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Falador_Diary",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 75,
@@ -1911,28 +2401,46 @@
       {
         "type": "DO_QUEST",
         "description": "The Knight's Sword. Help the squire replace Sir Vyvin's sword.",
-        "quest": "THE_KNIGHTS_SWORD"
+        "quest": "THE_KNIGHTS_SWORD",
+        "locationHint": "Falador Castle courtyard, Squire",
+        "tips": ["Bring a redberry pie for Thurgo when seeking his smithing help."],
+        "worldPoint": {"x": 2978, "y": 3341, "plane": 0},
+        "npcIds": [4737]
       },
       {
         "type": "DO_QUEST",
         "description": "Doric's Quest. Take the requested ores and clay to Doric.",
-        "quest": "DORICS_QUEST"
+        "quest": "DORICS_QUEST",
+        "locationHint": "Doric's house north of Falador",
+        "tips": ["Gather six clay, four copper ore and two iron ore before visiting."],
+        "worldPoint": {"x": 2951, "y": 3451, "plane": 0},
+        "npcIds": [3893]
       },
       {
         "type": "DO_QUEST",
         "description": "Skippy and the Mogres. Help Skippy recover so you can lure mogres at Mudskipper Point.",
-        "quest": "SKIPPY_AND_THE_MOGRES"
+        "quest": "SKIPPY_AND_THE_MOGRES",
+        "locationHint": "Coast south-west of Port Sarim",
+        "tips": ["A bucket of water is needed to begin helping Skippy."],
+        "worldPoint": {"x": 2982, "y": 3194, "plane": 0},
+        "npcIds": [2587]
       },
       {
         "type": "DO_QUEST",
         "description": "Ratcatchers. Finish the quest and unlock the Port Sarim rat pits.",
-        "quest": "RATCATCHERS"
+        "quest": "RATCATCHERS",
+        "locationHint": "Gertrude's house west of Varrock",
+        "tips": ["A fully grown cat is useful for the rat-catching portions."],
+        "worldPoint": {"x": 3151, "y": 3413, "plane": 0},
+        "npcIds": [7723]
       }
     ]
   },
   {
     "id": "quest_ardougne_diary_preparation",
     "title": "Open the Tower of Life and Bert's sand service",
+    "summary": "Unlock creature creation and Bert's daily sand collection service.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Ardougne_Diary",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 75,
@@ -1956,18 +2464,28 @@
       {
         "type": "DO_QUEST",
         "description": "Help finish the tower and unlock its creature creation basement.",
-        "quest": "TOWER_OF_LIFE"
+        "quest": "TOWER_OF_LIFE",
+        "locationHint": "Tower of Life south-east of Ardougne",
+        "tips": ["The basement's creature creation combines two different ingredients."],
+        "worldPoint": {"x": 2637, "y": 3218, "plane": 0},
+        "npcIds": [3585]
       },
       {
         "type": "DO_QUEST",
         "description": "The Hand in the Sand. Investigate Bert's discovery in Yanille.",
-        "quest": "THE_HAND_IN_THE_SAND"
+        "quest": "THE_HAND_IN_THE_SAND",
+        "locationHint": "West Yanille, Bert's house",
+        "tips": ["Bert's daily sand delivery is useful for future glassmaking."],
+        "worldPoint": {"x": 2551, "y": 3099, "plane": 0},
+        "npcIds": [5815]
       }
     ]
   },
   {
     "id": "quest_watchtower",
     "title": "Open the Yanille Watchtower teleport",
+    "summary": "Unlock the Watchtower teleport for direct travel to Yanille.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Watchtower",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 65,
@@ -1987,13 +2505,19 @@
       {
         "type": "DO_QUEST",
         "description": "Recover the crystals to activate the Yanille teleport.",
-        "quest": "WATCHTOWER"
+        "quest": "WATCHTOWER",
+        "locationHint": "Watchtower north of Yanille, top floor",
+        "tips": ["The northern trellis provides the initial path into the tower."],
+        "worldPoint": {"x": 2546, "y": 3114, "plane": 2},
+        "npcIds": [4397]
       }
     ]
   },
   {
     "id": "quest_eagles_peak",
     "title": "Learn to use box traps at Eagles' Peak",
+    "summary": "Unlock box traps for Hunter training and the eagle travel system.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Eagles%27_Peak",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 30,
@@ -2004,13 +2528,19 @@
       {
         "type": "DO_QUEST",
         "description": "Get Nickolaus down from the ledge to unlock box traps and eagle travel.",
-        "quest": "EAGLES_PEAK"
+        "quest": "EAGLES_PEAK",
+        "locationHint": "East Ardougne Zoo, Charlie",
+        "tips": ["The unlocked box traps support several Hunter training methods."],
+        "worldPoint": {"x": 2607, "y": 3264, "plane": 0},
+        "npcIds": [1495]
       }
     ]
   },
   {
     "id": "quest_fremennik_diary_preparation",
     "title": "Prepare the Fremennik Medium diary",
+    "summary": "Open the mine and shipwreck activities needed for Fremennik Medium.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Fremennik_Diary",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 75,
@@ -2039,18 +2569,28 @@
       {
         "type": "DO_QUEST",
         "description": "Olaf's Quest. Help Olaf investigate the underground wreck below the coast.",
-        "quest": "OLAFS_QUEST"
+        "quest": "OLAFS_QUEST",
+        "locationHint": "North-east of Rellekka, Olaf Hradson",
+        "tips": ["The shipwreck passages contain brine rats after the quest."],
+        "worldPoint": {"x": 2722, "y": 3727, "plane": 0},
+        "npcIds": [4488]
       },
       {
         "type": "DO_QUEST",
         "description": "Between a Rock.... Investigate the gold mine with Dondakan and make a gold helmet.",
-        "quest": "BETWEEN_A_ROCK"
+        "quest": "BETWEEN_A_ROCK",
+        "locationHint": "Keldagrim south mine, Dondakan",
+        "tips": ["A gold helmet is required for access to the special gold mine."],
+        "worldPoint": {"x": 2822, "y": 10167, "plane": 0},
+        "npcIds": [4890]
       }
     ]
   },
   {
     "id": "quest_rfd_early_subquests",
     "title": "Open the Recipe for Disaster banquet and rescue three guests",
+    "summary": "Open the banquet and rescue its first group of cursed guests.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 85,
@@ -2091,43 +2631,73 @@
       {
         "type": "DO_QUEST",
         "description": "Goblin Diplomacy. Choose a new armour colour for the Goblin Village generals.",
-        "quest": "GOBLIN_DIPLOMACY"
+        "quest": "GOBLIN_DIPLOMACY",
+        "locationHint": "Goblin Village generals' hut",
+        "tips": ["The village crates contain spare goblin mail for testing dyes."],
+        "worldPoint": {"x": 2958, "y": 3512, "plane": 0},
+        "npcIds": [669]
       },
       {
         "type": "DO_QUEST",
         "description": "Big Chompy Bird Hunting. Use Rantz's ogre bow to hunt a chompy in Feldip Hills.",
-        "quest": "BIG_CHOMPY_BIRD_HUNTING"
+        "quest": "BIG_CHOMPY_BIRD_HUNTING",
+        "locationHint": "Eastern Feldip Hills, Rantz",
+        "tips": ["Keep the ogre bow and arrows for later diary requirements."],
+        "worldPoint": {"x": 2631, "y": 2982, "plane": 0},
+        "npcIds": [1470]
       },
       {
         "type": "DO_QUEST",
         "description": "Murder Mystery. Identify the culprit at Sinclair Mansion.",
-        "quest": "MURDER_MYSTERY"
+        "quest": "MURDER_MYSTERY",
+        "locationHint": "Sinclair Mansion guard, north of Camelot",
+        "tips": ["Search the mansion for physical evidence before naming the culprit."],
+        "worldPoint": {"x": 2741, "y": 3561, "plane": 0},
+        "npcIds": [4218]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – Another Cook's Quest. Bring the Lumbridge cook the banquet ingredients.",
-        "quest": "RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST"
+        "quest": "RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
+        "locationHint": "Lumbridge Castle kitchen, Cook",
+        "tips": ["The fruit blast is combined with ashes for the banquet drink."],
+        "worldPoint": {"x": 3209, "y": 3215, "plane": 0},
+        "npcIds": [4626]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – Mountain Dwarf. Prepare the dwarven guest's favourite rock cake.",
-        "quest": "RECIPE_FOR_DISASTER__MOUNTAIN_DWARF"
+        "quest": "RECIPE_FOR_DISASTER__MOUNTAIN_DWARF",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["The dwarven rock cake must be cooled before the guest can eat it."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – Wartface & Bentnoze. Make a meal for the two goblin generals.",
-        "quest": "RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE"
+        "quest": "RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["The goblin meal requires ingredients prepared in the village kitchen."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – Pirate Pete: Make a fishbowl with 42 Crafting or dismantle one from Rum Deal. Bring it and use the diving equipment to prepare the dish.",
-        "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE"
+        "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["A fishbowl and helmet are required for the underwater portion."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       }
     ]
   },
   {
     "id": "quest_rfd_late_subquests",
     "title": "Rescue the remaining Recipe for Disaster guests",
+    "summary": "Rescue the remaining guests and prepare for the banquet's finale.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Recipe_for_Disaster",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 115,
@@ -2166,43 +2736,73 @@
       {
         "type": "DO_QUEST",
         "description": "RFD – Lumbridge Guide: Identify the ingredients for the guide's cake.",
-        "quest": "RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE"
+        "quest": "RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["Traiborn at the Wizards' Tower helps identify the cake ingredients."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – Evil Dave. Use your grown cat to catch hell-rats and match Dave's stew.",
-        "quest": "RECIPE_FOR_DISASTER__EVIL_DAVE"
+        "quest": "RECIPE_FOR_DISASTER__EVIL_DAVE",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["An adult cat makes collecting coloured spices more convenient."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – Skrach Uglogwee: Hunt the required bird.",
-        "quest": "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE"
+        "quest": "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["The ogre portion leads back to Rantz in the Feldip Hills."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – Sir Amik Varze: Make the brulee.",
-        "quest": "RECIPE_FOR_DISASTER__SIR_AMIK_VARZE"
+        "quest": "RECIPE_FOR_DISASTER__SIR_AMIK_VARZE",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["The brulee recipe combines ingredients from several remote areas."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       },
       {
         "type": "DO_QUEST",
         "description": "RFD – King Awowogei. Prepare the stuffed snake on Ape Atoll.",
-        "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI"
+        "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI",
+        "locationHint": "Lumbridge Castle banquet room entrance",
+        "tips": ["Retain your monkey amulet and greegree for Ape Atoll travel."],
+        "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
+        "objectIds": [12349]
       },
       {
         "type": "DO_QUEST",
         "description": "Alfred Grimhand's Barcrawl. Collect the bar crawl signatures for access to the lighthouse.",
-        "quest": "ALFRED_GRIMHANDS_BARCRAWL"
+        "quest": "ALFRED_GRIMHANDS_BARCRAWL",
+        "locationHint": "Barbarian Outpost, agility course entrance",
+        "tips": ["Keep the barcrawl card until every tavern has signed it."],
+        "worldPoint": {"x": 2544, "y": 3568, "plane": 0},
+        "npcIds": [7285]
       },
       {
         "type": "DO_QUEST",
         "description": "Horror from the Deep. Help at the lighthouse and defeat the dagannoth mother.",
-        "quest": "HORROR_FROM_THE_DEEP"
+        "quest": "HORROR_FROM_THE_DEEP",
+        "locationHint": "Lighthouse north of Barbarian Outpost",
+        "tips": ["Damaged god books become available once the lighthouse is safe."],
+        "worldPoint": {"x": 2507, "y": 3634, "plane": 0},
+        "npcIds": [4425]
       }
     ]
   },
   {
     "id": "quest_asgarnia_quest_points",
     "title": "Finish short quests around Varrock, Lumbridge and Asgarnia",
+    "summary": "Collect quest points through short adventures in the eastern kingdoms.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Quests/List",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 60,
@@ -2221,33 +2821,55 @@
       {
         "type": "DO_QUEST",
         "description": "Sheep Shearer. Spin twenty balls of wool for Fred.",
-        "quest": "SHEEP_SHEARER"
+        "quest": "SHEEP_SHEARER",
+        "locationHint": "Fred's farm north-west of Lumbridge",
+        "tips": ["Spin the required wool balls before handing them to Fred."],
+        "worldPoint": {"x": 3190, "y": 3273, "plane": 0},
+        "npcIds": [732]
       },
       {
         "type": "DO_QUEST",
         "description": "Witch's Potion. Find the ingredients for Hetty's potion in Rimmington.",
-        "quest": "WITCHS_POTION"
+        "quest": "WITCHS_POTION",
+        "locationHint": "Rimmington, Hetty's house",
+        "tips": ["Burnt meat and an onion are among the potion ingredients."],
+        "worldPoint": {"x": 2968, "y": 3205, "plane": 0},
+        "npcIds": [4619]
       },
       {
         "type": "DO_QUEST",
         "description": "The Corsair Curse. Investigate the curse affecting Captain Tock's crew.",
-        "quest": "THE_CORSAIR_CURSE"
+        "quest": "THE_CORSAIR_CURSE",
+        "locationHint": "Road north of Port Sarim, Captain Tock",
+        "tips": ["Completion opens access to the Corsair Cove bank."],
+        "worldPoint": {"x": 3030, "y": 3273, "plane": 0},
+        "npcIds": [7956]
       },
       {
         "type": "DO_QUEST",
         "description": "Misthalin Mystery. Solve the murder at the manor.",
-        "quest": "MISTHALIN_MYSTERY"
+        "quest": "MISTHALIN_MYSTERY",
+        "locationHint": "South-east corner of Lumbridge Swamp",
+        "tips": ["The manor puzzles are self-contained within the quest area."],
+        "worldPoint": {"x": 3237, "y": 3155, "plane": 0},
+        "npcIds": [7623]
       },
       {
         "type": "DO_QUEST",
         "description": "Imp Catcher. Gather four coloured beads for Wizard Mizgog.",
-        "quest": "IMP_CATCHER"
+        "quest": "IMP_CATCHER",
+        "locationHint": "Wizards' Tower top floor, Mizgog",
+        "tips": ["Collect one bead of each colour before approaching the wizard."],
+        "worldPoint": {"x": 3103, "y": 3163, "plane": 2},
+        "npcIds": [7746]
       }
     ]
   },
   {
     "id": "quest_kandarin_quest_points",
     "title": "Finish short quests around Ardougne and Seers' Village",
+    "summary": "Collect extra quest points by completing several short Kandarin quests.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Quests/List",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 60,
@@ -2265,28 +2887,46 @@
       {
         "type": "DO_QUEST",
         "description": "Clock Tower. Return the four missing cogs to Brother Kojo's clock.",
-        "quest": "CLOCK_TOWER"
+        "quest": "CLOCK_TOWER",
+        "locationHint": "Clock Tower south of Ardougne",
+        "tips": ["Each cog belongs on a spindle of its matching colour."],
+        "worldPoint": {"x": 2570, "y": 3245, "plane": 0},
+        "npcIds": [3606]
       },
       {
         "type": "DO_QUEST",
         "description": "Monk's Friend. Recover the blanket and bring water to Brother Omad.",
-        "quest": "MONKS_FRIEND"
+        "quest": "MONKS_FRIEND",
+        "locationHint": "Monastery south of East Ardougne",
+        "tips": ["Bring a jug of water to help with the monastery's celebration."],
+        "worldPoint": {"x": 2607, "y": 3211, "plane": 0},
+        "npcIds": [4244]
       },
       {
         "type": "DO_QUEST",
         "description": "Observatory Quest. Repair the telescope and observe a constellation.",
-        "quest": "OBSERVATORY_QUEST"
+        "quest": "OBSERVATORY_QUEST",
+        "locationHint": "Observatory north of Castle Wars",
+        "tips": ["A plank, molten glass and bronze bar are used in the repair."],
+        "worldPoint": {"x": 2442, "y": 3186, "plane": 0},
+        "npcIds": [5366]
       },
       {
         "type": "DO_QUEST",
         "description": "Tribal Totem. Help Kangai Mau retrieve the totem in Ardougne.",
-        "quest": "TRIBAL_TOTEM"
+        "quest": "TRIBAL_TOTEM",
+        "locationHint": "Brimhaven food shop, Kangai Mau",
+        "tips": ["The Ardougne parcel depot is central to retrieving the totem."],
+        "worldPoint": {"x": 2794, "y": 3182, "plane": 0},
+        "npcIds": [5316]
       }
     ]
   },
   {
     "id": "suggest_tears_of_guthix",
     "title": "Open the weekly Tears of Guthix cave",
+    "summary": "Unlock a weekly experience activity that rewards your lowest skill.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Tears_of_Guthix",
     "category": "QUEST",
     "tags": ["QUICK_WIN", "ACTIVE"],
     "estimatedMinutes": 20,
@@ -2305,13 +2945,19 @@
       {
         "type": "DO_QUEST",
         "description": "Bring a light source and tell Juna a story to unlock the weekly experience reward.",
-        "quest": "TEARS_OF_GUTHIX"
+        "quest": "TEARS_OF_GUTHIX",
+        "locationHint": "Lumbridge Swamp caves, Juna's cavern",
+        "tips": ["A lit sapphire lantern is required to cross the cavern gap."],
+        "worldPoint": {"x": 3252, "y": 9517, "plane": 2},
+        "objectIds": [3193]
       }
     ]
   },
   {
     "id": "suggest_barbarian_training",
     "title": "Learn Otto's barbarian skills",
+    "summary": "Learn additional fishing, farming, smithing and firemaking techniques.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Barbarian_Training",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 70,
@@ -2335,7 +2981,11 @@
       {
         "type": "DO_QUEST",
         "description": "Barbarian Training. Work through Otto's lessons to unlock extra fishing, firemaking, smithing and farming methods.",
-        "quest": "BARBARIAN_TRAINING"
+        "quest": "BARBARIAN_TRAINING",
+        "locationHint": "Otto's Grotto north-west of Baxtorian Falls",
+        "tips": ["Otto offers several training branches with distinct prerequisites."],
+        "worldPoint": {"x": 2500, "y": 3488, "plane": 0},
+        "npcIds": [2914]
       }
     ]
   }
