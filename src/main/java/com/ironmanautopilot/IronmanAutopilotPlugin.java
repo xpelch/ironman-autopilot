@@ -15,6 +15,14 @@ import com.ironmanautopilot.overlay.ShortestPathBridge;
 import com.ironmanautopilot.overlay.StepHudOverlay;
 import com.ironmanautopilot.overlay.WorldMapPinController;
 import com.ironmanautopilot.overlay.WorldStepOverlay;
+import com.ironmanautopilot.overlay.bank.AutopilotBankTabController;
+import com.ironmanautopilot.overlay.bank.BankTabSummaryOverlay;
+import com.ironmanautopilot.overlay.highlight.ActionItemHighlightOverlay;
+import com.ironmanautopilot.overlay.highlight.DialogChoiceHighlightOverlay;
+import com.ironmanautopilot.overlay.highlight.SpellbookHighlightOverlay;
+import com.ironmanautopilot.overlay.navigation.MinimapGuidanceOverlay;
+import com.ironmanautopilot.overlay.navigation.ScenePathfinder;
+import com.ironmanautopilot.overlay.navigation.WorldMapLineOverlay;
 import com.ironmanautopilot.state.AccountStateTracker;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.BankCacheStore;
@@ -40,13 +48,18 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.events.GroundObjectDespawned;
 import net.runelite.api.events.GroundObjectSpawned;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.NpcChanged;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.NpcSpawned;
+import net.runelite.api.events.ScriptCallbackEvent;
+import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WallObjectDespawned;
 import net.runelite.api.events.WallObjectSpawned;
+import net.runelite.api.events.WidgetClosed;
+import net.runelite.api.events.WidgetLoaded;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
@@ -58,10 +71,12 @@ import net.runelite.client.game.SkillIconManager;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.bank.BankSearch;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.outline.ModelOutlineRenderer;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 import net.runelite.client.util.LinkBrowser;
 
@@ -86,6 +101,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     @Inject private SkillIconManager skillIconManager;
     @Inject private SpriteManager spriteManager;
     @Inject private OverlayManager overlayManager;
+    @Inject private ModelOutlineRenderer modelOutlineRenderer;
+    @Inject private BankSearch bankSearch;
     @Inject private WorldMapPointManager worldMapPointManager;
     @Inject private ConfigManager configManager;
     @Inject private EventBus eventBus;
@@ -102,9 +119,21 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         overlays =
                 List.of(
-                        new WorldStepOverlay(client, session, started.targets),
+                        new WorldStepOverlay(
+                                client,
+                                config,
+                                session,
+                                started.targets,
+                                modelOutlineRenderer,
+                                started.pathfinder),
                         new BankItemOverlay(session),
-                        new StepHudOverlay(config, session));
+                        new StepHudOverlay(config, session),
+                        new MinimapGuidanceOverlay(client, config, session, started.pathfinder),
+                        new WorldMapLineOverlay(client, config, session),
+                        new BankTabSummaryOverlay(client, started.bankTabController),
+                        new ActionItemHighlightOverlay(client, config, session),
+                        new SpellbookHighlightOverlay(client, config, session),
+                        new DialogChoiceHighlightOverlay(client, config, session));
         runtime = started;
         session.addListener(started.guidanceListener);
         overlays.forEach(overlayManager::add);
@@ -141,8 +170,10 @@ public final class IronmanAutopilotPlugin extends Plugin {
             clientThread.invoke(
                     () -> {
                         stopped.targets.clear();
+                        stopped.pathfinder.clear();
                         stopped.hintArrow.clear();
                         stopped.worldMapPin.clear();
+                        stopped.bankTabController.shutDown();
                         stopped.session.shutDown();
                     });
         }
@@ -179,14 +210,17 @@ public final class IronmanAutopilotPlugin extends Plugin {
                 break;
             case LOADING:
                 active.targets.onRegionLoading();
+                active.pathfinder.clear();
                 active.hintArrow.clear();
                 break;
             case LOGIN_SCREEN:
             case HOPPING:
                 active.targets.clear();
+                active.pathfinder.clear();
                 active.session.onLoggedOut();
                 active.hintArrow.clear();
                 active.worldMapPin.clear();
+                active.bankTabController.shutDown();
                 break;
             default:
                 break;
@@ -200,6 +234,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
         if (active != null) {
             active.session.onGameTick();
             active.syncHintArrow();
+            active.bankTabController.onGameTick();
         }
     }
 
@@ -255,6 +290,14 @@ public final class IronmanAutopilotPlugin extends Plugin {
                 break;
             case IronmanAutopilotConfig.KEY_SHOW_WORLD_MAP_PIN:
                 dispatch(active, session -> active.syncWorldMapPin());
+                break;
+            case IronmanAutopilotConfig.KEY_SHOW_BANK_FILTER_TAB:
+                dispatch(active, session -> active.bankTabController.onStateChanged());
+                break;
+            case IronmanAutopilotConfig.KEY_SHOW_BUILT_IN_PATH:
+                if (!config.showBuiltInPath()) {
+                    dispatch(active, session -> active.pathfinder.clear());
+                }
                 break;
             default:
                 break;
@@ -378,6 +421,51 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         if (active != null && active.targets.onTileObjectDespawned(event.getGroundObject())) {
             active.syncHintArrow();
+        }
+    }
+
+    @Subscribe
+    public void onWidgetLoaded(WidgetLoaded event) {
+        ActiveRuntime active = runtime;
+
+        if (active != null) {
+            active.bankTabController.onWidgetLoaded(event);
+        }
+    }
+
+    @Subscribe
+    public void onWidgetClosed(WidgetClosed event) {
+        ActiveRuntime active = runtime;
+
+        if (active != null) {
+            active.bankTabController.onWidgetClosed(event);
+        }
+    }
+
+    @Subscribe
+    public void onMenuOptionClicked(MenuOptionClicked event) {
+        ActiveRuntime active = runtime;
+
+        if (active != null) {
+            active.bankTabController.onMenuOptionClicked(event);
+        }
+    }
+
+    @Subscribe
+    public void onScriptCallbackEvent(ScriptCallbackEvent event) {
+        ActiveRuntime active = runtime;
+
+        if (active != null) {
+            active.bankTabController.onScriptCallbackEvent(event);
+        }
+    }
+
+    @Subscribe
+    public void onScriptPostFired(ScriptPostFired event) {
+        ActiveRuntime active = runtime;
+
+        if (active != null) {
+            active.bankTabController.onScriptPostFired(event);
         }
     }
 
@@ -544,9 +632,11 @@ public final class IronmanAutopilotPlugin extends Plugin {
         private final AccountStateTracker tracker;
         private final AutopilotSession session;
         private final SceneTargetTracker targets;
+        private final ScenePathfinder pathfinder;
         private final UiSpriteProvider sprites;
         private final HintArrowController hintArrow;
         private final WorldMapPinController worldMapPin;
+        private final AutopilotBankTabController bankTabController;
         private final Consumer<SessionViewSnapshot> guidanceListener;
         private final Consumer<SessionViewSnapshot> panelListener =
             snapshot -> withSidebar(this, panel -> panel.updateState(snapshot));
@@ -560,12 +650,17 @@ public final class IronmanAutopilotPlugin extends Plugin {
             this.tracker = tracker;
             this.session = session;
             targets = new SceneTargetTracker(catalog);
+            pathfinder = new ScenePathfinder();
             sprites = new RuneLiteUiSpriteProvider(itemManager, skillIconManager, spriteManager);
             hintArrow = new HintArrowController(client, targets);
             worldMapPin = new WorldMapPinController(worldMapPointManager, sprites.getPluginIcon());
+            bankTabController =
+                    new AutopilotBankTabController(
+                            client, clientThread, itemManager, bankSearch, config, session);
             guidanceListener = snapshot -> {
                 syncHintArrow();
                 syncWorldMapPin();
+                bankTabController.onStateChanged();
             };
         }
 

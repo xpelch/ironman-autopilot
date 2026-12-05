@@ -4,6 +4,7 @@ import static com.ironmanautopilot.IronmanAutopilotConfig.CONFIG_GROUP;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_INCLUDE_ALMOST_READY;
+import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_BANK_FILTER_TAB;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_HINT_ARROW;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_WORLD_MAP_PIN;
 import static com.ironmanautopilot.TestFixtures.route;
@@ -55,6 +56,13 @@ import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.overlay.BankItemOverlay;
 import com.ironmanautopilot.overlay.StepHudOverlay;
 import com.ironmanautopilot.overlay.WorldStepOverlay;
+import com.ironmanautopilot.overlay.bank.AutopilotBankTabController;
+import com.ironmanautopilot.overlay.bank.BankTabSummaryOverlay;
+import com.ironmanautopilot.overlay.highlight.ActionItemHighlightOverlay;
+import com.ironmanautopilot.overlay.highlight.DialogChoiceHighlightOverlay;
+import com.ironmanautopilot.overlay.highlight.SpellbookHighlightOverlay;
+import com.ironmanautopilot.overlay.navigation.MinimapGuidanceOverlay;
+import com.ironmanautopilot.overlay.navigation.WorldMapLineOverlay;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.SessionViewSnapshot;
@@ -78,6 +86,7 @@ import javax.swing.AbstractButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
+import net.runelite.api.Actor;
 import net.runelite.api.Client;
 import net.runelite.api.Constants;
 import net.runelite.api.GameState;
@@ -100,6 +109,7 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.NpcChanged;
 import net.runelite.api.events.GameObjectSpawned;
@@ -111,12 +121,17 @@ import net.runelite.api.events.DecorativeObjectDespawned;
 import net.runelite.api.events.GroundObjectSpawned;
 import net.runelite.api.events.GroundObjectDespawned;
 import net.runelite.api.events.NpcSpawned;
+import net.runelite.api.events.ScriptCallbackEvent;
 import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.events.WidgetClosed;
+import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
+import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetItem;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
@@ -130,10 +145,12 @@ import net.runelite.client.game.SkillIconManager;
 import net.runelite.client.game.SpriteManager;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
+import net.runelite.client.plugins.bank.BankSearch;
 import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.outline.ModelOutlineRenderer;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPoint;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 import net.runelite.client.util.AsyncBufferedImage;
@@ -173,14 +190,25 @@ final class IronmanAutopilotPluginLifecycleTest {
     private final List<Overlay> registered = new ArrayList<>();
     private final List<Overlay> removed = new ArrayList<>();
     private final List<WorldMapPoint> mapPins = new ArrayList<>();
+    private final List<Shape> outlinedShapes = new ArrayList<>();
+    private final BankSearch bankSearch = mock(BankSearch.class);
     private final ShortestPathPeer shortestPath = new ShortestPathPeer(eventBus, clientThread);
 
     IronmanAutopilotPluginLifecycleTest() {
         OverlayManager overlayManager = mock(OverlayManager.class);
+        ModelOutlineRenderer modelOutlineRenderer = mock(ModelOutlineRenderer.class);
+        doAnswer(call -> {
+            Actor actor = call.getArgument(0);
+            if (actor != null && actor.getConvexHull() != null) {
+                outlinedShapes.add(actor.getConvexHull());
+            }
+            return null;
+        }).when(modelOutlineRenderer).drawOutline(any(Actor.class), anyInt(), any(), anyInt());
         WorldMapPointManager mapManager = mock(WorldMapPointManager.class);
         doAnswer(call -> mapPins.add(call.getArgument(0))).when(mapManager).add(any());
         doAnswer(call -> mapPins.removeIf(call.getArgument(0))).when(mapManager).removeIf(any());
         ItemManager items = mock(ItemManager.class);
+        when(items.canonicalize(anyInt())).thenAnswer(call -> call.getArgument(0));
         when(items.getImage(anyInt(), anyInt(), anyBoolean()))
             .thenAnswer(call -> new AsyncBufferedImage(clientThread, 36, 32, BufferedImage.TYPE_INT_ARGB));
         when(overlayManager.add(any(Overlay.class))).thenAnswer(call -> registered.add(call.getArgument(0)));
@@ -206,6 +234,8 @@ final class IronmanAutopilotPluginLifecycleTest {
             binder.bind(EventBus.class).toInstance(eventBus);
             binder.bind(Gson.class).toInstance(new GsonBuilder().create());
             binder.bind(OverlayManager.class).toInstance(overlayManager);
+            binder.bind(ModelOutlineRenderer.class).toInstance(modelOutlineRenderer);
+            binder.bind(BankSearch.class).toInstance(bankSearch);
             binder.bind(WorldMapPointManager.class).toInstance(mapManager);
             binder.bind(ConfigManager.class).toInstance(configManager);
             binder.bind(ClientToolbar.class).toInstance(toolbar);
@@ -255,7 +285,7 @@ final class IronmanAutopilotPluginLifecycleTest {
         eventBus.post(new VarbitChanged());
         tick();
         clientThread.drain();
-        WorldPoint nextPoint = new WorldPoint(3200, 3200, 0);
+        WorldPoint nextPoint = new WorldPoint(CLOAK_DESTINATION.getX() + 5, CLOAK_DESTINATION.getY() + 5, 0);
         assertFalse(snapshot().isGuidanceYieldedToQuestHelper());
         assertEquals(nextPoint, client.hintPoint);
         assertEquals(nextPoint, mapPins.get(0).getWorldPoint());
@@ -265,7 +295,7 @@ final class IronmanAutopilotPluginLifecycleTest {
     private NPC startQuestGuidance() {
         String taskId = "quest-start";
         WorldLocation questStart = new WorldLocation(CLOAK_DESTINATION.getX(), CLOAK_DESTINATION.getY(), 0);
-        WorldLocation nextDestination = new WorldLocation(3200, 3200, 0);
+        WorldLocation nextDestination = new WorldLocation(CLOAK_DESTINATION.getX() + 5, CLOAK_DESTINATION.getY() + 5, 0);
         TaskDefinition questTask = task(taskId).steps(List.of(
             StepDefinition.builder(StepType.DO_QUEST, "Start the quest")
                 .quest(Quest.WATERFALL_QUEST).worldPoint(questStart)
@@ -333,7 +363,7 @@ final class IronmanAutopilotPluginLifecycleTest {
         eventBus.post(new VarbitChanged());
         tick();
         clientThread.drain();
-        WorldPoint nextPoint = new WorldPoint(3200, 3200, 0);
+        WorldPoint nextPoint = new WorldPoint(CLOAK_DESTINATION.getX() + 5, CLOAK_DESTINATION.getY() + 5, 0);
         changeGameState(GameState.LOGIN_SCREEN);
         clientThread.drain();
         assertNull(client.hintPoint);
@@ -355,6 +385,86 @@ final class IronmanAutopilotPluginLifecycleTest {
         assertNull(client.hintPoint);
         assertTrue(mapPins.isEmpty());
         assertNull(shortestPath.target);
+    }
+
+    @Test
+    void v3Lifecycle_startUpAndShutDown_registersAndRemovesAllNineOverlays() {
+        startAtCloakClaim();
+        assertEquals(9, registered.size());
+        assertTrue(registered.stream().anyMatch(WorldStepOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(BankItemOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(StepHudOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(MinimapGuidanceOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(WorldMapLineOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(BankTabSummaryOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(ActionItemHighlightOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(SpellbookHighlightOverlay.class::isInstance));
+        assertTrue(registered.stream().anyMatch(DialogChoiceHighlightOverlay.class::isInstance));
+
+        stop();
+        assertEquals(registered, removed);
+    }
+
+    @Test
+    void v3Lifecycle_offSceneDestination_clearsNativeHintArrowWhileKeepingMapPin() {
+        WorldLocation offSceneLocation = new WorldLocation(3200, 3200, 0);
+        TaskDefinition distantTask = task("distant").steps(List.of(
+            StepDefinition.builder(StepType.GO_TO, "Travel to Lumbridge")
+                .worldPoint(offSceneLocation)
+                .build())).build();
+        client.gameState = GameState.LOGGED_IN;
+        start(GuideCatalog.of(List.of(distantTask), List.of(route(TEST_ROUTE_ID, distantTask.getId()))));
+        clientThread.drain();
+
+        assertNull(client.hintNpc);
+        assertNull(client.hintPoint);
+        assertEquals(new WorldPoint(3200, 3200, 0), mapPins.get(0).getWorldPoint());
+        assertEquals(new WorldPoint(3200, 3200, 0), shortestPath.target);
+    }
+
+    @Test
+    void v3Lifecycle_bankTabEventsAndConfigToggle_wireFilterAndCleanUpOnShutdown() {
+        startAtCloakClaim();
+        Widget bankUniverse = mock(Widget.class);
+        Widget tabBackground = mock(Widget.class);
+        Widget tabIcon = mock(Widget.class);
+        when(bankUniverse.createChild(anyInt())).thenReturn(tabBackground, tabIcon);
+        when(client.mockClient.getWidget(InterfaceID.Bankmain.UNIVERSE)).thenReturn(bankUniverse);
+
+        WidgetLoaded bankLoaded = new WidgetLoaded();
+        bankLoaded.setGroupId(InterfaceID.BANKMAIN);
+        eventBus.post(bankLoaded);
+
+        MenuOptionClicked toggleClick = mock(MenuOptionClicked.class);
+        when(toggleClick.getWidget()).thenReturn(tabIcon);
+        when(toggleClick.getMenuOption()).thenReturn(AutopilotBankTabController.ACTION_VIEW_TAB);
+        eventBus.post(toggleClick);
+        clientThread.drain();
+        verify(bankSearch).layoutBank();
+
+        int[] filterStack = new int[] {1, ItemID.COINS};
+        when(client.mockClient.getIntStack()).thenReturn(filterStack);
+        when(client.mockClient.getIntStackSize()).thenReturn(2);
+        ScriptCallbackEvent filterMatch = new ScriptCallbackEvent();
+        filterMatch.setEventName(AutopilotBankTabController.BANK_SEARCH_FILTER_CALLBACK);
+        eventBus.post(filterMatch);
+        assertEquals(1, filterStack[0]);
+
+        filterStack[0] = 1;
+        filterStack[1] = ItemID.BONES;
+        eventBus.post(filterMatch);
+        assertEquals(0, filterStack[0]);
+
+        config.bankFilterTab = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_BANK_FILTER_TAB);
+        clientThread.drain();
+        verify(tabBackground).setHidden(true);
+        verify(tabIcon).setHidden(true);
+
+        WidgetClosed bankClosed = new WidgetClosed(InterfaceID.BANKMAIN, 0, true);
+        eventBus.post(bankClosed);
+        stop();
+        clientThread.drain();
     }
 
     @Test
@@ -439,10 +549,7 @@ final class IronmanAutopilotPluginLifecycleTest {
         assertEquals(CLOAK_DESTINATION, shortestPath.target);
         assertEquals(1, mapPins.size());
         SwingUtilities.invokeAndWait(() -> assertNotNull(button(latestPanel(), "Pause")));
-        try (RecordingGraphics graphics = new RecordingGraphics()) {
-            registered.get(registered.size() - 3).render(graphics.graphics());
-            assertEquals(List.of(client.hull), graphics.outlines());
-        }
+        assertEquals(List.of(client.hull), worldOutlines());
     }
 
     private void assertBankHighlight(boolean visible) {
@@ -958,7 +1065,16 @@ final class IronmanAutopilotPluginLifecycleTest {
     void shutDown_activePlugin_removesAllOverlaysAndClearsSessionSceneAndPath() {
         startAtCloakClaim();
         AutopilotSession session = session();
-        assertEquals(List.of(WorldStepOverlay.class, BankItemOverlay.class, StepHudOverlay.class),
+        assertEquals(List.of(
+                WorldStepOverlay.class,
+                BankItemOverlay.class,
+                StepHudOverlay.class,
+                MinimapGuidanceOverlay.class,
+                WorldMapLineOverlay.class,
+                BankTabSummaryOverlay.class,
+                ActionItemHighlightOverlay.class,
+                SpellbookHighlightOverlay.class,
+                DialogChoiceHighlightOverlay.class),
             registered.stream().map(Object::getClass).collect(Collectors.toList()));
         assertEquals(List.of(client.hull), worldOutlines());
         assertEquals(CLOAK_DESTINATION, shortestPath.target);
@@ -1363,9 +1479,17 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     private List<Shape> worldOutlines() {
+        outlinedShapes.clear();
+        WorldStepOverlay worldOverlay = registered.stream()
+            .filter(WorldStepOverlay.class::isInstance)
+            .map(WorldStepOverlay.class::cast)
+            .reduce((first, second) -> second)
+            .orElseThrow();
         try (RecordingGraphics graphics = new RecordingGraphics()) {
-            registered.get(0).render(graphics.graphics());
-            return graphics.outlines();
+            worldOverlay.render(graphics.graphics());
+            List<Shape> combined = new ArrayList<>(outlinedShapes);
+            combined.addAll(graphics.outlines());
+            return combined;
         }
     }
 
@@ -1379,6 +1503,7 @@ final class IronmanAutopilotPluginLifecycleTest {
         private boolean almostReady = DEFAULT_INCLUDE_ALMOST_READY;
         private boolean hintArrow = true;
         private boolean worldMapPin = true;
+        private boolean bankFilterTab = true;
 
         @Override
         public String activeRouteId() {
@@ -1403,6 +1528,11 @@ final class IronmanAutopilotPluginLifecycleTest {
         @Override
         public boolean showWorldMapPin() {
             return worldMapPin;
+        }
+
+        @Override
+        public boolean showBankFilterTab() {
+            return bankFilterTab;
         }
     }
 
@@ -1522,8 +1652,8 @@ final class IronmanAutopilotPluginLifecycleTest {
 
         private WorldView worldWithTwoPints() {
             WorldView world = mock(WorldView.class);
-            when(world.getBaseX()).thenReturn(NPC_LOCATION.getX());
-            when(world.getBaseY()).thenReturn(NPC_LOCATION.getY());
+            when(world.getBaseX()).thenReturn(CLOAK_DESTINATION.getX() - 10);
+            when(world.getBaseY()).thenReturn(CLOAK_DESTINATION.getY() - 10);
             when(world.getSizeX()).thenReturn(Constants.SCENE_SIZE);
             when(world.getSizeY()).thenReturn(Constants.SCENE_SIZE);
             Scene emptyScene = scene(new Tile[0][][]);
