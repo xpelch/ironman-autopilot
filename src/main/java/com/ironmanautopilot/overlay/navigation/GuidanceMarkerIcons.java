@@ -51,10 +51,14 @@ public final class GuidanceMarkerIcons {
     }
 
     public static BufferedImage createWorldMapPinIcon() {
-        BufferedImage star = createTargetStarIcon();
+        return createWorldMapPinIcon(createTargetStarIcon());
+    }
+
+    public static BufferedImage createWorldMapPinIcon(BufferedImage innerIcon) {
+        BufferedImage icon = innerIcon == null ? createTargetStarIcon() : innerIcon;
         BufferedImage pinFrame = loadCluePinFrame();
         if (pinFrame == null) {
-            return star;
+            return icon;
         }
 
         BufferedImage composed = new BufferedImage(
@@ -63,10 +67,16 @@ public final class GuidanceMarkerIcons {
         try {
             graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
             graphics.drawImage(pinFrame, 0, 0, null);
-            int insetSize = Math.max(12, Math.min(pinFrame.getWidth() - 6, pinFrame.getHeight() - 10));
-            int drawX = (pinFrame.getWidth() - insetSize) / 2;
-            int drawY = Math.max(2, (pinFrame.getHeight() - 6 - insetSize) / 2);
-            graphics.drawImage(star, drawX, drawY, insetSize, insetSize, null);
+            int maxWidth = Math.max(12, pinFrame.getWidth() - 6);
+            int maxHeight = Math.max(12, pinFrame.getHeight() - 10);
+            double scale = Math.min(
+                (double) maxWidth / Math.max(1, icon.getWidth()),
+                (double) maxHeight / Math.max(1, icon.getHeight()));
+            int drawWidth = Math.max(1, (int) Math.round(icon.getWidth() * scale));
+            int drawHeight = Math.max(1, (int) Math.round(icon.getHeight() * scale));
+            int drawX = (pinFrame.getWidth() - drawWidth) / 2;
+            int drawY = Math.max(2, (pinFrame.getHeight() - 6 - drawHeight) / 2);
+            graphics.drawImage(icon, drawX, drawY, drawWidth, drawHeight, null);
         } finally {
             graphics.dispose();
         }

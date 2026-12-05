@@ -62,6 +62,7 @@ import net.runelite.api.events.WallObjectDespawned;
 import net.runelite.api.events.WallObjectSpawned;
 import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.events.WidgetLoaded;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.eventbus.EventBus;
@@ -80,6 +81,7 @@ import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
 import net.runelite.client.ui.overlay.outline.ModelOutlineRenderer;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
+import net.runelite.client.util.AsyncBufferedImage;
 import net.runelite.client.util.LinkBrowser;
 
 import java.time.Clock;
@@ -130,8 +132,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
                                 started.pathfinder),
                         new BankItemOverlay(session),
                         new StepHudOverlay(client, config, session),
-                        new MinimapGuidanceOverlay(client, config, session, started.pathfinder),
-                        new WorldMapLineOverlay(client, config, session),
+                        new MinimapGuidanceOverlay(client, config, session, started.pathfinder, spriteManager),
+                        new WorldMapLineOverlay(client, config, session, started.pathfinder),
                         new BankTabSummaryOverlay(client, started.bankTabController),
                         new ActionItemHighlightOverlay(client, config, session),
                         new SpellbookHighlightOverlay(client, config, session),
@@ -147,6 +149,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
                         return;
                     }
 
+                    started.loadWorldMapHelmIcon();
                     session.configure(config.activeRouteId(), config.enableShortestPathInterop());
                     if (client.getGameState() == GameState.LOGGED_IN) {
                         session.onLoggedIn();
@@ -686,6 +689,23 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         private void syncWorldMapPin() {
             worldMapPin.sync(session.getViewSnapshot(), config.showWorldMapPin() && !session.isGuidancePaused());
+        }
+
+        private void loadWorldMapHelmIcon() {
+            AsyncBufferedImage ironmanHelm = itemManager.getImage(ItemID.IRONMAN_HELM);
+            if (ironmanHelm == null) {
+                return;
+            }
+            ironmanHelm.onLoaded(
+                    () ->
+                            clientThread.invokeLater(
+                                    () -> {
+                                        if (runtime == this) {
+                                            worldMapPin.updateIcons(
+                                                    GuidanceMarkerIcons.createWorldMapPinIcon(ironmanHelm),
+                                                    ironmanHelm);
+                                        }
+                                    }));
         }
     }
 }

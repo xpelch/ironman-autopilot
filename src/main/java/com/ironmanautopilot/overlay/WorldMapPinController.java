@@ -14,9 +14,9 @@ public final class WorldMapPinController {
     private static final String PIN_NAME = "Ironman Autopilot";
 
     private final WorldMapPointManager manager;
-    private final BufferedImage icon;
-    private final BufferedImage edgeSnapIcon;
-    private final Point imagePoint;
+    private BufferedImage icon;
+    private BufferedImage edgeSnapIcon;
+    private Point imagePoint;
     private WorldMapPoint ownedPin;
 
     public WorldMapPinController(WorldMapPointManager manager, BufferedImage icon) {
@@ -43,6 +43,21 @@ public final class WorldMapPinController {
         this.icon = Objects.requireNonNull(icon, "icon");
         this.edgeSnapIcon = Objects.requireNonNull(edgeSnapIcon, "edgeSnapIcon");
         this.imagePoint = imagePoint;
+    }
+
+    public void updateIcons(BufferedImage newPinIcon, BufferedImage newEdgeSnapIcon) {
+        this.icon = Objects.requireNonNull(newPinIcon, "newPinIcon");
+        this.edgeSnapIcon = Objects.requireNonNull(newEdgeSnapIcon, "newEdgeSnapIcon");
+        this.imagePoint = new Point(newPinIcon.getWidth() / 2, newPinIcon.getHeight());
+        if (ownedPin != null) {
+            if (ownedPin.isCurrentlyEdgeSnapped()) {
+                ownedPin.setImage(edgeSnapIcon);
+                ownedPin.setImagePoint(null);
+            } else {
+                ownedPin.setImage(icon);
+                ownedPin.setImagePoint(imagePoint);
+            }
+        }
     }
 
     public void sync(SessionViewSnapshot view, boolean enabled) {

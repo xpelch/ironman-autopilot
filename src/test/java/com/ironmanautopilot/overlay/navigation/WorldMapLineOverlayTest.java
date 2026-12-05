@@ -32,7 +32,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
 import java.lang.reflect.Proxy;
 import java.time.Clock;
 import java.time.Instant;
@@ -42,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.runelite.api.Client;
+import net.runelite.api.CollisionData;
 import net.runelite.api.Constants;
 import net.runelite.api.Player;
 import net.runelite.api.Point;
@@ -67,7 +68,7 @@ final class WorldMapLineOverlayTest {
     private static final WorldLocation UNDERGROUND_TARGET = new WorldLocation(3734, 10271, 0);
 
     @Test
-    void render_openWorldMapOnSurface_drawsDashedRouteLineAndDestinationRingAndRestoresGraphicsState() {
+    void render_openWorldMapOnSurfaceInScene_drawsWalkablePathPolylineAndDestinationRingAndRestoresGraphicsState() {
         SessionHarness harness = new SessionHarness(goToTask(SURFACE_TARGET))
             .playerLocation(SURFACE_PLAYER_LOCATION);
         harness.startAndSync();
@@ -77,8 +78,9 @@ final class WorldMapLineOverlayTest {
             fakePlayer(SURFACE_PLAYER_POINT),
             fakeMapWidget(MAP_BOUNDS, false),
             fakeWorldMap(MAP_CENTER, 4.0f, surfaceData));
-        // Confirm world map route line follows showWorldMapPin even when showMinimapGuidance is false.
-        WorldMapLineOverlay overlay = new WorldMapLineOverlay(client, config(true, false), harness.session);
+        // Confirm world map route follows showWorldMapPin even when showMinimapGuidance is false.
+        WorldMapLineOverlay overlay = new WorldMapLineOverlay(
+            client, config(true, false), harness.session, new ScenePathfinder());
 
         try (RecordingGraphics recording = new RecordingGraphics()) {
             Graphics2D graphics = recording.graphics();
@@ -92,9 +94,9 @@ final class WorldMapLineOverlayTest {
 
             assertNull(overlay.render(graphics));
 
-            long lineDraws = recording.outlines().stream().filter(Line2D.class::isInstance).count();
+            long pathDraws = recording.outlines().stream().filter(Path2D.class::isInstance).count();
             long ringDraws = recording.outlines().stream().filter(Ellipse2D.class::isInstance).count();
-            assertEquals(2, lineDraws);
+            assertEquals(2, pathDraws);
             assertEquals(2, ringDraws);
             assertEquals(initialClip, graphics.getClipBounds());
             assertSame(initialStroke, graphics.getStroke());
@@ -102,6 +104,28 @@ final class WorldMapLineOverlayTest {
             assertEquals(
                 RenderingHints.VALUE_ANTIALIAS_OFF,
                 graphics.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
+        }
+    }
+
+    @Test
+    void render_offSceneTarget_drawsNoCrowFliesLine() {
+        WorldLocation distantTarget = new WorldLocation(2830, 3340, 0);
+        SessionHarness harness = new SessionHarness(goToTask(distantTarget))
+            .playerLocation(SURFACE_PLAYER_LOCATION);
+        harness.startAndSync();
+        WorldMapData surfaceData = (worldX, worldY) -> true;
+        Client client = fakeClient(
+            fakeWorldView(3150, 3150, 0),
+            fakePlayer(SURFACE_PLAYER_POINT),
+            fakeMapWidget(MAP_BOUNDS, false),
+            fakeWorldMap(MAP_CENTER, 4.0f, surfaceData));
+        WorldMapLineOverlay overlay = new WorldMapLineOverlay(
+            client, config(true, true), harness.session, new ScenePathfinder());
+
+        try (RecordingGraphics recording = new RecordingGraphics()) {
+            assertNull(overlay.render(recording.graphics()));
+            assertTrue(recording.outlines().isEmpty());
+            assertTrue(recording.fills().isEmpty());
         }
     }
 
@@ -238,6 +262,12 @@ final class WorldMapLineOverlayTest {
     }
 
     private static WorldView fakeWorldView(int baseX, int baseY, int plane) {
+        int[][] emptyFlags = new int[Constants.SCENE_SIZE][Constants.SCENE_SIZE];
+        CollisionData collisionData = (CollisionData) Proxy.newProxyInstance(
+            CollisionData.class.getClassLoader(),
+            new Class<?>[] {CollisionData.class},
+            (proxy, method, args) -> "getFlags".equals(method.getName()) ? emptyFlags : defaultValue(method.getReturnType()));
+        CollisionData[] maps = new CollisionData[] {collisionData, collisionData, collisionData, collisionData};
         return (WorldView) Proxy.newProxyInstance(
             WorldView.class.getClassLoader(),
             new Class<?>[] {WorldView.class},
@@ -256,6 +286,8 @@ final class WorldMapLineOverlayTest {
                     case "getSizeX":
                     case "getSizeY":
                         return Constants.SCENE_SIZE;
+                    case "getCollisionMaps":
+                        return maps;
                     default:
                         return defaultValue(method.getReturnType());
                 }

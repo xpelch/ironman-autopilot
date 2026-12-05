@@ -17,11 +17,13 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
-import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
+import java.util.List;
 import java.util.Objects;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
 import net.runelite.api.Point;
+import net.runelite.api.WorldView;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
@@ -32,16 +34,15 @@ import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
 
 public final class WorldMapLineOverlay extends Overlay {
-    private static final float[] ROUTE_DASH_PATTERN = {8.0f, 6.0f};
-    private static final Color ROUTE_GLOW_COLOR = new Color(93, 220, 255, 85);
-    private static final Color ROUTE_CORE_COLOR = new Color(140, 238, 255, 235);
+    private static final Color ROUTE_GLOW_COLOR = new Color(0, 217, 255, 90);
+    private static final Color ROUTE_CORE_COLOR = new Color(112, 238, 255, 235);
     private static final Color DESTINATION_GLOW_COLOR = new Color(98, 234, 157, 110);
     private static final Color DESTINATION_RING_COLOR = new Color(98, 234, 157, 240);
 
-    private static final Stroke ROUTE_GLOW_STROKE = new BasicStroke(
-        5.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, ROUTE_DASH_PATTERN, 0.0f);
-    private static final Stroke ROUTE_CORE_STROKE = new BasicStroke(
-        2.25f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10.0f, ROUTE_DASH_PATTERN, 0.0f);
+    private static final Stroke ROUTE_GLOW_STROKE =
+        new BasicStroke(5.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    private static final Stroke ROUTE_CORE_STROKE =
+        new BasicStroke(2.25f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
     private static final Stroke RING_GLOW_STROKE = new BasicStroke(4.5f);
     private static final Stroke RING_CORE_STROKE = new BasicStroke(2.0f);
     private static final double DESTINATION_RING_RADIUS_PIXELS = 7.0;
@@ -49,15 +50,25 @@ public final class WorldMapLineOverlay extends Overlay {
     private final Client client;
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
+    private final ScenePathfinder pathfinder;
+
+    public WorldMapLineOverlay(
+            Client client,
+            IronmanAutopilotConfig config,
+            AutopilotSession session) {
+        this(client, config, session, new ScenePathfinder());
+    }
 
     @Inject
     public WorldMapLineOverlay(
             Client client,
             IronmanAutopilotConfig config,
-            AutopilotSession session) {
+            AutopilotSession session,
+            ScenePathfinder pathfinder) {
         this.client = Objects.requireNonNull(client, "client");
         this.config = Objects.requireNonNull(config, "config");
         this.session = Objects.requireNonNull(session, "session");
+        this.pathfinder = Objects.requireNonNull(pathfinder, "pathfinder");
 
         setPosition(OverlayPosition.DYNAMIC);
         setLayer(OverlayLayer.ABOVE_WIDGETS);
@@ -66,7 +77,7 @@ public final class WorldMapLineOverlay extends Overlay {
 
     @Override
     public Dimension render(Graphics2D graphics) {
-        if (!config.showWorldMapPin()) {
+        if (!config.showWorldMapPin() || !config.showBuiltInPath()) {
             return null;
         }
 
@@ -78,13 +89,14 @@ public final class WorldMapLineOverlay extends Overlay {
 
         AutopilotSnapshot snapshot = view.getAutopilotSnapshot().orElse(null);
         WorldLocation targetLocation = snapshot == null ? null : snapshot.getNavigationTarget().orElse(null);
-        if (targetLocation == null) {
+        if (targetLocation == null || !LoadedSceneGuidance.isInLoadedScene(client, targetLocation)) {
             return null;
         }
 
         Widget mapWidget = client.getWidget(InterfaceID.Worldmap.MAP_CONTAINER);
         WorldMap worldMap = client.getWorldMap();
-        if (mapWidget == null || mapWidget.isHidden() || worldMap == null) {
+        WorldView worldView = client.getTopLevelWorldView();
+        if (mapWidget == null || mapWidget.isHidden() || worldMap == null || worldView == null) {
             return null;
         }
 
@@ -110,20 +122,58 @@ public final class WorldMapLineOverlay extends Overlay {
             return null;
         }
 
-        Point playerPixel = WorldMapLineProjection.project(playerPoint, viewport).orElse(null);
-        Point targetPixel = WorldMapLineProjection.project(targetPoint, viewport).orElse(null);
-        if (playerPixel == null || targetPixel == null) {
+        // Draw only real collision-avoiding walkable paths on the World Map (never straight crow-flies lines).
+        List<WorldPoint> path = pathfinder.resolvePath(worldView, playerPoint, targetPoint);
+        if (path.size() < 2) {
             return null;
         }
 
-        drawRoute(graphics, mapBounds, playerPixel, targetPixel);
+        Path2D.Double routePolyline = buildWorldMapPolyline(path, mapData, viewport);
+        Point targetPixel = WorldMapLineProjection.project(path.get(path.size() - 1), viewport).orElse(null);
+        if (routePolyline == null || targetPixel == null) {
+            return null;
+        }
+
+        drawRoute(graphics, mapBounds, routePolyline, targetPixel);
         return null;
+    }
+
+    private static Path2D.Double buildWorldMapPolyline(
+            List<WorldPoint> path,
+            WorldMapData mapData,
+            WorldMapLineProjection.MapViewport viewport) {
+        Path2D.Double polyline = new Path2D.Double();
+        boolean started = false;
+        int segmentCount = 0;
+
+        for (WorldPoint tile : path) {
+            if (!mapData.surfaceContainsPosition(tile.getX(), tile.getY())) {
+                started = false;
+                continue;
+            }
+
+            Point pixel = WorldMapLineProjection.project(tile, viewport).orElse(null);
+            if (pixel == null) {
+                started = false;
+                continue;
+            }
+
+            if (!started) {
+                polyline.moveTo(pixel.getX(), pixel.getY());
+                started = true;
+            } else {
+                polyline.lineTo(pixel.getX(), pixel.getY());
+                segmentCount++;
+            }
+        }
+
+        return segmentCount > 0 ? polyline : null;
     }
 
     private static void drawRoute(
             Graphics2D graphics,
             Rectangle mapBounds,
-            Point playerPixel,
+            Path2D.Double routePolyline,
             Point targetPixel) {
         Shape previousClip = graphics.getClip();
         Stroke previousStroke = graphics.getStroke();
@@ -133,15 +183,13 @@ public final class WorldMapLineOverlay extends Overlay {
             graphics.setClip(mapBounds);
             graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            Line2D.Double routeLine = new Line2D.Double(
-                playerPixel.getX(), playerPixel.getY(), targetPixel.getX(), targetPixel.getY());
             graphics.setStroke(ROUTE_GLOW_STROKE);
             graphics.setColor(ROUTE_GLOW_COLOR);
-            graphics.draw(routeLine);
+            graphics.draw(routePolyline);
 
             graphics.setStroke(ROUTE_CORE_STROKE);
             graphics.setColor(ROUTE_CORE_COLOR);
-            graphics.draw(routeLine);
+            graphics.draw(routePolyline);
 
             double diameter = DESTINATION_RING_RADIUS_PIXELS * 2.0;
             Ellipse2D.Double destinationRing = new Ellipse2D.Double(

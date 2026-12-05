@@ -223,6 +223,44 @@ final class MinimapGuidanceOverlayTest {
     }
 
     @Test
+    void render_offSceneTargetDuringBlinkOffPhase_hidesArrowUntilNextCycle() {
+        SessionHarness harness = new SessionHarness(goToTask(OFF_SCENE_TARGET))
+            .playerLocation(PLAYER_LOCATION);
+        harness.startAndSync();
+        WorldView worldView = fakeWorldView(BASE_X, BASE_Y, GROUND_PLANE);
+        Widget minimapWidget = fakeMinimapWidget(MINIMAP_BOUNDS, false);
+        Player player = fakePlayer(worldView, PLAYER_POINT);
+        Client blinkOffClient = (Client) Proxy.newProxyInstance(
+            Client.class.getClassLoader(),
+            new Class<?>[] {Client.class},
+            (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "getTopLevelWorldView":
+                        return worldView;
+                    case "getLocalPlayer":
+                        return player;
+                    case "getGameCycle":
+                        return 15;
+                    case "getWidget":
+                        if (args != null && args.length == 1 && args[0] instanceof Integer) {
+                            return ((Integer) args[0]) == InterfaceID.ToplevelOsrsStretch.MINIMAP ? minimapWidget : null;
+                        }
+                        return null;
+                    default:
+                        return defaultValue(method.getReturnType());
+                }
+            });
+        MinimapGuidanceOverlay overlay = new MinimapGuidanceOverlay(
+            blinkOffClient, config(true, true), harness.session, new ScenePathfinder());
+
+        try (RecordingGraphics recording = new RecordingGraphics()) {
+            assertNull(overlay.render(recording.graphics()));
+            assertTrue(recording.outlines().isEmpty());
+            assertTrue(recording.fills().isEmpty());
+        }
+    }
+
+    @Test
     void render_hiddenOrMissingMinimapWidget_returnsNullWithoutDrawing() {
         SessionHarness harness = new SessionHarness(goToTask(OFF_SCENE_TARGET))
             .playerLocation(PLAYER_LOCATION);

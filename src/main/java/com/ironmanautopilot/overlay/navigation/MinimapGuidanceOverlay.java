@@ -17,6 +17,7 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
+import java.awt.geom.AffineTransform;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
@@ -31,7 +32,9 @@ import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.InterfaceID;
+import net.runelite.api.gameval.SpriteID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.game.SpriteManager;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -59,23 +62,38 @@ public final class MinimapGuidanceOverlay extends Overlay {
 
     private static final double TARGET_ARROW_TOP_OFFSET = 22.0;
     private static final double TARGET_ARROW_TIP_OFFSET = 10.0;
+    // Matches OSRS's native yellow hint arrow blink cadence (~300ms on / ~300ms off at 50 cycles/sec).
+    private static final int ARROW_BLINK_HALF_PERIOD_CYCLES = 15;
+    private static final int HINT_ARROW_SPRITE_ARCHIVE = SpriteID.HEADICONS_HINT;
+    private static final int HINT_ARROW_SPRITE_FILE = 0;
 
     private final Client client;
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
     private final ScenePathfinder pathfinder;
+    private final SpriteManager spriteManager;
     private final BufferedImage targetStarIcon;
+
+    public MinimapGuidanceOverlay(
+            Client client,
+            IronmanAutopilotConfig config,
+            AutopilotSession session,
+            ScenePathfinder pathfinder) {
+        this(client, config, session, pathfinder, null);
+    }
 
     @Inject
     public MinimapGuidanceOverlay(
             Client client,
             IronmanAutopilotConfig config,
             AutopilotSession session,
-            ScenePathfinder pathfinder) {
+            ScenePathfinder pathfinder,
+            SpriteManager spriteManager) {
         this.client = Objects.requireNonNull(client, "client");
         this.config = Objects.requireNonNull(config, "config");
         this.session = Objects.requireNonNull(session, "session");
         this.pathfinder = Objects.requireNonNull(pathfinder, "pathfinder");
+        this.spriteManager = spriteManager;
         this.targetStarIcon = GuidanceMarkerIcons.createTargetStarIcon();
 
         setPosition(OverlayPosition.DYNAMIC);
@@ -218,6 +236,18 @@ public final class MinimapGuidanceOverlay extends Overlay {
         int drawY = targetMinimapPoint.getY() - targetStarIcon.getHeight() / 2;
         graphics.drawImage(targetStarIcon, drawX, drawY, null);
 
+        if (!isArrowBlinkVisible()) {
+            return;
+        }
+
+        BufferedImage cacheArrow = resolveHintArrowSprite();
+        if (cacheArrow != null) {
+            int arrowX = targetMinimapPoint.getX() - cacheArrow.getWidth() / 2;
+            int arrowY = targetMinimapPoint.getY() - cacheArrow.getHeight() - 6;
+            graphics.drawImage(cacheArrow, arrowX, arrowY, null);
+            return;
+        }
+
         Line2D.Double downShaft = new Line2D.Double(
             targetMinimapPoint.getX(),
             targetMinimapPoint.getY() - TARGET_ARROW_TOP_OFFSET,
@@ -231,11 +261,52 @@ public final class MinimapGuidanceOverlay extends Overlay {
             Rectangle minimapBounds,
             WorldPoint playerPoint,
             WorldPoint targetPoint) {
+        if (!isArrowBlinkVisible()) {
+            return;
+        }
+
         MinimapArrowGeometry.computeBearingRadians(playerPoint, targetPoint, client.getCameraYaw())
             .ifPresent(angle -> {
                 Line2D.Double shaft = MinimapArrowGeometry.createRimArrowShaft(minimapBounds, angle);
-                drawQuestStyleArrow(graphics, shaft);
+                BufferedImage cacheArrow = resolveHintArrowSprite();
+                if (cacheArrow != null) {
+                    drawRotatedSpriteArrow(graphics, cacheArrow, shaft, angle);
+                } else {
+                    drawQuestStyleArrow(graphics, shaft);
+                }
             });
+    }
+
+    private boolean isArrowBlinkVisible() {
+        return Math.floorMod(client.getGameCycle() / ARROW_BLINK_HALF_PERIOD_CYCLES, 2) == 0;
+    }
+
+    private BufferedImage resolveHintArrowSprite() {
+        return spriteManager == null
+            ? null
+            : spriteManager.getSprite(HINT_ARROW_SPRITE_ARCHIVE, HINT_ARROW_SPRITE_FILE);
+    }
+
+    private static void drawRotatedSpriteArrow(
+            Graphics2D graphics,
+            BufferedImage arrowSprite,
+            Line2D.Double shaft,
+            double screenAngleRadians) {
+        double centerX = (shaft.x1 + shaft.x2) / 2.0;
+        double centerY = (shaft.y1 + shaft.y2) / 2.0;
+        AffineTransform previousTransform = graphics.getTransform();
+        try {
+            // OSRS HEADICONS_HINT (archive 441, file 0) points downward (+pi/2); rotate to match screen bearing.
+            graphics.translate(centerX, centerY);
+            graphics.rotate(screenAngleRadians - Math.PI / 2.0);
+            graphics.drawImage(
+                arrowSprite,
+                -arrowSprite.getWidth() / 2,
+                -arrowSprite.getHeight() / 2,
+                null);
+        } finally {
+            graphics.setTransform(previousTransform);
+        }
     }
 
     private static void drawQuestStyleArrow(Graphics2D graphics, Line2D.Double shaft) {

@@ -102,6 +102,22 @@ final class WorldMapPinControllerTest {
         assertEquals(1, pins.size());
     }
 
+    @Test
+    void updateIcons_activePin_replacesPinAndEdgeSnapIconsLive() {
+        BufferedImage helmPin = new BufferedImage(24, 30, BufferedImage.TYPE_INT_ARGB);
+        BufferedImage helmEdge = new BufferedImage(18, 18, BufferedImage.TYPE_INT_ARGB);
+        sync();
+        WorldMapPoint pin = pins.get(0);
+
+        controller.updateIcons(helmPin, helmEdge);
+
+        assertSame(helmPin, pin.getImage());
+        pin.onEdgeSnap();
+        assertSame(helmEdge, pin.getImage());
+        pin.onEdgeUnsnap();
+        assertSame(helmPin, pin.getImage());
+    }
+
     private void sync() {
         controller.sync(fixture.session.getViewSnapshot(), true);
     }
