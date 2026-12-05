@@ -2,30 +2,45 @@ package com.ironmanautopilot.overlay;
 
 import static com.ironmanautopilot.TestFixtures.task;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.WorldLocation;
+import com.ironmanautopilot.overlay.navigation.ScenePathfinder;
 import com.ironmanautopilot.testsupport.RecordingGraphics;
+import java.awt.Color;
 import java.awt.Polygon;
 import java.awt.Rectangle;
 import java.awt.Shape;
+import java.awt.geom.Path2D;
 import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.runelite.api.Client;
+import net.runelite.api.CollisionData;
 import net.runelite.api.Constants;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
+import net.runelite.api.Player;
+import net.runelite.api.Quest;
 import net.runelite.api.Scene;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
+import net.runelite.client.ui.overlay.outline.ModelOutlineRenderer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -89,18 +104,166 @@ final class WorldStepOverlayTest {
     }
 
     @Test
-    void render_visibleNavigationTarget_drawsProjectedTile() {
+    void render_visibleNavigationTarget_drawsProjectedTileChevronAndActionLabel() {
         OverlaySessionFixture fixture = activeStep(goTo(DESTINATION));
         WorldStepOverlay overlay = new WorldStepOverlay(client, fixture.session, new SceneTargetTracker(fixture.catalog));
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             overlay.render(graphics.graphics());
 
-            assertEquals(1, graphics.outlines().size());
-            Polygon polygon = assertInstanceOf(Polygon.class, graphics.outlines().get(0));
-            assertEquals(4, polygon.npoints);
-            assertTrue(polygon.getBounds().width > 0 && polygon.getBounds().height > 0);
-            assertEquals(List.of(polygon), graphics.fills());
+            List<Polygon> polygons = graphics.outlines().stream()
+                .filter(Polygon.class::isInstance)
+                .map(Polygon.class::cast)
+                .collect(Collectors.toList());
+            assertEquals(2, polygons.size());
+            Polygon tilePolygon = polygons.get(0);
+            Polygon chevronPolygon = polygons.get(1);
+            assertEquals(4, tilePolygon.npoints);
+            assertTrue(tilePolygon.getBounds().width > 0 && tilePolygon.getBounds().height > 0);
+            assertEquals(6, chevronPolygon.npoints);
+            assertTrue(graphics.text().contains("Go here"));
+        }
+    }
+
+    @Test
+    void render_withModelOutlineRenderer_drawsSilhouettesInsteadOfHullAndClickbox() {
+        StepDefinition step = StepDefinition.builder(StepType.TALK_TO_NPC, "Talk or interact")
+            .npcIds(List.of(NPC_ID))
+            .objectIds(List.of(OBJECT_ID))
+            .build();
+        OverlaySessionFixture fixture = activeStep(step);
+        SceneTargetTracker tracker = new SceneTargetTracker(fixture.catalog);
+        NPC targetNpc = npc(world, GROUND_PLANE, new Rectangle(10, 10, 20, 20));
+        TileObject targetObject = object(world, GROUND_PLANE, new Rectangle(30, 30, 20, 20));
+        tracker.onNpcSpawned(targetNpc);
+        tracker.onTileObjectSpawned(targetObject);
+        ModelOutlineRenderer outlineRenderer = mock(ModelOutlineRenderer.class);
+        WorldStepOverlay overlay = new WorldStepOverlay(
+            client, configWithBuiltInPath(true), fixture.session, tracker, outlineRenderer, null);
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+
+            verify(outlineRenderer).drawOutline(eq(targetNpc), eq(3), any(Color.class), eq(2));
+            verify(outlineRenderer).drawOutline(eq(targetObject), eq(3), any(Color.class), eq(2));
+            assertTrue(graphics.outlines().isEmpty());
+        }
+    }
+
+    @Test
+    void render_withPathfinderAndBuiltInPathToggle_drawsFloorPathOnlyWhenEnabled() {
+        OverlaySessionFixture fixture = activeStep(goTo(DESTINATION));
+        Player player = mock(Player.class);
+        when(player.getWorldLocation()).thenReturn(new WorldPoint(BASE_X + 1, BASE_Y + 4, GROUND_PLANE));
+        when(client.getLocalPlayer()).thenReturn(player);
+
+        WorldStepOverlay enabledOverlay = new WorldStepOverlay(
+            client,
+            configWithBuiltInPath(true),
+            fixture.session,
+            new SceneTargetTracker(fixture.catalog),
+            null,
+            new ScenePathfinder());
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            enabledOverlay.render(graphics.graphics());
+
+            long floorPathDraws = graphics.outlines().stream().filter(Path2D.class::isInstance).count();
+            assertEquals(2, floorPathDraws);
+        }
+
+        WorldStepOverlay disabledOverlay = new WorldStepOverlay(
+            client,
+            configWithBuiltInPath(false),
+            fixture.session,
+            new SceneTargetTracker(fixture.catalog),
+            null,
+            new ScenePathfinder());
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            disabledOverlay.render(graphics.graphics());
+
+            long floorPathDraws = graphics.outlines().stream().filter(Path2D.class::isInstance).count();
+            assertEquals(0, floorPathDraws);
+        }
+    }
+
+    @Test
+    void render_stepWithCustomAction_drawsCustomFloatingActionLabel() {
+        StepDefinition step = StepDefinition.builder(StepType.INTERACT_OBJECT, "Steal silk")
+            .worldPoint(DESTINATION)
+            .objectIds(List.of(OBJECT_ID))
+            .action("Steal-from")
+            .build();
+        OverlaySessionFixture fixture = activeStep(step);
+        WorldStepOverlay overlay = new WorldStepOverlay(client, fixture.session, new SceneTargetTracker(fixture.catalog));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+
+            assertTrue(graphics.text().contains("Steal-from"));
+            assertFalse(graphics.text().contains("Interact"));
+        }
+    }
+
+    @Test
+    void render_bouncingChevron_oscillatesVerticallyWithGameCycle() {
+        OverlaySessionFixture fixture = activeStep(goTo(DESTINATION));
+        WorldStepOverlay overlay = new WorldStepOverlay(client, fixture.session, new SceneTargetTracker(fixture.catalog));
+
+        when(client.getGameCycle()).thenReturn(0);
+        int initialTipY;
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+            Polygon chevron = assertInstanceOf(Polygon.class, graphics.outlines().get(1));
+            initialTipY = chevron.ypoints[0];
+        }
+
+        when(client.getGameCycle()).thenReturn(11);
+        int bouncedTipY;
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+            Polygon chevron = assertInstanceOf(Polygon.class, graphics.outlines().get(1));
+            bouncedTipY = chevron.ypoints[0];
+        }
+
+        assertNotEquals(initialTipY, bouncedTipY);
+    }
+
+    @Test
+    void render_yieldedToQuestHelperOrPaused_suppressesAllRendering() {
+        StepDefinition questStep = StepDefinition.builder(StepType.DO_QUEST, "Continue quest in Quest Helper")
+            .quest(Quest.WATERFALL_QUEST)
+            .build();
+        OverlaySessionFixture questFixture = activeStep(questStep);
+        assertTrue(questFixture.session.getLatestSnapshot().orElseThrow().isGuidanceYieldedToQuestHelper());
+        ModelOutlineRenderer outlineRenderer = mock(ModelOutlineRenderer.class);
+        WorldStepOverlay questOverlay = new WorldStepOverlay(
+            client,
+            configWithBuiltInPath(true),
+            questFixture.session,
+            new SceneTargetTracker(questFixture.catalog),
+            outlineRenderer,
+            new ScenePathfinder());
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            questOverlay.render(graphics.graphics());
+
+            assertTrue(graphics.outlines().isEmpty());
+            assertTrue(graphics.fills().isEmpty());
+            assertTrue(graphics.text().isEmpty());
+            verifyNoInteractions(outlineRenderer);
+        }
+
+        OverlaySessionFixture pausedFixture = activeStep(goTo(DESTINATION));
+        pausedFixture.session.setGuidancePaused(true);
+        WorldStepOverlay pausedOverlay = new WorldStepOverlay(
+            client, pausedFixture.session, new SceneTargetTracker(pausedFixture.catalog));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            pausedOverlay.render(graphics.graphics());
+
+            assertTrue(graphics.outlines().isEmpty());
+            assertTrue(graphics.fills().isEmpty());
+            assertTrue(graphics.text().isEmpty());
         }
     }
 
@@ -115,6 +278,7 @@ final class WorldStepOverlayTest {
 
             assertTrue(graphics.outlines().isEmpty());
             assertTrue(graphics.fills().isEmpty());
+            assertTrue(graphics.text().isEmpty());
         }
     }
 
@@ -134,7 +298,17 @@ final class WorldStepOverlayTest {
 
             assertTrue(graphics.outlines().isEmpty());
             assertTrue(graphics.fills().isEmpty());
+            assertTrue(graphics.text().isEmpty());
         }
+    }
+
+    private static IronmanAutopilotConfig configWithBuiltInPath(boolean builtInPath) {
+        return new IronmanAutopilotConfig() {
+            @Override
+            public boolean showBuiltInPath() {
+                return builtInPath;
+            }
+        };
     }
 
     private static OverlaySessionFixture activeStep(StepDefinition step) {
@@ -170,6 +344,10 @@ final class WorldStepOverlayTest {
         when(scene.getExtendedTileSettings())
             .thenReturn(new byte[4][Constants.EXTENDED_SCENE_SIZE][Constants.EXTENDED_SCENE_SIZE]);
 
+        CollisionData[] collisionMaps = new CollisionData[4];
+        int[][] openFlags = new int[Constants.SCENE_SIZE][Constants.SCENE_SIZE];
+        collisionMaps[GROUND_PLANE] = () -> openFlags;
+
         WorldView world = mock(WorldView.class);
         when(world.getId()).thenReturn(WorldView.TOPLEVEL);
         when(world.getPlane()).thenReturn(GROUND_PLANE);
@@ -178,6 +356,11 @@ final class WorldStepOverlayTest {
         when(world.getBaseY()).thenReturn(BASE_Y);
         when(world.getSizeX()).thenReturn(Constants.SCENE_SIZE);
         when(world.getSizeY()).thenReturn(Constants.SCENE_SIZE);
+        when(world.getTileSettings())
+            .thenReturn(new byte[4][Constants.SCENE_SIZE][Constants.SCENE_SIZE]);
+        when(world.getTileHeights())
+            .thenReturn(new int[4][Constants.SCENE_SIZE + 1][Constants.SCENE_SIZE + 1]);
+        when(world.getCollisionMaps()).thenReturn(collisionMaps);
         when(world.getScene()).thenReturn(scene);
         return world;
     }

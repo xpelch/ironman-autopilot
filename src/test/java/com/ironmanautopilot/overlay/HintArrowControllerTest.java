@@ -14,11 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.runelite.api.Client;
+import net.runelite.api.Constants;
 import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
 import net.runelite.api.HintArrowType;
 import net.runelite.api.NPC;
 import net.runelite.api.Player;
+import net.runelite.api.Quest;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.NpcID;
@@ -26,6 +28,8 @@ import net.runelite.api.gameval.ObjectID;
 import org.junit.jupiter.api.Test;
 
 final class HintArrowControllerTest {
+    private static final int SCENE_BASE_X = 3150;
+    private static final int SCENE_BASE_Y = 3150;
     private static final WorldPoint DESTINATION = new WorldPoint(3200, 3200, 0);
     private static final WorldPoint OBJECT_POINT = new WorldPoint(3201, 3200, 0);
     private final OverlaySessionFixture fixture = new OverlaySessionFixture(task("travel").steps(List.of(
@@ -40,6 +44,11 @@ final class HintArrowControllerTest {
     HintArrowControllerTest() {
         when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
         when(client.getTopLevelWorldView()).thenReturn(world);
+        when(world.getBaseX()).thenReturn(SCENE_BASE_X);
+        when(world.getBaseY()).thenReturn(SCENE_BASE_Y);
+        when(world.getSizeX()).thenReturn(Constants.SCENE_SIZE);
+        when(world.getSizeY()).thenReturn(Constants.SCENE_SIZE);
+        when(world.getPlane()).thenReturn(0);
         fixture.publishInitialSnapshot();
     }
 
@@ -383,6 +392,75 @@ final class HintArrowControllerTest {
         controller.clear();
 
         verify(client, never()).clearHintArrow();
+    }
+
+    @Test
+    void sync_destinationOutsideLoadedScene_clearsOwnedArrowWithoutSettingOffScenePoint() {
+        sync();
+        verify(client).setHintArrow(DESTINATION);
+        when(client.hasHintArrow()).thenReturn(true);
+        when(client.getHintArrowPoint()).thenReturn(DESTINATION);
+
+        WorldLocation offSceneTarget = new WorldLocation(SCENE_BASE_X + Constants.SCENE_SIZE + 50, SCENE_BASE_Y + 50, 0);
+        OverlaySessionFixture offScene = new OverlaySessionFixture(task("far").steps(List.of(
+            StepDefinition.builder(StepType.GO_TO, "Travel far away")
+                .worldPoint(offSceneTarget).build())).build());
+        offScene.publishInitialSnapshot();
+
+        controller.sync(offScene.session.getViewSnapshot(), true);
+
+        verify(client).clearHintArrow();
+        verify(client, never()).setHintArrow(new WorldPoint(offSceneTarget.getWorldX(), offSceneTarget.getWorldY(), 0));
+    }
+
+    @Test
+    void sync_destinationOnDifferentPlane_clearsOwnedArrow() {
+        sync();
+        verify(client).setHintArrow(DESTINATION);
+        when(client.hasHintArrow()).thenReturn(true);
+        when(client.getHintArrowPoint()).thenReturn(DESTINATION);
+        when(world.getPlane()).thenReturn(1);
+
+        sync();
+
+        verify(client).clearHintArrow();
+        verify(client, times(1)).setHintArrow(DESTINATION);
+    }
+
+    @Test
+    void sync_destinationOutsideLoadedScene_preservesForeignArrow() {
+        when(client.hasHintArrow()).thenReturn(true);
+        when(client.getHintArrowPoint()).thenReturn(OBJECT_POINT);
+        OverlaySessionFixture offScene = new OverlaySessionFixture(task("far").steps(List.of(
+            StepDefinition.builder(StepType.GO_TO, "Travel far away")
+                .worldPoint(new WorldLocation(SCENE_BASE_X + Constants.SCENE_SIZE + 40, SCENE_BASE_Y, 0)).build())).build());
+        offScene.publishInitialSnapshot();
+
+        controller.sync(offScene.session.getViewSnapshot(), true);
+
+        verify(client, never()).clearHintArrow();
+        verify(client, never()).setHintArrow(DESTINATION);
+    }
+
+    @Test
+    void sync_guidanceYieldedToQuestHelper_clearsOwnedArrowAndPreservesForeignArrow() {
+        sync();
+        verify(client).setHintArrow(DESTINATION);
+        when(client.hasHintArrow()).thenReturn(true);
+        when(client.getHintArrowPoint()).thenReturn(DESTINATION);
+
+        OverlaySessionFixture yielded = new OverlaySessionFixture(task("quest").steps(List.of(
+            StepDefinition.builder(StepType.DO_QUEST, "Follow Quest Helper")
+                .quest(Quest.WATERFALL_QUEST).build())).build());
+        yielded.publishInitialSnapshot();
+
+        controller.sync(yielded.session.getViewSnapshot(), true);
+
+        verify(client).clearHintArrow();
+
+        when(client.getHintArrowPoint()).thenReturn(OBJECT_POINT);
+        controller.sync(yielded.session.getViewSnapshot(), true);
+        verify(client, times(1)).clearHintArrow();
     }
 
     private void sync() {

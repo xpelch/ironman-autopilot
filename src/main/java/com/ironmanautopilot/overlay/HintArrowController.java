@@ -14,6 +14,7 @@ import net.runelite.api.NPC;
 import net.runelite.api.Player;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
+import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 
 public final class HintArrowController {
@@ -31,6 +32,7 @@ public final class HintArrowController {
     public void sync(SessionViewSnapshot view, boolean enabled) {
         AutopilotSnapshot snapshot = view.getAutopilotSnapshot().orElse(null);
         if (!enabled || view.isGuidancePaused() || !view.isLoggedIn() || snapshot == null
+                || snapshot.isGuidanceYieldedToQuestHelper()
                 || client.getGameState() != GameState.LOGGED_IN) {
             clear();
             return;
@@ -41,9 +43,15 @@ public final class HintArrowController {
             return;
         }
 
+        WorldView worldView = client.getTopLevelWorldView();
+        if (worldView == null) {
+            clear();
+            return;
+        }
+
         Optional<WorldPoint> anchor = snapshot.getNavigationTarget()
             .map(target -> new WorldPoint(target.getWorldX(), target.getWorldY(), target.getPlane()));
-        Optional<TargetArea> area = targetArea(snapshot, anchor);
+        Optional<TargetArea> area = targetArea(worldView, snapshot, anchor);
         Optional<NPC> npc = area.flatMap(targetArea -> findNpc(snapshot, targetArea));
         if (npc.isPresent()) {
             setNpc(npc.get());
@@ -51,15 +59,13 @@ public final class HintArrowController {
         }
 
         area.flatMap(targetArea -> findObjectPoint(snapshot, targetArea))
-            .or(() -> anchor).ifPresentOrElse(this::setPoint, this::clear);
+            .or(() -> anchor)
+            .filter(point -> isInLoadedScene(worldView, point))
+            .ifPresentOrElse(this::setPoint, this::clear);
     }
 
-    private Optional<TargetArea> targetArea(AutopilotSnapshot snapshot, Optional<WorldPoint> anchor) {
-        WorldView worldView = client.getTopLevelWorldView();
-        if (worldView == null) {
-            return Optional.empty();
-        }
-
+    private Optional<TargetArea> targetArea(
+            WorldView worldView, AutopilotSnapshot snapshot, Optional<WorldPoint> anchor) {
         if (anchor.isPresent()) {
             int radius = snapshot.getActiveStep().map(StepDefinition::getRadius).orElse(0);
             return Optional.of(new TargetArea(worldView, anchor.get(), Math.max(radius, MIN_ANCHOR_RADIUS)));
@@ -67,6 +73,12 @@ public final class HintArrowController {
 
         return Optional.ofNullable(client.getLocalPlayer()).map(Player::getWorldLocation)
             .map(point -> new TargetArea(worldView, point, Integer.MAX_VALUE));
+    }
+
+    private static boolean isInLoadedScene(WorldView worldView, WorldPoint point) {
+        return point != null
+            && point.getPlane() == worldView.getPlane()
+            && LocalPoint.fromWorld(worldView, point.getX(), point.getY()) != null;
     }
 
     private Optional<NPC> findNpc(AutopilotSnapshot snapshot, TargetArea area) {
