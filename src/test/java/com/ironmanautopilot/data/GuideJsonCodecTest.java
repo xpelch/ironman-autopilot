@@ -21,6 +21,7 @@ import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskCompletedRequirement;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
+import com.ironmanautopilot.model.TeleportSpell;
 import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.VarpRequirement;
 import com.ironmanautopilot.model.WorldLocation;
@@ -46,6 +47,27 @@ final class GuideJsonCodecTest {
     private static final String MANUAL_COMPLETION = "\"completion\":{\"type\":\"MANUAL\"}";
 
     private final GuideJsonCodec codec = new GuideJsonCodec(new GsonBuilder().create());
+
+    @Test
+    void readTasks_travelMetadata_preservesOrderOnTasksAndSteps() {
+        String metadata = "\"teleportSpells\":[\"VARROCK_TELEPORT\",\"HOME_TELEPORT\"],\"teleportItemIds\":[2,1,2]";
+        TaskDefinition task = readTask(MANUAL_COMPLETION + "," + metadata
+            + ",\"steps\":[{\"type\":\"NOTE\",\"description\":\"Travel\"," + metadata + "}]");
+        List<TeleportSpell> spells = List.of(TeleportSpell.VARROCK_TELEPORT, TeleportSpell.HOME_TELEPORT);
+        assertEquals(spells, List.copyOf(task.getTeleportSpells()));
+        assertEquals(spells, List.copyOf(task.getSteps().get(0).getTeleportSpells()));
+        assertEquals(List.of(2, 1), List.copyOf(task.getTeleportItemIds()));
+        assertEquals(List.of(2, 1), List.copyOf(task.getSteps().get(0).getTeleportItemIds()));
+    }
+
+    @Test
+    void readTasks_invalidTravelMetadata_rejectsTasksAndSteps() {
+        for (String metadata : List.of("\"teleportSpells\":[\"UNKNOWN\"]", "\"teleportItemIds\":[\"invalid\"]")) {
+            assertThrows(GuideDataException.class, () -> readTask(MANUAL_COMPLETION + "," + metadata));
+            assertThrows(GuideDataException.class, () -> readTask(MANUAL_COMPLETION
+                + ",\"steps\":[{\"type\":\"NOTE\",\"description\":\"Travel\"," + metadata + "}]"));
+        }
+    }
 
     @Test
     void readTasks_nestedRequirements_preservesTypesValuesAndChildOrder() {

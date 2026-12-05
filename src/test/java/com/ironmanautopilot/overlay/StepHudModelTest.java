@@ -11,6 +11,7 @@ import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.engine.AutopilotEngine;
 import com.ironmanautopilot.engine.AutopilotRequest;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.GuidancePhase;
 import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.StepDefinition;
@@ -36,6 +37,10 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 public final class StepHudModelTest {
+    @Test
+    void from_locationlessNote_resolvesExecutePhase() {
+        assertEquals(GuidancePhase.EXECUTE, model(task("first").steps(List.of(NOTE)).build(), EMPTY_STATE).getGuidancePhase());
+    }
     private static final String ROUTE_ID = "route";
     private static final String TASK_ID = "first";
     private static final String SUGGESTION_ID = "suggestion";

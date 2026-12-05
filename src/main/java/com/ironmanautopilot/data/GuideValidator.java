@@ -57,6 +57,7 @@ public final class GuideValidator {
         String context = "Task '" + task.getId() + "': ";
 
         check(!task.getTitle().isBlank(), context + "title must not be blank", errors);
+        check(task.getTeleportItemIds().stream().allMatch(itemId -> itemId > 0), context + "teleportItemIds must be positive", errors);
         task.getSummary().ifPresent(summary -> check(!summary.isBlank(), context + "summary must not be blank", errors));
         task.getWikiUrl().ifPresent(url -> check(isWikiUrl(url), context + "wikiUrl must reference an OSRS Wiki page", errors));
         check(task.getEstimatedMinutes() >= 0, context + "estimatedMinutes must be non-negative", errors);
@@ -163,6 +164,7 @@ public final class GuideValidator {
     private static void validateStep(StepDefinition step, String context, List<String> errors) {
         step.getCompletion().ifPresent(requirement -> validateRequirement(requirement, context + "completion: ", errors));
         check(!step.getDescription().isBlank(), context + "description must not be blank", errors);
+        check(step.getTeleportItemIds().stream().allMatch(itemId -> itemId > 0), context + "teleportItemIds must be positive", errors);
         check(step.getTips().stream().noneMatch(String::isBlank), context + "tips must not contain blank strings", errors);
         check(step.getRadius() >= 0, context + "radius must be non-negative", errors);
         check(step.getNpcIds().stream().allMatch(npcId -> npcId >= 0), context + "npcIds must be non-negative", errors);

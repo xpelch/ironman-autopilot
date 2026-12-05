@@ -10,6 +10,15 @@ import org.junit.jupiter.api.Test;
 
 final class IronmanAutopilotConfigTest {
     @Test
+    void guidanceConfig_defaultValues_enableV3Channels() {
+        IronmanAutopilotConfig config = new IronmanAutopilotConfig() { };
+        assertTrue(config.showBuiltInPath());
+        assertTrue(config.showMinimapGuidance());
+        assertTrue(config.showBankFilterTab());
+        assertTrue(config.showWidgetHighlights());
+    }
+
+    @Test
     void guidanceConfig_defaultValues_enableBothChannels() {
         IronmanAutopilotConfig config = new IronmanAutopilotConfig() { };
 

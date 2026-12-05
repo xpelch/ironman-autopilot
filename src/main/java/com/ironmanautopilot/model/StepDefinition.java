@@ -12,6 +12,8 @@ import net.runelite.api.Skill;
 
 @Getter
 public final class StepDefinition {
+    private final Set<TeleportSpell> teleportSpells;
+    private final Set<Integer> teleportItemIds;
     private final StepType type;
     private final String description;
     private final Optional<WorldLocation> worldPoint;
@@ -29,6 +31,8 @@ public final class StepDefinition {
     private final Optional<Requirement> completion;
 
     private StepDefinition(Builder builder) {
+        teleportSpells = Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(builder.teleportSpells)));
+        teleportItemIds = Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(builder.teleportItemIds)));
         type = builder.type;
         description = builder.description;
         worldPoint = builder.worldPoint;
@@ -51,6 +55,18 @@ public final class StepDefinition {
     }
 
     public static final class Builder {
+        private Set<TeleportSpell> teleportSpells = Set.of();
+        private Set<Integer> teleportItemIds = Set.of();
+
+        public Builder teleportSpells(Set<TeleportSpell> teleportSpells) {
+            this.teleportSpells = Objects.requireNonNull(teleportSpells, "teleportSpells");
+            return this;
+        }
+
+        public Builder teleportItemIds(Set<Integer> teleportItemIds) {
+            this.teleportItemIds = Objects.requireNonNull(teleportItemIds, "teleportItemIds");
+            return this;
+        }
         private final StepType type;
         private final String description;
         private Optional<WorldLocation> worldPoint = Optional.empty();

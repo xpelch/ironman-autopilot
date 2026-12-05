@@ -1,6 +1,9 @@
 package com.ironmanautopilot.overlay;
 
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.GuidancePhase;
+import com.ironmanautopilot.state.SessionPhase;
+import com.ironmanautopilot.state.SessionViewSnapshot;
 import com.ironmanautopilot.engine.MissingItem;
 import com.ironmanautopilot.engine.QuestHandoffMode;
 import com.ironmanautopilot.model.ItemRequirement;
@@ -24,6 +27,7 @@ public final class StepHudModel {
 
     private final String header = "Ironman Autopilot";
     private final String taskTitle;
+    private final GuidancePhase guidancePhase;
     private final String stepText;
     private final Optional<String> hintLine;
     private final Optional<String> locationHint;
@@ -32,7 +36,8 @@ public final class StepHudModel {
     private final List<String> missingItemLines;
     private final boolean showBankSyncNotice;
 
-    private StepHudModel(AutopilotSnapshot snapshot, AccountState accountState) {
+    private StepHudModel(AutopilotSnapshot snapshot, AccountState accountState, GuidancePhase guidancePhase) {
+        this.guidancePhase = Objects.requireNonNull(guidancePhase, "guidancePhase");
         Optional<StepDefinition> activeStep = snapshot.getActiveStep();
         boolean hasActiveTask = snapshot.getActiveTask().isPresent();
         taskTitle = snapshot.getActiveTask().map(TaskDefinition::getTitle).orElse("Route complete");
@@ -53,9 +58,16 @@ public final class StepHudModel {
     }
 
     public static StepHudModel from(AutopilotSnapshot snapshot, AccountState accountState) {
+        GuidancePhase phase = new SessionViewSnapshot(SessionPhase.SYNCED, Optional.of(snapshot), accountState)
+            .resolveGuidancePhase();
+        return from(snapshot, accountState, phase);
+    }
+
+    public static StepHudModel from(AutopilotSnapshot snapshot, AccountState accountState, GuidancePhase guidancePhase) {
         return new StepHudModel(
                 Objects.requireNonNull(snapshot, "snapshot"),
-                Objects.requireNonNull(accountState, "accountState"));
+                Objects.requireNonNull(accountState, "accountState"),
+                guidancePhase);
     }
 
     private static DistanceReadout distanceReadout(WorldLocation player, WorldLocation target, StepDefinition step) {

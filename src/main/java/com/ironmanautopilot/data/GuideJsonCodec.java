@@ -28,11 +28,13 @@ import com.ironmanautopilot.model.TaskCategory;
 import com.ironmanautopilot.model.TaskCompletedRequirement;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TaskTag;
+import com.ironmanautopilot.model.TeleportSpell;
 import com.ironmanautopilot.model.VarbitRequirement;
 import com.ironmanautopilot.model.VarpRequirement;
 import com.ironmanautopilot.model.WorldLocation;
 import java.io.IOException;
 import java.io.Reader;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -128,6 +130,8 @@ public final class GuideJsonCodec {
 
         return builder
             .tags(Set.copyOf(fields.optionalArray("tags", entry -> GuideJsonObject.enumValue(entry, TaskTag::valueOf))))
+            .teleportSpells(new LinkedHashSet<>(fields.optionalArray("teleportSpells", entry -> GuideJsonObject.enumValue(entry, TeleportSpell::valueOf))))
+            .teleportItemIds(new LinkedHashSet<>(fields.optionalArray("teleportItemIds", GuideJsonObject::integer)))
             .completion(fields.required("completion", entry -> gson.fromJson(entry, Requirement.class)))
             .recommendedItems(fields.optionalArray("recommendedItems", GuideJsonCodec::readItem))
             .steps(fields.optionalArray("steps", entry -> gson.fromJson(entry, StepDefinition.class)))
@@ -223,6 +227,8 @@ public final class GuideJsonCodec {
 
         return builder
             .npcIds(fields.optionalArray("npcIds", GuideJsonObject::integer))
+            .teleportSpells(new LinkedHashSet<>(fields.optionalArray("teleportSpells", entry -> GuideJsonObject.enumValue(entry, TeleportSpell::valueOf))))
+            .teleportItemIds(new LinkedHashSet<>(fields.optionalArray("teleportItemIds", GuideJsonObject::integer)))
             .dialogHints(fields.optionalArray("dialogHints", GuideJsonObject::string))
             .tips(fields.optionalArray("tips", GuideJsonObject::string))
             .objectIds(fields.optionalArray("objectIds", GuideJsonObject::integer))

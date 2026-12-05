@@ -60,6 +60,24 @@ public final class StepHudOverlay extends OverlayPanel {
         panelComponent.getChildren().add(TitleComponent.builder().text(model.getHeader()).color(OSRS_ORANGE).build());
         addLine(model.getTaskTitle(), OSRS_ORANGE);
         addLine(model.getStepText(), OSRS_YELLOW);
+        switch (model.getGuidancePhase()) {
+            case PREP:
+                addLine("Prep: withdraw items from bank", OSRS_AMBER);
+                break;
+            case TRAVEL:
+                addLine("Travel to destination", OSRS_QUEST_BLUE);
+                break;
+            case EXECUTE:
+                addLine("Execute step", OSRS_GREEN);
+                break;
+            case YIELDED_TO_QUEST_HELPER:
+                addLine("Quest Helper active", OSRS_MUTED);
+                break;
+            case INACTIVE:
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported guidance phase: " + model.getGuidancePhase());
+        }
         model.getLocationHint().ifPresent(text -> addLine(text, OSRS_QUEST_BLUE));
         model.getFirstTip().ifPresent(text -> addLine(text, OSRS_TEXT));
         model.getDistanceReadout().ifPresent(readout -> addLine(readout.getText(), distanceColor(readout.getStatus())));

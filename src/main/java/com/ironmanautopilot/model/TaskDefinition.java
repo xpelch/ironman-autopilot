@@ -1,5 +1,7 @@
 package com.ironmanautopilot.model;
 
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -9,6 +11,8 @@ import lombok.Getter;
 
 @Getter
 public final class TaskDefinition {
+    private final Set<TeleportSpell> teleportSpells;
+    private final Set<Integer> teleportItemIds;
     @Getter(AccessLevel.NONE)
     private final String taskId;
     private final String title;
@@ -25,6 +29,8 @@ public final class TaskDefinition {
     private final List<StepDefinition> steps;
 
     private TaskDefinition(Builder builder) {
+        teleportSpells = Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(builder.teleportSpells)));
+        teleportItemIds = Collections.unmodifiableSet(new LinkedHashSet<>(List.copyOf(builder.teleportItemIds)));
         taskId = builder.taskId;
         title = builder.title;
         summary = builder.summary;
@@ -49,6 +55,18 @@ public final class TaskDefinition {
     }
 
     public static final class Builder {
+        private Set<TeleportSpell> teleportSpells = Set.of();
+        private Set<Integer> teleportItemIds = Set.of();
+
+        public Builder teleportSpells(Set<TeleportSpell> teleportSpells) {
+            this.teleportSpells = Objects.requireNonNull(teleportSpells, "teleportSpells");
+            return this;
+        }
+
+        public Builder teleportItemIds(Set<Integer> teleportItemIds) {
+            this.teleportItemIds = Objects.requireNonNull(teleportItemIds, "teleportItemIds");
+            return this;
+        }
         private final String taskId;
         private final String title;
         private final TaskCategory category;

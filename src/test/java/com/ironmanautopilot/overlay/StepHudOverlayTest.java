@@ -62,7 +62,7 @@ final class StepHudOverlayTest {
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             overlay.render(graphics.graphics());
-            assertEquals(List.of("Ironman Autopilot", "Task quest", "Finish quest", "West bank",
+            assertEquals(List.of("Ironman Autopilot", "Task quest", "Finish quest", "Execute step", "West bank",
                 "Check supplies", "5 tiles away", "Head to quest start, then follow in Quest Helper"), renderedLines(graphics));
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_ORANGE, "Ironman Autopilot")));
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_ORANGE, "Task quest")));
@@ -78,6 +78,7 @@ final class StepHudOverlayTest {
             assertTrue(renderedLines(graphics).contains("Arrived"));
             assertFalse(renderedLines(graphics).contains("5 tiles away"));
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_GREEN, "Arrived")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_GREEN, "Execute step")));
         }
 
         when(session.getCurrentAccountState()).thenReturn(
@@ -87,6 +88,7 @@ final class StepHudOverlayTest {
             assertTrue(renderedLines(graphics).contains("Different plane"));
             assertFalse(renderedLines(graphics).contains("Arrived"));
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_AMBER, "Different plane")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_QUEST_BLUE, "Travel to destination")));
         }
 
         when(session.getCurrentAccountState()).thenReturn(AccountState.builder().build());
@@ -119,7 +121,7 @@ final class StepHudOverlayTest {
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             assertNotNull(overlay.render(graphics.graphics()));
 
-            assertEquals(List.of("Ironman Autopilot", "Task supplies", INITIAL_STEP,
+            assertEquals(List.of("Ironman Autopilot", "Task supplies", INITIAL_STEP, "Execute step",
                 "Progress: 1 / 10 Mining", "Coins: 40/100 (bank: 0)", "Open bank to sync"),
                 renderedLines(graphics));
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_RED, "Coins: 40/100 (bank: 0)")));
@@ -142,9 +144,10 @@ final class StepHudOverlayTest {
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             assertNotNull(overlay.render(graphics.graphics()));
 
-            assertEquals(List.of("Ironman Autopilot", "Task supplies", NEXT_STEP,
+            assertEquals(List.of("Ironman Autopilot", "Task supplies", NEXT_STEP, "Prep: withdraw items from bank",
                 "Coins: 40/100 (bank: 300)"), renderedLines(graphics));
-            assertEquals(4, overlay.getPanelComponent().getChildren().size());
+            assertEquals(5, overlay.getPanelComponent().getChildren().size());
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_AMBER, "Prep: withdraw items from bank")));
         }
     }
 

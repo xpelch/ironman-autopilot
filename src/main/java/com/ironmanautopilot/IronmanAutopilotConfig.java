@@ -12,6 +12,10 @@ public interface IronmanAutopilotConfig extends Config {
     String KEY_INCLUDE_ALMOST_READY = "includeAlmostReadySuggestions";
     String KEY_SHOW_HINT_ARROW = "showHintArrow";
     String KEY_SHOW_WORLD_MAP_PIN = "showWorldMapPin";
+    String KEY_SHOW_BUILT_IN_PATH = "showBuiltInPath";
+    String KEY_SHOW_MINIMAP_GUIDANCE = "showMinimapGuidance";
+    String KEY_SHOW_BANK_FILTER_TAB = "showBankFilterTab";
+    String KEY_SHOW_WIDGET_HIGHLIGHTS = "showWidgetHighlights";
     boolean DEFAULT_INCLUDE_ALMOST_READY = true;
 
     @ConfigItem(
@@ -71,6 +75,46 @@ public interface IronmanAutopilotConfig extends Config {
         position = 5
     )
     default boolean showWorldMapPin() {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = KEY_SHOW_BUILT_IN_PATH,
+        name = "Built-in path",
+        description = "Show the built-in path guidance",
+        position = 6
+    )
+    default boolean showBuiltInPath() {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = KEY_SHOW_MINIMAP_GUIDANCE,
+        name = "Minimap guidance",
+        description = "Show destination guidance on the minimap",
+        position = 7
+    )
+    default boolean showMinimapGuidance() {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = KEY_SHOW_BANK_FILTER_TAB,
+        name = "Bank filter tab",
+        description = "Show the bank preparation filter tab",
+        position = 8
+    )
+    default boolean showBankFilterTab() {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = KEY_SHOW_WIDGET_HIGHLIGHTS,
+        name = "Widget highlights",
+        description = "Show guidance highlights on relevant widgets",
+        position = 9
+    )
+    default boolean showWidgetHighlights() {
         return true;
     }
 }

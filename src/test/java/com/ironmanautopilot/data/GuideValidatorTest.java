@@ -25,6 +25,7 @@ import com.ironmanautopilot.model.VarpRequirement;
 import com.ironmanautopilot.model.WorldLocation;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import net.runelite.api.Quest;
 import net.runelite.api.Skill;
@@ -39,6 +40,21 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 public final class GuideValidatorTest {
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void validate_nonPositiveTeleportItems_rejectsTaskAndStep(int itemId) {
+        TaskDefinition task = task("first").teleportItemIds(Set.of(itemId))
+            .steps(List.of(step(StepType.NOTE).teleportItemIds(Set.of(itemId)).build())).build();
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+        assertEquals(2, result.getErrors().stream().filter(error -> error.contains("teleportItemIds must be positive")).count());
+    }
+
+    @Test
+    void validate_positiveTeleportItems_acceptsTaskAndStep() {
+        TaskDefinition task = task("first").teleportItemIds(Set.of(1))
+            .steps(List.of(step(StepType.NOTE).teleportItemIds(Set.of(2)).build())).build();
+        assertTrue(GuideValidator.validate(List.of(task), List.of()).isValid());
+    }
     @ParameterizedTest
     @ValueSource(strings = {"", "  ", "\t"})
     void validate_blankSummary_rejectsMetadata(String blank) {

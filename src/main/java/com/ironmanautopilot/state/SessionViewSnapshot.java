@@ -1,6 +1,10 @@
 package com.ironmanautopilot.state;
 
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.GuidancePhase;
+import com.ironmanautopilot.engine.GuidancePhaseResolver;
+import com.ironmanautopilot.model.WorldLocation;
+import java.util.function.Predicate;
 import com.ironmanautopilot.model.RouteDefinition;
 import java.util.Objects;
 import java.util.Optional;
@@ -37,6 +41,14 @@ public class SessionViewSnapshot {
 
     public boolean isLoggedIn() {
         return phase != SessionPhase.OFFLINE;
+    }
+
+    public GuidancePhase resolveGuidancePhase() {
+        return GuidancePhaseResolver.resolve(this);
+    }
+
+    public GuidancePhase resolveGuidancePhase(Predicate<WorldLocation> loadedScenePredicate) {
+        return GuidancePhaseResolver.resolve(this, loadedScenePredicate);
     }
 
     public boolean isAccountSynced() {
