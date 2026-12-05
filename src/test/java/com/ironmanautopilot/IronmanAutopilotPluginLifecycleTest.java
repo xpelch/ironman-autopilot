@@ -4,6 +4,8 @@ import static com.ironmanautopilot.IronmanAutopilotConfig.CONFIG_GROUP;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_INCLUDE_ALMOST_READY;
+import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_HINT_ARROW;
+import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_WORLD_MAP_PIN;
 import static com.ironmanautopilot.TestFixtures.route;
 import static com.ironmanautopilot.TestFixtures.task;
 import static com.ironmanautopilot.testsupport.RuneLiteFakes.indexed;
@@ -90,6 +92,8 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.InventoryID;
@@ -111,6 +115,8 @@ import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPoint;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 import net.runelite.client.util.AsyncBufferedImage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -147,10 +153,14 @@ final class IronmanAutopilotPluginLifecycleTest {
     });
     private final List<Overlay> registered = new ArrayList<>();
     private final List<Overlay> removed = new ArrayList<>();
+    private final List<WorldMapPoint> mapPins = new ArrayList<>();
     private final ShortestPathPeer shortestPath = new ShortestPathPeer(eventBus, clientThread);
 
     IronmanAutopilotPluginLifecycleTest() {
         OverlayManager overlayManager = mock(OverlayManager.class);
+        WorldMapPointManager mapManager = mock(WorldMapPointManager.class);
+        doAnswer(call -> mapPins.add(call.getArgument(0))).when(mapManager).add(any());
+        doAnswer(call -> mapPins.removeIf(call.getArgument(0))).when(mapManager).removeIf(any());
         ItemManager items = mock(ItemManager.class);
         when(items.getImage(anyInt(), anyInt(), anyBoolean()))
             .thenAnswer(call -> new AsyncBufferedImage(clientThread, 36, 32, BufferedImage.TYPE_INT_ARGB));
@@ -177,6 +187,7 @@ final class IronmanAutopilotPluginLifecycleTest {
             binder.bind(EventBus.class).toInstance(eventBus);
             binder.bind(Gson.class).toInstance(new GsonBuilder().create());
             binder.bind(OverlayManager.class).toInstance(overlayManager);
+            binder.bind(WorldMapPointManager.class).toInstance(mapManager);
             binder.bind(ConfigManager.class).toInstance(configManager);
             binder.bind(ClientToolbar.class).toInstance(toolbar);
             binder.bind(ItemManager.class).toInstance(items);
@@ -193,6 +204,94 @@ final class IronmanAutopilotPluginLifecycleTest {
 
         clientThread.drain();
         flushEdt();
+    }
+
+    @Test
+    void guidanceLifecycle_questBeginsAndFinishes_yieldsAndRestoresEveryChannel() {
+        String taskId = "quest-start";
+        WorldLocation questStart = new WorldLocation(CLOAK_DESTINATION.getX(), CLOAK_DESTINATION.getY(), 0);
+        WorldLocation nextDestination = new WorldLocation(3200, 3200, 0);
+        TaskDefinition questTask = task(taskId).steps(List.of(
+            StepDefinition.builder(StepType.DO_QUEST, "Start the quest")
+                .quest(Quest.WATERFALL_QUEST).worldPoint(questStart)
+                .npcIds(List.of(NpcID.ARDY_TWOPINTS_DIARY)).build(),
+            StepDefinition.builder(StepType.GO_TO, "Continue the route").worldPoint(nextDestination).build())).build();
+        GuideCatalog catalog = GuideCatalog.of(List.of(questTask), List.of(route(TEST_ROUTE_ID, taskId)));
+        client.gameState = GameState.LOGGED_IN;
+        start(catalog);
+        clientThread.drain();
+        NPC targetNpc = client.mockClient.getTopLevelWorldView().npcs().byIndex(4);
+        assertSame(targetNpc, client.hintNpc);
+        assertEquals(CLOAK_DESTINATION, mapPins.get(0).getWorldPoint());
+        assertEquals(CLOAK_DESTINATION, shortestPath.target);
+
+        eventBus.post(new NpcDespawned(targetNpc));
+        assertEquals(CLOAK_DESTINATION, client.hintPoint);
+        eventBus.post(new NpcSpawned(targetNpc));
+        assertSame(targetNpc, client.hintNpc);
+        changeGameState(GameState.LOADING);
+        assertNull(client.hintNpc);
+        changeGameState(GameState.LOGGED_IN);
+        assertSame(targetNpc, client.hintNpc);
+
+        config.hintArrow = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_HINT_ARROW);
+        assertSame(targetNpc, client.hintNpc);
+        clientThread.drain();
+        assertNull(client.hintNpc);
+        assertEquals(1, mapPins.size());
+        config.hintArrow = true;
+        postConfig(CONFIG_GROUP, KEY_SHOW_HINT_ARROW);
+        clientThread.drain();
+        assertSame(targetNpc, client.hintNpc);
+
+        config.worldMapPin = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_WORLD_MAP_PIN);
+        assertEquals(1, mapPins.size());
+        clientThread.drain();
+        assertTrue(mapPins.isEmpty());
+        assertSame(targetNpc, client.hintNpc);
+        config.worldMapPin = true;
+        postConfig(CONFIG_GROUP, KEY_SHOW_WORLD_MAP_PIN);
+        clientThread.drain();
+        assertEquals(1, mapPins.size());
+
+        client.questInProgress = true;
+        eventBus.post(new VarbitChanged());
+        tick();
+        clientThread.drain();
+        assertTrue(snapshot().isGuidanceYieldedToQuestHelper());
+        assertNull(client.hintNpc);
+        assertTrue(mapPins.isEmpty());
+        assertTrue(worldOutlines().isEmpty());
+        assertNull(shortestPath.target);
+
+        client.questsFinished = true;
+        eventBus.post(new VarbitChanged());
+        tick();
+        clientThread.drain();
+        WorldPoint nextPoint = new WorldPoint(3200, 3200, 0);
+        assertFalse(snapshot().isGuidanceYieldedToQuestHelper());
+        assertEquals(nextPoint, client.hintPoint);
+        assertEquals(nextPoint, mapPins.get(0).getWorldPoint());
+        assertEquals(nextPoint, shortestPath.target);
+
+        changeGameState(GameState.LOGIN_SCREEN);
+        clientThread.drain();
+        assertNull(client.hintPoint);
+        assertTrue(mapPins.isEmpty());
+        assertNull(shortestPath.target);
+        changeGameState(GameState.LOGGED_IN);
+        tick();
+        clientThread.drain();
+        assertEquals(nextPoint, client.hintPoint);
+        assertEquals(1, mapPins.size());
+
+        stop();
+        clientThread.drain();
+        assertNull(client.hintPoint);
+        assertTrue(mapPins.isEmpty());
+        assertNull(shortestPath.target);
     }
 
     @Test
@@ -967,6 +1066,8 @@ final class IronmanAutopilotPluginLifecycleTest {
         private String routeId = IronmanAutopilotConfig.super.activeRouteId();
         private boolean shortestPathEnabled = true;
         private boolean almostReady = DEFAULT_INCLUDE_ALMOST_READY;
+        private boolean hintArrow = true;
+        private boolean worldMapPin = true;
 
         @Override
         public String activeRouteId() {
@@ -981,6 +1082,16 @@ final class IronmanAutopilotPluginLifecycleTest {
         @Override
         public boolean includeAlmostReadySuggestions() {
             return almostReady;
+        }
+
+        @Override
+        public boolean showHintArrow() {
+            return hintArrow;
+        }
+
+        @Override
+        public boolean showWorldMapPin() {
+            return worldMapPin;
         }
     }
 
@@ -1061,7 +1172,10 @@ final class IronmanAutopilotPluginLifecycleTest {
         private ItemContainer inventory;
         private int realThievingLevel = 10;
         private boolean questsFinished;
+        private boolean questInProgress;
         private boolean diaryComplete;
+        private NPC hintNpc;
+        private WorldPoint hintPoint;
         private final Shape hull = new Rectangle(20, 20, 24, 36);
         private final Client mockClient = mock(Client.class);
 
@@ -1071,7 +1185,25 @@ final class IronmanAutopilotPluginLifecycleTest {
             when(mockClient.getGameState()).thenAnswer(invocation -> gameState);
             when(mockClient.getRealSkillLevel(any(Skill.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0) == Skill.THIEVING ? realThievingLevel : 1);
-            when(mockClient.getIntStack()).thenAnswer(invocation -> new int[] {questsFinished ? 2 : 1});
+            when(mockClient.getIntStack()).thenAnswer(invocation -> new int[] {questsFinished ? 2 : questInProgress ? 0 : 1});
+            when(mockClient.hasHintArrow()).thenAnswer(invocation -> hintNpc != null || hintPoint != null);
+            when(mockClient.getHintArrowNpc()).thenAnswer(invocation -> hintNpc);
+            when(mockClient.getHintArrowPoint()).thenAnswer(invocation -> hintPoint);
+            doAnswer(invocation -> {
+                hintNpc = invocation.getArgument(0);
+                hintPoint = null;
+                return null;
+            }).when(mockClient).setHintArrow(any(NPC.class));
+            doAnswer(invocation -> {
+                hintPoint = invocation.getArgument(0);
+                hintNpc = null;
+                return null;
+            }).when(mockClient).setHintArrow(any(WorldPoint.class));
+            doAnswer(invocation -> {
+                hintNpc = null;
+                hintPoint = null;
+                return null;
+            }).when(mockClient).clearHintArrow();
             when(mockClient.getVarbitValue(VarbitID.ARDOUGNE_DIARY_EASY_COMPLETE))
                 .thenAnswer(invocation -> diaryComplete ? 1 : 0);
             when(mockClient.getItemContainer(InventoryID.INV)).thenAnswer(invocation -> inventory);

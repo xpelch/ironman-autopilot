@@ -9,9 +9,11 @@ import com.ironmanautopilot.engine.AutopilotEngine;
 import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.overlay.BankItemOverlay;
+import com.ironmanautopilot.overlay.HintArrowController;
 import com.ironmanautopilot.overlay.SceneTargetTracker;
 import com.ironmanautopilot.overlay.ShortestPathBridge;
 import com.ironmanautopilot.overlay.StepHudOverlay;
+import com.ironmanautopilot.overlay.WorldMapPinController;
 import com.ironmanautopilot.overlay.WorldStepOverlay;
 import com.ironmanautopilot.state.AccountStateTracker;
 import com.ironmanautopilot.state.AutopilotSession;
@@ -60,6 +62,7 @@ import net.runelite.client.ui.ClientToolbar;
 import net.runelite.client.ui.NavigationButton;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
+import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
 
 import java.time.Clock;
 import java.util.List;
@@ -82,6 +85,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
     @Inject private SkillIconManager skillIconManager;
     @Inject private SpriteManager spriteManager;
     @Inject private OverlayManager overlayManager;
+    @Inject private WorldMapPointManager worldMapPointManager;
     @Inject private ConfigManager configManager;
     @Inject private EventBus eventBus;
     @Inject private Gson gson;
@@ -101,6 +105,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
                         new BankItemOverlay(session),
                         new StepHudOverlay(config, session));
         runtime = started;
+        session.addListener(started.guidanceListener);
         overlays.forEach(overlayManager::add);
         startSidebar(started);
 
@@ -130,10 +135,13 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         if (stopped != null) {
             stopped.session.removeListener(stopped.panelListener);
+            stopped.session.removeListener(stopped.guidanceListener);
             SwingUtilities.invokeLater(() -> removeSidebar(stopped));
             clientThread.invoke(
                     () -> {
                         stopped.targets.clear();
+                        stopped.hintArrow.clear();
+                        stopped.worldMapPin.clear();
                         stopped.session.shutDown();
                     });
         }
@@ -166,14 +174,18 @@ public final class IronmanAutopilotPlugin extends Plugin {
             case LOGGED_IN:
                 active.session.onLoggedIn();
                 active.targets.onRegionLoaded(client.getTopLevelWorldView());
+                active.syncHintArrow();
                 break;
             case LOADING:
                 active.targets.onRegionLoading();
+                active.hintArrow.clear();
                 break;
             case LOGIN_SCREEN:
             case HOPPING:
                 active.targets.clear();
                 active.session.onLoggedOut();
+                active.hintArrow.clear();
+                active.worldMapPin.clear();
                 break;
             default:
                 break;
@@ -236,6 +248,12 @@ public final class IronmanAutopilotPlugin extends Plugin {
             case IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH:
                 dispatch(active, session -> session.configure(config.activeRouteId(), config.enableShortestPathInterop()));
                 break;
+            case IronmanAutopilotConfig.KEY_SHOW_HINT_ARROW:
+                dispatch(active, session -> active.syncHintArrow());
+                break;
+            case IronmanAutopilotConfig.KEY_SHOW_WORLD_MAP_PIN:
+                dispatch(active, session -> active.worldMapPin.sync(session.getViewSnapshot(), config.showWorldMapPin()));
+                break;
             default:
                 break;
         }
@@ -266,8 +284,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onNpcSpawned(NpcSpawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onNpcSpawned(event.getNpc());
+        if (active != null && active.targets.onNpcSpawned(event.getNpc())) {
+            active.syncHintArrow();
         }
     }
 
@@ -275,8 +293,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onNpcDespawned(NpcDespawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onNpcDespawned(event.getNpc());
+        if (active != null && active.targets.onNpcDespawned(event.getNpc())) {
+            active.syncHintArrow();
         }
     }
 
@@ -284,8 +302,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onNpcChanged(NpcChanged event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onNpcChanged(event.getNpc(), event.getOld().getId());
+        if (active != null && active.targets.onNpcChanged(event.getNpc(), event.getOld().getId())) {
+            active.syncHintArrow();
         }
     }
 
@@ -293,8 +311,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onGameObjectSpawned(GameObjectSpawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectSpawned(event.getGameObject());
+        if (active != null && active.targets.onTileObjectSpawned(event.getGameObject())) {
+            active.syncHintArrow();
         }
     }
 
@@ -302,8 +320,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onGameObjectDespawned(GameObjectDespawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectDespawned(event.getGameObject());
+        if (active != null && active.targets.onTileObjectDespawned(event.getGameObject())) {
+            active.syncHintArrow();
         }
     }
 
@@ -311,8 +329,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onWallObjectSpawned(WallObjectSpawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectSpawned(event.getWallObject());
+        if (active != null && active.targets.onTileObjectSpawned(event.getWallObject())) {
+            active.syncHintArrow();
         }
     }
 
@@ -320,8 +338,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onWallObjectDespawned(WallObjectDespawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectDespawned(event.getWallObject());
+        if (active != null && active.targets.onTileObjectDespawned(event.getWallObject())) {
+            active.syncHintArrow();
         }
     }
 
@@ -329,8 +347,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onDecorativeObjectSpawned(DecorativeObjectSpawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectSpawned(event.getDecorativeObject());
+        if (active != null && active.targets.onTileObjectSpawned(event.getDecorativeObject())) {
+            active.syncHintArrow();
         }
     }
 
@@ -338,8 +356,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onDecorativeObjectDespawned(DecorativeObjectDespawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectDespawned(event.getDecorativeObject());
+        if (active != null && active.targets.onTileObjectDespawned(event.getDecorativeObject())) {
+            active.syncHintArrow();
         }
     }
 
@@ -347,8 +365,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onGroundObjectSpawned(GroundObjectSpawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectSpawned(event.getGroundObject());
+        if (active != null && active.targets.onTileObjectSpawned(event.getGroundObject())) {
+            active.syncHintArrow();
         }
     }
 
@@ -356,13 +374,13 @@ public final class IronmanAutopilotPlugin extends Plugin {
     public void onGroundObjectDespawned(GroundObjectDespawned event) {
         ActiveRuntime active = runtime;
 
-        if (active != null) {
-            active.targets.onTileObjectDespawned(event.getGroundObject());
+        if (active != null && active.targets.onTileObjectDespawned(event.getGroundObject())) {
+            active.syncHintArrow();
         }
     }
 
     private void startSidebar(ActiveRuntime active) {
-        UiSpriteProvider sprites = new RuneLiteUiSpriteProvider(itemManager, skillIconManager, spriteManager);
+        UiSpriteProvider sprites = active.sprites;
         SuggestionEngine engine = new SuggestionEngine(active.catalog, new RequirementEvaluator(active.catalog));
         SessionViewSnapshot initial = active.session.getViewSnapshot();
 
@@ -514,6 +532,10 @@ public final class IronmanAutopilotPlugin extends Plugin {
         private final AccountStateTracker tracker;
         private final AutopilotSession session;
         private final SceneTargetTracker targets;
+        private final UiSpriteProvider sprites;
+        private final HintArrowController hintArrow;
+        private final WorldMapPinController worldMapPin;
+        private final Consumer<SessionViewSnapshot> guidanceListener;
         private final Consumer<SessionViewSnapshot> panelListener =
             snapshot -> withSidebar(this, panel -> panel.updateState(snapshot));
         // Navigation and panel references are owned by the Swing EDT.
@@ -526,6 +548,17 @@ public final class IronmanAutopilotPlugin extends Plugin {
             this.tracker = tracker;
             this.session = session;
             targets = new SceneTargetTracker(catalog);
+            sprites = new RuneLiteUiSpriteProvider(itemManager, skillIconManager, spriteManager);
+            hintArrow = new HintArrowController(client, targets);
+            worldMapPin = new WorldMapPinController(worldMapPointManager, sprites.getPluginIcon());
+            guidanceListener = snapshot -> {
+                hintArrow.sync(snapshot, config.showHintArrow());
+                worldMapPin.sync(snapshot, config.showWorldMapPin());
+            };
+        }
+
+        private void syncHintArrow() {
+            hintArrow.sync(session.getViewSnapshot(), config.showHintArrow());
         }
     }
 }

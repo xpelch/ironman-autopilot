@@ -51,10 +51,21 @@ public final class AutopilotEngine {
             int stepIndex = findActiveStepIndex(task.getSteps(), startIndex, evaluation);
 
             snapshot.activeStepIndex(stepIndex)
+                .guidanceYieldedToQuestHelper(isGuidanceYieldedToQuestHelper(task, stepIndex, state))
                 .missingItems(findMissingItems(AutopilotSnapshot.requiredItems(task, stepIndex), state));
         }
 
         return snapshot.build();
+    }
+
+    private static boolean isGuidanceYieldedToQuestHelper(TaskDefinition task, int stepIndex, AccountState state) {
+        if (stepIndex == AutopilotSnapshot.NO_ACTIVE_STEP) {
+            return false;
+        }
+
+        StepDefinition step = task.getSteps().get(stepIndex);
+        return step.getType() == StepType.DO_QUEST
+            && state.getQuestState(step.getQuest().orElseThrow()) != QuestState.NOT_STARTED;
     }
 
     private Optional<TaskDefinition> findNextTask(RouteDefinition route, RequirementEvaluator.Evaluation evaluation) {

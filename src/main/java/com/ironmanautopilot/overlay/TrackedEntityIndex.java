@@ -14,20 +14,16 @@ final class TrackedEntityIndex<Entity> {
         }
     }
 
-    void add(int entityId, Entity entity) {
+    boolean add(int entityId, Entity entity) {
         Set<Entity> entities = entitiesById.get(entityId);
 
-        if (entities != null && entity != null) {
-            entities.add(entity);
-        }
+        return entities != null && entity != null && entities.add(entity);
     }
 
-    void remove(int entityId, Entity entity) {
+    boolean remove(int entityId, Entity entity) {
         Set<Entity> entities = entitiesById.get(entityId);
 
-        if (entities != null && entity != null) {
-            entities.remove(entity);
-        }
+        return entities != null && entity != null && entities.remove(entity);
     }
 
     List<Entity> findByIds(Set<Integer> entityIds) {

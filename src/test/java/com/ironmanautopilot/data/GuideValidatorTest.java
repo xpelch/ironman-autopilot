@@ -52,7 +52,8 @@ public final class GuideValidatorTest {
                 step(StepType.INTERACT_OBJECT).objectIds(List.of(2)).build(),
                 step(StepType.WITHDRAW_BANK).items(List.of(item)).build(),
                 step(StepType.BUY_SHOP).npcIds(List.of(1)).items(List.of(item)).build(),
-                step(StepType.DO_QUEST).quest(Quest.WATERFALL_QUEST).build(),
+                step(StepType.DO_QUEST).quest(Quest.WATERFALL_QUEST)
+                    .worldPoint(location).npcIds(List.of(NpcID.HANS)).objectIds(List.of(ObjectID.WELL)).build(),
                 step(StepType.SKILL_UNTIL).skill(Skill.THIEVING).targetLevel(99).build(),
                 step(StepType.NOTE).build()))
             .build();

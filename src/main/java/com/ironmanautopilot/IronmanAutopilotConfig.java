@@ -10,6 +10,8 @@ public interface IronmanAutopilotConfig extends Config {
     String KEY_ACTIVE_ROUTE_ID = "activeRouteId";
     String KEY_ENABLE_SHORTEST_PATH = "enableShortestPathInterop";
     String KEY_INCLUDE_ALMOST_READY = "includeAlmostReadySuggestions";
+    String KEY_SHOW_HINT_ARROW = "showHintArrow";
+    String KEY_SHOW_WORLD_MAP_PIN = "showWorldMapPin";
     boolean DEFAULT_INCLUDE_ALMOST_READY = true;
 
     @ConfigItem(
@@ -50,5 +52,25 @@ public interface IronmanAutopilotConfig extends Config {
     )
     default boolean includeAlmostReadySuggestions() {
         return DEFAULT_INCLUDE_ALMOST_READY;
+    }
+
+    @ConfigItem(
+        keyName = KEY_SHOW_HINT_ARROW,
+        name = "Show hint arrow",
+        description = "Point the yellow hint arrow at the active step's target",
+        position = 4
+    )
+    default boolean showHintArrow() {
+        return true;
+    }
+
+    @ConfigItem(
+        keyName = KEY_SHOW_WORLD_MAP_PIN,
+        name = "Show world map pin",
+        description = "Mark the active step's destination on the world map",
+        position = 5
+    )
+    default boolean showWorldMapPin() {
+        return true;
     }
 }

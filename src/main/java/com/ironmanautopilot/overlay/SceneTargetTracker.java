@@ -21,33 +21,25 @@ public final class SceneTargetTracker {
         objects = new TrackedEntityIndex<>(catalog.getReferencedObjectIds());
     }
 
-    public void onNpcSpawned(NPC npc) {
-        if (npc != null) {
-            npcs.add(npc.getId(), npc);
-        }
+    public boolean onNpcSpawned(NPC npc) {
+        return npc != null && npcs.add(npc.getId(), npc);
     }
 
-    public void onNpcDespawned(NPC npc) {
-        if (npc != null) {
-            npcs.remove(npc.getId(), npc);
-        }
+    public boolean onNpcDespawned(NPC npc) {
+        return npc != null && npcs.remove(npc.getId(), npc);
     }
 
-    public void onNpcChanged(NPC npc, int previousNpcId) {
-        npcs.remove(previousNpcId, npc);
-        onNpcSpawned(npc);
+    public boolean onNpcChanged(NPC npc, int previousNpcId) {
+        boolean removed = npcs.remove(previousNpcId, npc);
+        return onNpcSpawned(npc) || removed;
     }
 
-    public void onTileObjectSpawned(TileObject object) {
-        if (object != null) {
-            objects.add(object.getId(), object);
-        }
+    public boolean onTileObjectSpawned(TileObject object) {
+        return object != null && objects.add(object.getId(), object);
     }
 
-    public void onTileObjectDespawned(TileObject object) {
-        if (object != null) {
-            objects.remove(object.getId(), object);
-        }
+    public boolean onTileObjectDespawned(TileObject object) {
+        return object != null && objects.remove(object.getId(), object);
     }
 
     public List<NPC> findNpcs(Set<Integer> npcIds) {

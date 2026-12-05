@@ -362,6 +362,26 @@ public final class AutopilotEngineTest {
         assertEquals(Optional.of(questStep), snapshot.getActiveStep());
     }
 
+    @ParameterizedTest
+    @CsvSource({"NOT_STARTED,true,true", "IN_PROGRESS,true,false", "FINISHED,false,true"})
+    void evaluate_questState_controlsQuestStartGuidance(QuestState questState, boolean questActive, boolean guided) {
+        StepDefinition questStep = StepDefinition.builder(StepType.DO_QUEST, "Start Waterfall Quest")
+            .quest(Quest.WATERFALL_QUEST).worldPoint(DESTINATION)
+            .npcIds(List.of(NpcID.HANS)).objectIds(List.of(ObjectID.WELL)).build();
+        StepDefinition next = StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to Hans")
+            .worldPoint(DESTINATION).npcIds(List.of(NpcID.HANS)).objectIds(List.of(ObjectID.WELL)).build();
+        AutopilotEngine engine = engineWithSteps(questStep, next);
+        AccountState state = AccountState.builder().questStates(Map.of(Quest.WATERFALL_QUEST, questState)).build();
+
+        AutopilotSnapshot snapshot = evaluate(engine, state);
+
+        assertEquals(Optional.of(questActive ? questStep : next), snapshot.getActiveStep());
+        assertEquals(!guided, snapshot.isGuidanceYieldedToQuestHelper());
+        assertEquals(guided ? Optional.of(DESTINATION) : Optional.empty(), snapshot.getNavigationTarget());
+        assertEquals(guided ? Set.of(NpcID.HANS) : Set.of(), snapshot.getHighlightNpcIds());
+        assertEquals(guided ? Set.of(ObjectID.WELL) : Set.of(), snapshot.getHighlightObjectIds());
+    }
+
     @Test
     void evaluate_skillAtTarget_advancesToNextStep() {
         StepDefinition training =

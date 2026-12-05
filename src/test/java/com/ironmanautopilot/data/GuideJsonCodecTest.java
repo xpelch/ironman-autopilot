@@ -163,7 +163,9 @@ final class GuideJsonCodecTest {
             "{\"type\":\"INTERACT_OBJECT\",\"description\":\"Inspect the well\",\"objectIds\":["
                 + ObjectID.WELL + "," + ObjectID.BANKBOOTH + "," + ObjectID.WELL + "],\"action\":\"Inspect\"}",
             "{\"type\":\"SKILL_UNTIL\",\"description\":\"Train Mining\",\"skill\":\"MINING\",\"targetLevel\":12}",
-            "{\"type\":\"DO_QUEST\",\"description\":\"Finish Waterfall Quest\",\"quest\":\"WATERFALL_QUEST\"}",
+            "{\"type\":\"DO_QUEST\",\"description\":\"Finish Waterfall Quest\",\"quest\":\"WATERFALL_QUEST\","
+                + "\"worldPoint\":{\"x\":3200,\"y\":3210,\"plane\":2},\"npcIds\":[" + NpcID.HANS
+                + "],\"objectIds\":[" + ObjectID.WELL + "]}",
             "{\"type\":\"WITHDRAW_BANK\",\"description\":\"Withdraw supplies\",\"items\":[{\"itemId\":"
                 + ItemID.COINS + ",\"quantity\":25},{\"itemId\":" + ItemID.TINDERBOX + ",\"quantity\":2}]}");
 
@@ -196,6 +198,9 @@ final class GuideJsonCodecTest {
         assertEquals(12, train.getTargetLevel());
 
         assertEquals(Optional.of(Quest.WATERFALL_QUEST), decoded.get(4).getQuest());
+        assertEquals(Optional.of(new WorldLocation(3200, 3210, 2)), decoded.get(4).getWorldPoint());
+        assertEquals(Set.of(NpcID.HANS), decoded.get(4).getNpcIds());
+        assertEquals(Set.of(ObjectID.WELL), decoded.get(4).getObjectIds());
         assertEquals(
             List.of(new ItemRequirement(ItemID.COINS, 25), new ItemRequirement(ItemID.TINDERBOX, 2)),
             decoded.get(5).getItems());
