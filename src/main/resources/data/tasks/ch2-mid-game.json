@@ -15,6 +15,8 @@
         "description": "The Fremennik Trials. Win enough votes in Rellekka. Craft a lyre or get one as a drop.",
         "quest": "THE_FREMENNIK_TRIALS",
         "locationHint": "Rellekka longhall, speak to Brundt",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["The council votes can be earned in any order."],
         "worldPoint": {"x": 2658, "y": 3669, "plane": 0},
         "npcIds": [9263]
@@ -46,6 +48,8 @@
         "description": "The Fremennik Isles. Support Neitiznot during the troll conflict and claim the helm.",
         "quest": "THE_FREMENNIK_ISLES",
         "locationHint": "Northern Rellekka pier, Mord Gunnars",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["Keep a yak-hide shield for the Neitiznot portion."],
         "worldPoint": {"x": 2644, "y": 3709, "plane": 0},
         "npcIds": [1900]
@@ -69,6 +73,8 @@
         "description": "Dragon Slayer I. Collect the map pieces, prepare an anti-dragon shield and defeat Elvarg.",
         "quest": "DRAGON_SLAYER_I",
         "locationHint": "Champions' Guild south of Varrock",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["The Duke of Lumbridge supplies an anti-dragon shield."],
         "worldPoint": {"x": 3190, "y": 3360, "plane": 0},
         "npcIds": [814]
@@ -110,6 +116,8 @@
         "description": "Shield of Arrav. Find a partner from the other Varrock gang and turn in both certificate halves.",
         "quest": "SHIELD_OF_ARRAV",
         "locationHint": "Varrock Palace library, Reldo",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["Coordinate gang membership with a partner before committing to a side."],
         "worldPoint": {"x": 3210, "y": 3494, "plane": 0},
         "npcIds": [4243]
@@ -119,6 +127,8 @@
         "description": "Merlin's Crystal. Free Merlin and obtain Excalibur for the Camelot quests.",
         "quest": "MERLINS_CRYSTAL",
         "locationHint": "Camelot Castle, King Arthur",
+        "teleportSpells": ["CAMELOT_TELEPORT", "CATHERBY_TELEPORT"],
+        "teleportItemIds": [8010],
         "tips": ["Keep Excalibur for later quests in the Camelot series."],
         "worldPoint": {"x": 2763, "y": 3513, "plane": 0},
         "npcIds": [3531]
@@ -128,6 +138,8 @@
         "description": "Heroes' Quest. Bring the Heroes' Guild its three trophies.",
         "quest": "HEROES_QUEST",
         "locationHint": "Heroes' Guild entrance south of Burthorpe",
+        "teleportSpells": ["FALADOR_TELEPORT", "TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8009, 8013],
         "tips": ["The gang you joined in Shield of Arrav determines your partner's role."],
         "worldPoint": {"x": 2904, "y": 3511, "plane": 0},
         "npcIds": [4923]
@@ -174,6 +186,8 @@
         "description": "Throne of Miscellania. Earn the court's approval and open the kingdom resource interface.",
         "quest": "THRONE_OF_MISCELLANIA",
         "locationHint": "Miscellania castle upstairs, King Vargas",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["The kingdom's output depends on coffers and subject approval."],
         "worldPoint": {"x": 2501, "y": 3860, "plane": 1},
         "npcIds": [3668]
@@ -183,6 +197,8 @@
         "description": "Royal Trouble. Investigate the dispute under the islands and upgrade the kingdom workforce.",
         "quest": "ROYAL_TROUBLE",
         "locationHint": "Miscellania castle upstairs, Advisor Ghrim",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["The additional workers expand the kingdom's daily gathering capacity."],
         "worldPoint": {"x": 2499, "y": 3857, "plane": 1},
         "npcIds": [5448]
@@ -206,6 +222,8 @@
         "description": "Monkey Madness I. Find the missing 10th Squad and defeat the jungle demon to open Daga's shop.",
         "quest": "MONKEY_MADNESS_I",
         "locationHint": "Grand Tree ground floor, King Narnode",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [19564, 13121, 13122, 13123, 13124],
         "tips": ["Keep a monkey greegree for future visits to Ape Atoll."],
         "worldPoint": {"x": 2465, "y": 3496, "plane": 0},
         "npcIds": [8019]
@@ -246,6 +264,8 @@
         "description": "Jungle Potion. Help Trufitus identify the jungle herbs needed for his ritual.",
         "quest": "JUNGLE_POTION",
         "locationHint": "Tai Bwo Wannai, Trufitus",
+        "teleportSpells": ["TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [11978, 1712, 8013],
         "tips": ["Each requested herb has its own source in the surrounding jungle."],
         "worldPoint": {"x": 2809, "y": 3085, "plane": 0},
         "npcIds": [4625]
@@ -255,6 +275,8 @@
         "description": "Investigate the ruins and put Rashiliyia to rest.",
         "quest": "SHILO_VILLAGE",
         "locationHint": "Eastern entrance to Shilo Village",
+        "teleportSpells": ["TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [11978, 1712, 8013],
         "tips": ["Carry the wampum belt when returning to Trufitus."],
         "worldPoint": {"x": 2884, "y": 2951, "plane": 0},
         "npcIds": [5340]
@@ -264,6 +286,8 @@
         "description": "Help the three brothers and choose the gauntlet enchantment you need first.",
         "quest": "FAMILY_CREST",
         "locationHint": "South-east Varrock, Dimintheis' house",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["The gauntlets can later be changed to a different enchantment."],
         "worldPoint": {"x": 3280, "y": 3402, "plane": 0},
         "npcIds": [4984]
@@ -306,6 +330,8 @@
         "description": "Legends' Quest. Survey the Kharazi Jungle and complete the Legends' Guild initiation.",
         "quest": "LEGENDS_QUEST",
         "locationHint": "Legends' Guild entrance north-east of Ardougne",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["The jungle survey requires mapping its western, central and eastern areas."],
         "worldPoint": {"x": 2729, "y": 3348, "plane": 0},
         "npcIds": [3951]
@@ -353,6 +379,8 @@
         "description": "Defeat the Culinaromancer and the banquet bosses.",
         "quest": "RECIPE_FOR_DISASTER__CULINAROMANCER",
         "locationHint": "Lumbridge Castle kitchen portal",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The chest's glove selection expands after all banquet guests are freed."],
         "worldPoint": {"x": 3209, "y": 3218, "plane": 0},
         "objectIds": [12354]
@@ -362,6 +390,8 @@
         "description": "Buy Barrows gloves from the Culinaromancer's Chest.",
         "completion": {"type": "ITEM_OWNED", "itemId": 7462, "quantity": 1},
         "locationHint": "Lumbridge Castle cellar",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The gloves are sold by the chest once the final quest is completed."],
         "worldPoint": {"x": 3208, "y": 9616, "plane": 0},
         "objectIds": [12308]
@@ -414,6 +444,8 @@
         "type": "NOTE",
         "description": "Earn Warriors' Guild tokens, work up to a rune defender upstairs and fight the basement cyclopes for dragon.",
         "locationHint": "Warriors' Guild in Burthorpe",
+        "teleportSpells": ["FALADOR_TELEPORT", "TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8009, 8013],
         "tips": ["Keep at least 100 guild tokens available to enter the cyclops rooms."],
         "worldPoint": {"x": 2877, "y": 3546, "plane": 0},
         "npcIds": [2461, 2135]
@@ -459,6 +491,8 @@
         "type": "NOTE",
         "description": "Defeat the Penance Queen and earn 375 points in each role. Spend the points on the fighter torso.",
         "locationHint": "Barbarian Outpost, Barbarian Assault",
+        "teleportSpells": ["BARBARIAN_TELEPORT", "CAMELOT_TELEPORT"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8010],
         "tips": ["Each of the four roles has its own points balance and progress.", "Wear suitable defensive gear for your role."],
         "worldPoint": {"x": 2532, "y": 3577, "plane": 0},
         "npcIds": [1656]
@@ -503,6 +537,8 @@
         "description": "Below Ice Mountain. Help Willow assemble her team and open the Ruins of Camdozaal.",
         "quest": "BELOW_ICE_MOUNTAIN",
         "locationHint": "South of Ice Mountain near the road",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Willow's expedition unlocks the activities inside Camdozaal."],
         "worldPoint": {"x": 3003, "y": 3435, "plane": 0},
         "npcIds": [10655]
@@ -512,6 +548,8 @@
         "description": "Romeo & Juliet. Resolve Romeo and Juliet's dispute in Varrock.",
         "quest": "ROMEO__JULIET",
         "locationHint": "Varrock Square, Romeo",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["Cadava berries grow near the south-east Varrock mine."],
         "worldPoint": {"x": 3211, "y": 3422, "plane": 0},
         "npcIds": [5037]
@@ -521,6 +559,8 @@
         "description": "What Lies Below. Investigate the Chaos altar for Rat Burgiss.",
         "quest": "WHAT_LIES_BELOW",
         "locationHint": "Road south of Varrock, Rat Burgiss",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["The chaos talisman or tiara is useful for the altar portion."],
         "worldPoint": {"x": 3266, "y": 3333, "plane": 0},
         "npcIds": [4158]
@@ -530,6 +570,8 @@
         "description": "Defender of Varrock. Follow the shield's trail and investigate the armoured zombies beneath the city.",
         "quest": "DEFENDER_OF_VARROCK",
         "locationHint": "Jolly Boar Inn north-east of Varrock",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["The armoured zombie dungeon remains accessible after the quest."],
         "worldPoint": {"x": 3283, "y": 3501, "plane": 0},
         "npcIds": [12610]
@@ -571,6 +613,8 @@
         "description": "Repair the broken axe at an anvil at 70 Smithing. Equip it at 65 Attack.",
         "completion": {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1},
         "locationHint": "Varrock west bank anvil",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["The repair requires 70 Smithing and does not consume a metal bar."],
         "worldPoint": {"x": 3187, "y": 3425, "plane": 0},
         "objectIds": [2097]
@@ -614,6 +658,8 @@
         "description": "The Eyes of Glouphrie. Help Brimstail identify the creature infiltrating the Stronghold.",
         "quest": "THE_EYES_OF_GLOUPHRIE",
         "locationHint": "Brimstail's cave in western Gnome Stronghold",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [19564, 13121, 13122, 13123, 13124],
         "tips": ["Keep the coloured discs available while solving the machine puzzles."],
         "worldPoint": {"x": 2404, "y": 3419, "plane": 0},
         "objectIds": [17209]
@@ -623,6 +669,8 @@
         "description": "The Path of Glouphrie. Track the impostor to the Poison Waste dungeon.",
         "quest": "THE_PATH_OF_GLOUPHRIE",
         "locationHint": "Tree Gnome Village, King Bolren",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [19564, 13121, 13122, 13123, 13124],
         "tips": ["The warped creatures become a repeatable source of sceptres."],
         "worldPoint": {"x": 2542, "y": 3169, "plane": 0},
         "npcIds": [4963]
@@ -663,6 +711,8 @@
           ]
         },
         "locationHint": "Poison Waste Dungeon southwest of Castle Wars",
+        "teleportSpells": ["WATCHTOWER_TELEPORT"],
+        "teleportItemIds": [2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["Both warped creature types have the sceptre on their drop tables."],
         "worldPoint": {"x": 2322, "y": 3101, "plane": 0},
         "npcIds": [12490, 12491, 12492, 12493, 12494]
@@ -709,6 +759,8 @@
         "description": "Children of the Sun. Help the Varlamorian delegation and open travel to Varlamore.",
         "quest": "CHILDREN_OF_THE_SUN",
         "locationHint": "East of Varrock Square, Alina",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["Completing this short quest opens travel to the Varlamore mainland."],
         "worldPoint": {"x": 3225, "y": 3426, "plane": 0},
         "npcIds": [12644]
@@ -718,6 +770,7 @@
         "description": "Twilight's Promise. Resolve the trouble in Civitas illa Fortis and unlock the quetzal network.",
         "quest": "TWILIGHTS_PROMISE",
         "locationHint": "Ennius Tullus in Varlamore; first travel via Varrock east gate",
+        "teleportSpells": ["CIVITAS_ILLA_FORTIS_TELEPORT"],
         "tips": ["If new to Varlamore, speak to Regulus Cento outside Varrock east gate.", "The quest introduces the quetzal transport network across Varlamore."],
         "worldPoint": {"x": 1687, "y": 3141, "plane": 0},
         "npcIds": [12892]
@@ -727,6 +780,7 @@
         "description": "Perilous Moons. Meet Eyatlalli and defeat the three Moons beneath Ralos' Rise.",
         "quest": "PERILOUS_MOONS",
         "locationHint": "South of Ralos' Rise, Attala",
+        "teleportSpells": ["CIVITAS_ILLA_FORTIS_TELEPORT"],
         "tips": ["Neypotzli provides its own supplies for use inside the dungeon."],
         "worldPoint": {"x": 1435, "y": 3124, "plane": 0},
         "npcIds": [12861]
@@ -761,6 +815,8 @@
         "description": "One Small Favour. Work through the requests from Shilo to Seers' Village and claim the two lamps.",
         "quest": "ONE_SMALL_FAVOUR",
         "locationHint": "Shilo Village antique shop, Yanni Salika",
+        "teleportSpells": ["TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [11978, 1712, 8013],
         "tips": ["Save the experience lamps for a skill that needs the experience most."],
         "worldPoint": {"x": 2836, "y": 2983, "plane": 0},
         "npcIds": [5361]
@@ -846,6 +902,8 @@
         "description": "Pirate's Treasure. Follow Redbeard Frank's clue to the buried pirate treasure.",
         "quest": "PIRATES_TREASURE",
         "locationHint": "Port Sarim docks, Redbeard Frank",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Karamjan rum cannot be carried through the standard customs route."],
         "worldPoint": {"x": 3053, "y": 3251, "plane": 0},
         "npcIds": [3643]
@@ -855,6 +913,8 @@
         "description": "Zogre Flesh Eaters. Investigate the undead ogres and learn to make brutal arrows.",
         "quest": "ZOGRE_FLESH_EATERS",
         "locationHint": "South of Castle Wars at the ogre barricade",
+        "teleportSpells": ["WATCHTOWER_TELEPORT"],
+        "teleportItemIds": [2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["Ogre coffin keys and the local bones are tied to this quest area."],
         "worldPoint": {"x": 2447, "y": 3049, "plane": 0},
         "npcIds": [860]
@@ -864,6 +924,8 @@
         "description": "Rum Deal. Repair the brewing operation and collect the holy wrench.",
         "quest": "RUM_DEAL",
         "locationHint": "North-east of the Ectofuntus, Pirate Pete",
+        "teleportSpells": ["FENKENSTRAINS_CASTLE_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["The fishbowl and diving apparatus can be useful for later quests."],
         "worldPoint": {"x": 3680, "y": 3537, "plane": 0},
         "npcIds": [601]
@@ -873,6 +935,8 @@
         "description": "Cabin Fever. Crew the pirate ship and unlock Mos Le'Harmless.",
         "quest": "CABIN_FEVER",
         "locationHint": "Port Phasmatys inn, Bill Teach",
+        "teleportSpells": ["FENKENSTRAINS_CASTLE_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["Bill Teach offers transport to Mos Le'Harmless after completion."],
         "worldPoint": {"x": 3678, "y": 3494, "plane": 0},
         "npcIds": [4011]
@@ -917,6 +981,8 @@
         "description": "Infiltrate the Black Knights' Fortress to spoil the potion.",
         "quest": "BLACK_KNIGHTS_FORTRESS",
         "locationHint": "Falador Castle top floor, Sir Amik Varze",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Bring an ordinary cabbage rather than one from Draynor Manor."],
         "worldPoint": {"x": 2959, "y": 3339, "plane": 2},
         "npcIds": [4771]
@@ -926,6 +992,8 @@
         "description": "Holy Grail. Use Excalibur to reach the Fisher Realm and recover the Grail.",
         "quest": "HOLY_GRAIL",
         "locationHint": "Camelot Castle, King Arthur",
+        "teleportSpells": ["CAMELOT_TELEPORT", "CATHERBY_TELEPORT"],
+        "teleportItemIds": [8010],
         "tips": ["Excalibur from Merlin's Crystal is needed during this quest."],
         "worldPoint": {"x": 2763, "y": 3513, "plane": 0},
         "npcIds": [3531]
@@ -935,6 +1003,8 @@
         "description": "Complete the Camelot investigation and trial.",
         "quest": "KINGS_RANSOM",
         "locationHint": "South of Sinclair Mansion, Gossip",
+        "teleportSpells": ["CAMELOT_TELEPORT", "CATHERBY_TELEPORT"],
+        "teleportItemIds": [8010],
         "tips": ["Knight Waves is a separate training activity after the quest."],
         "worldPoint": {"x": 2741, "y": 3557, "plane": 0},
         "npcIds": [4219]
@@ -944,6 +1014,8 @@
         "description": "Finish the Knight Waves training upstairs in Camelot to unlock the prayer.",
         "completion": {"type": "VARBIT", "varbitId": 3909, "minValue": 8},
         "locationHint": "Camelot Castle, Knight Waves training room",
+        "teleportSpells": ["CAMELOT_TELEPORT", "CATHERBY_TELEPORT"],
+        "teleportItemIds": [8010],
         "tips": ["The training reward unlocks Chivalry and Piety together."],
         "worldPoint": {"x": 2759, "y": 3511, "plane": 2},
         "npcIds": [4321]
@@ -954,6 +1026,8 @@
         "skill": "PRAYER",
         "targetLevel": 70,
         "locationHint": "Gilded altar or the Ectofuntus",
+        "teleportSpells": ["FENKENSTRAINS_CASTLE_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["Bank bones during the route to fund the remaining Prayer experience."]
       },
       {
@@ -1002,6 +1076,8 @@
         "description": "In Search of the Myreque. Find the Myreque hideout under the Hollows.",
         "quest": "IN_SEARCH_OF_THE_MYREQUE",
         "locationHint": "Canifis pub, Vanstrom Klause",
+        "teleportSpells": ["KHARYRLL_TELEPORT", "SALVE_GRAVEYARD_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["The bridge route through the swamp opens during the quest."],
         "worldPoint": {"x": 3503, "y": 3477, "plane": 0},
         "npcIds": [5056]
@@ -1011,6 +1087,8 @@
         "description": "In Aid of the Myreque. Set up the Burgh de Rott refuge.",
         "quest": "IN_AID_OF_THE_MYREQUE",
         "locationHint": "Myreque hideout beneath the Canifis swamp",
+        "teleportSpells": ["KHARYRLL_TELEPORT", "SALVE_GRAVEYARD_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["Burgh de Rott's bank becomes available through rebuilding."],
         "worldPoint": {"x": 3506, "y": 9837, "plane": 0},
         "npcIds": [5048]
@@ -1020,6 +1098,8 @@
         "description": "Darkness of Hallowvale. Find the Myreque contacts in Meiyerditch.",
         "quest": "DARKNESS_OF_HALLOWVALE",
         "locationHint": "Burgh de Rott pub cellar, Veliaf",
+        "teleportSpells": ["KHARYRLL_TELEPORT", "SALVE_GRAVEYARD_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["The Meiyerditch route is easier to revisit once its shortcuts are open."],
         "worldPoint": {"x": 3494, "y": 9628, "plane": 0},
         "npcIds": [9489]
@@ -1053,6 +1133,7 @@
         "description": "A Taste of Hope. Make the Ivandis flail and finish the Myreque mission for the medallion.",
         "quest": "A_TASTE_OF_HOPE",
         "locationHint": "Outside the Theatre of Blood, Garth",
+        "teleportItemIds": [22400, 4251],
         "tips": ["Drakan's medallion provides transport to the Theatre entrance."],
         "worldPoint": {"x": 3668, "y": 3217, "plane": 0},
         "npcIds": [8206]
@@ -1094,6 +1175,8 @@
         "description": "Vampyre Slayer. Defeat Count Draynor with a stake and hammer.",
         "quest": "VAMPYRE_SLAYER",
         "locationHint": "Northern Draynor Village, Morgan's house",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "DRAYNOR_MANOR_TELEPORT"],
+        "teleportItemIds": [11978, 1712, 8008],
         "tips": ["Dr Harlow in Varrock supplies the stake for the quest."],
         "worldPoint": {"x": 3098, "y": 3268, "plane": 0},
         "npcIds": [3479]
@@ -1103,6 +1186,7 @@
         "description": "Sins of the Father. Follow the Darkmeyer infiltration and defeat Vanstrom Klause.",
         "quest": "SINS_OF_THE_FATHER",
         "locationHint": "Slepe, Veliaf Hurtz",
+        "teleportItemIds": [22400, 4251],
         "tips": ["Completing the quest grants access to the city of Darkmeyer."],
         "worldPoint": {"x": 3729, "y": 3318, "plane": 0},
         "npcIds": [9489]
@@ -1131,6 +1215,7 @@
         "skill": "AGILITY",
         "targetLevel": 72,
         "locationHint": "Hallowed Sepulchre, north-east Darkmeyer",
+        "teleportItemIds": [22400, 4251],
         "tips": ["The first two floors are available before the level-72 milestone."],
         "npcIds": [9639, 9640]
       }
@@ -1176,6 +1261,8 @@
         "description": "Open the Haunted Mine's lower levels for the mithril ore task.",
         "quest": "HAUNTED_MINE",
         "locationHint": "Abandoned Mine entrance in south-west Morytania",
+        "teleportSpells": ["KHARYRLL_TELEPORT", "SALVE_GRAVEYARD_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["Salve crystals can be obtained from the mine after completion."],
         "worldPoint": {"x": 3443, "y": 3258, "plane": 0},
         "npcIds": [3611]
@@ -1203,6 +1290,8 @@
         "description": "Use the Morytania diary checklist through Hard, from the Slayer Tower to the Harmony Island patch.",
         "completion": {"type": "VARBIT", "varbitId": 4489, "minValue": 1},
         "locationHint": "Morytania region, diary checklist",
+        "teleportSpells": ["KHARYRLL_TELEPORT", "SALVE_GRAVEYARD_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["Bring the task-specific equipment listed for each diary activity.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
@@ -1212,6 +1301,8 @@
         "worldPoint": {"x": 3465, "y": 3478, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4529, "minValue": 1},
         "locationHint": "Canifis, Le-sabré",
+        "teleportSpells": ["KHARYRLL_TELEPORT", "SALVE_GRAVEYARD_TELEPORT"],
+        "teleportItemIds": [4251],
         "tips": ["Collect the new legs and diary lamp from the regional representative."]
       }
     ]
@@ -1265,6 +1356,8 @@
         "description": "Reach 153 museum Kudos and catch two dashing kebbits for a spottier cape. Finish the Varrock Hard checklist.",
         "completion": {"type": "VARBIT", "varbitId": 4481, "minValue": 1},
         "locationHint": "Varrock Museum and the surrounding region",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["The museum's exhibits and activities contribute to the Kudos total."]
       },
       {
@@ -1274,6 +1367,8 @@
         "worldPoint": {"x": 3225, "y": 3415, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4521, "minValue": 1},
         "locationHint": "Varrock Square, Toby",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["The upgraded armour expands the daily battlestave purchase limit."]
       }
     ]
@@ -1343,6 +1438,8 @@
         "description": "The Lost Tribe. Open the Dorgeshuun mine under Lumbridge Castle.",
         "quest": "THE_LOST_TRIBE",
         "locationHint": "Lumbridge Castle upstairs, Sigmund",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The quest reveals the route between Lumbridge and the cave goblins."],
         "worldPoint": {"x": 3210, "y": 3222, "plane": 1},
         "npcIds": [5322]
@@ -1352,6 +1449,8 @@
         "description": "Death to the Dorgeshuun. Help Zanik uncover the H.A.M. plot.",
         "quest": "DEATH_TO_THE_DORGESHUUN",
         "locationHint": "Dorgeshuun mines, Mistag",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["Use the Lumbridge cellar passage to reach the cave goblin guides."],
         "worldPoint": {"x": 3319, "y": 9615, "plane": 0},
         "npcIds": [7298]
@@ -1361,6 +1460,8 @@
         "description": "Another Slice of H.A.M.. Open the Dorgesh-Kaan–Keldagrim train route.",
         "quest": "ANOTHER_SLICE_OF_HAM",
         "locationHint": "Dorgesh-Kaan council chamber upstairs",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The railway becomes available as a link to Keldagrim."],
         "worldPoint": {"x": 2733, "y": 5366, "plane": 1},
         "npcIds": [2315]
@@ -1370,6 +1471,8 @@
         "description": "Unlock Bones to Peaches at the Mage Training Arena and cast it for Lumbridge Hard.",
         "completion": {"type": "VARBIT", "varbitId": 1505, "minValue": 1},
         "locationHint": "Mage Training Arena north of Al Kharid",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT"],
+        "teleportItemIds": [11978, 1712, 2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["Bones to Peaches is purchased with points from all four training rooms."],
         "worldPoint": {"x": 3363, "y": 3315, "plane": 0},
         "npcIds": [5978]
@@ -1379,6 +1482,8 @@
         "description": "For Medium, catch an impling in Puro-Puro and bring a mith grapple you made or looted in the Ancient Cavern. Finish the Medium and Hard checklists.",
         "completion": {"type": "VARBIT", "varbitId": 4497, "minValue": 1},
         "locationHint": "Puro-Puro, Ancient Cavern and Lumbridge region",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["Consult the diary checklist for the exact impling and grapple tasks.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
@@ -1388,6 +1493,8 @@
         "worldPoint": {"x": 3233, "y": 3214, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1},
         "locationHint": "Lumbridge Castle courtyard, Mikasi",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The upgraded Explorer's ring provides additional daily utility."]
       }
     ]
@@ -1442,6 +1549,8 @@
         "description": "Finish the Kandarin tiers through Hard, including the barbarian skills and Piety tasks.",
         "completion": {"type": "VARBIT", "varbitId": 4477, "minValue": 1},
         "locationHint": "Seers' Village, Barbarian Outpost and Kandarin",
+        "teleportSpells": ["BARBARIAN_TELEPORT", "CAMELOT_TELEPORT"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8010],
         "tips": ["Complete earlier diary tiers before claiming the hard-tier reward.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
@@ -1451,6 +1560,8 @@
         "worldPoint": {"x": 2759, "y": 3476, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1},
         "locationHint": "Seers' Village, the Wedge",
+        "teleportSpells": ["CAMELOT_TELEPORT", "CATHERBY_TELEPORT"],
+        "teleportItemIds": [8010],
         "tips": ["The diary improves several activities around Seers' Village."]
       }
     ]
@@ -1637,6 +1748,8 @@
         "description": "Recruitment Drive. Pass the initiation tests for the Temple Knights.",
         "quest": "RECRUITMENT_DRIVE",
         "locationHint": "Falador Castle top floor, Sir Amik Varze",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["The trials require banking your equipment and inventory before entry."],
         "worldPoint": {"x": 2959, "y": 3339, "plane": 2},
         "npcIds": [4771]
@@ -1646,6 +1759,8 @@
         "description": "Wanted!. Track Solus Dellagar for the Temple Knights.",
         "quest": "WANTED",
         "locationHint": "Falador Park, Sir Tiffy Cashien",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["The Commorb is used throughout the Temple Knights investigation."],
         "worldPoint": {"x": 2997, "y": 3373, "plane": 0},
         "npcIds": [4687]
@@ -1655,6 +1770,8 @@
         "description": "The Slug Menace. Complete the Temple Knight questline to equip proselyte.",
         "quest": "THE_SLUG_MENACE",
         "locationHint": "Falador Park, Sir Tiffy Cashien",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Keep the Commorb from Wanted for the next Temple Knights assignment."],
         "worldPoint": {"x": 2996, "y": 3373, "plane": 0},
         "npcIds": [4687]
@@ -1664,6 +1781,8 @@
         "description": "Finish Grim Tales to obtain a dwarven helmet.",
         "quest": "GRIM_TALES",
         "locationHint": "Taverley, Sylas",
+        "teleportSpells": ["FALADOR_TELEPORT", "TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8009, 8013],
         "tips": ["The quest includes a beanstalk journey and varied skill requirements."],
         "worldPoint": {"x": 2892, "y": 3454, "plane": 0},
         "npcIds": [5118]
@@ -1673,6 +1792,8 @@
         "description": "Clear Falador through Hard. For the 140 mind-rune task, use 56 Runecraft or 42 with at least three Raiments of the Eye.",
         "completion": {"type": "VARBIT", "varbitId": 4464, "minValue": 1},
         "locationHint": "Falador, White Knights' Castle and surrounding region",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["The exact mind rune target is listed in the hard diary checklist.", "Bring any suitable pickaxe for the mining tasks."]
       },
       {
@@ -1682,6 +1803,8 @@
         "worldPoint": {"x": 2978, "y": 3347, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1},
         "locationHint": "Falador Castle, Sir Rebral",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["The hard shield has an expanded daily Prayer restoration benefit."]
       }
     ]
@@ -1718,6 +1841,8 @@
         "description": "Lunar Diplomacy. Build the ceremonial outfit and complete the Lunar Isle dream challenges.",
         "quest": "LUNAR_DIPLOMACY",
         "locationHint": "Rellekka docks, Lokar Searunner",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["Keep the seal of passage for early visits to Lunar Isle."],
         "worldPoint": {"x": 2620, "y": 3693, "plane": 0},
         "npcIds": [6648]
@@ -1748,6 +1873,8 @@
         "description": "Eadgar's Ruse. Help Eadgar substitute for the trolls' intended meal.",
         "quest": "EADGARS_RUSE",
         "locationHint": "Taverley herblore shop upstairs",
+        "teleportSpells": ["FALADOR_TELEPORT", "TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8009, 8013],
         "tips": ["The Trollheim teleport shortens future trips to the Troll Stronghold."],
         "worldPoint": {"x": 2899, "y": 3429, "plane": 1},
         "npcIds": [5044]
@@ -1778,6 +1905,7 @@
         "description": "Dream Mentor. Help Cyrisus recover and defeat the dream bosses. The quest starts at 85 combat.",
         "quest": "DREAM_MENTOR",
         "locationHint": "Lunar Isle mine, entrance to Cyrisus' cave",
+        "teleportSpells": ["MOONCLAN_TELEPORT"],
         "tips": ["Bring several types of food when first helping the injured adventurer."],
         "worldPoint": {"x": 2335, "y": 10346, "plane": 2},
         "objectIds": [11399]
@@ -1823,6 +1951,8 @@
           ]
         },
         "locationHint": "Tai Bwo Wannai Cleanup activity",
+        "teleportSpells": ["TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [11978, 1712, 8013],
         "tips": ["Check the village cleanup progress before returning to the quest.", "Bring a suitable axe for jungle cleanup."]
       },
       {
@@ -1830,6 +1960,7 @@
         "description": "My Arm's Big Adventure. Teach My Arm to grow herbs and unlock the Troll Stronghold patch.",
         "quest": "MY_ARMS_BIG_ADVENTURE",
         "locationHint": "Troll Stronghold kitchen, Burntmeat",
+        "teleportSpells": ["TROLLHEIM_TELEPORT"],
         "tips": ["The herb patch is protected from disease once unlocked."],
         "worldPoint": {"x": 2845, "y": 10057, "plane": 1},
         "npcIds": [4157]
@@ -1873,6 +2004,8 @@
         "description": "Cold War. Help Larry investigate the penguins at the iceberg.",
         "quest": "COLD_WAR",
         "locationHint": "East Ardougne Zoo, Larry",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["The penguin disguise requires specific materials to construct."],
         "worldPoint": {"x": 2597, "y": 3266, "plane": 0},
         "npcIds": [827]
@@ -1882,6 +2015,7 @@
         "description": "Making Friends with My Arm. Visit Weiss and finish the quest to unlock its herb patch.",
         "quest": "MAKING_FRIENDS_WITH_MY_ARM",
         "locationHint": "Troll Stronghold kitchen, Burntmeat",
+        "teleportSpells": ["TROLLHEIM_TELEPORT"],
         "tips": ["The Weiss herb patch and basalt travel routes unlock with this quest."],
         "worldPoint": {"x": 2845, "y": 10057, "plane": 1},
         "npcIds": [4157]
@@ -1919,6 +2053,8 @@
         "description": "Regicide. Cross the Underground Pass into Tirannwn and complete the assignment from King Lathas.",
         "quest": "REGICIDE",
         "locationHint": "Ardougne Castle upstairs, King Lathas",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["A message from the king arrives after Underground Pass is complete."],
         "worldPoint": {"x": 2578, "y": 3293, "plane": 1},
         "npcIds": [9005]
@@ -1966,6 +2102,8 @@
         "description": "Sheep Herder. Drive the marked sheep into the pen outside Ardougne.",
         "quest": "SHEEP_HERDER",
         "locationHint": "East Ardougne church, Councillor Halgrive",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["The protective outfit and prod come from the quest's own suppliers."],
         "worldPoint": {"x": 2615, "y": 3298, "plane": 0},
         "npcIds": [8765]
@@ -2031,6 +2169,8 @@
         "skill": "CONSTRUCTION",
         "targetLevel": 70,
         "locationHint": "Mahogany Homes contracts or your POH",
+        "teleportSpells": ["TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [8013],
         "tips": ["Use a reliable plank supply to reach the Construction requirement."]
       },
       {
@@ -2039,6 +2179,8 @@
         "skill": "FARMING",
         "targetLevel": 70,
         "locationHint": "Farming Guild and regional patches",
+        "teleportSpells": ["KOUREND_CASTLE_TELEPORT"],
+        "teleportItemIds": [13393, 11968, 11970, 11105, 11107, 11109, 11111],
         "tips": ["Contracts can help replenish the seeds used in regular farm runs."]
       },
       {
@@ -2055,6 +2197,8 @@
         "skill": "HUNTER",
         "targetLevel": 70,
         "locationHint": "Fossil Island and Hunter training areas",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [11194, 11193, 11192, 11191, 11190, 8007],
         "tips": ["Birdhouse runs complement active Hunter experience between trips."]
       },
       {
@@ -2063,6 +2207,8 @@
         "skill": "MINING",
         "targetLevel": 70,
         "locationHint": "Mining Guild, Motherlode Mine or shooting stars",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Bank useful ores when they can support your later Smithing training.", "Use your best available pickaxe and axe for training."]
       },
       {
@@ -2071,6 +2217,8 @@
         "skill": "SMITHING",
         "targetLevel": 70,
         "locationHint": "Giants' Foundry or Blast Furnace in Keldagrim",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["Foundry commissions can make use of bars from other route activities."]
       },
       {
@@ -2079,6 +2227,8 @@
         "skill": "WOODCUTTING",
         "targetLevel": 70,
         "locationHint": "Woodcutting Guild or local tree stands",
+        "teleportSpells": ["KOUREND_CASTLE_TELEPORT"],
+        "teleportItemIds": [13393, 11968, 11970, 11105, 11107, 11109, 11111],
         "tips": ["Keep useful logs for Construction, Fletching and birdhouse runs."]
       }
     ]
@@ -2114,6 +2264,8 @@
         "description": "Making History. Investigate the Ardougne outpost and record its history.",
         "quest": "MAKING_HISTORY",
         "locationHint": "Outpost south of Tree Gnome Stronghold",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [19564, 13121, 13122, 13123, 13124],
         "tips": ["The enchanted key can lead to additional discoveries later."],
         "worldPoint": {"x": 2436, "y": 3346, "plane": 0},
         "npcIds": [3490]
@@ -2123,6 +2275,8 @@
         "description": "Song of the Elves. Rally the elves, explore the Grand Library and finish the fight for Prifddinas.",
         "quest": "SONG_OF_THE_ELVES",
         "locationHint": "North-west East Ardougne, Edmond",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["Prifddinas offers crystal equipment, skilling sites and the Gauntlet."],
         "worldPoint": {"x": 2566, "y": 3337, "plane": 0},
         "npcIds": [6204]
@@ -2170,6 +2324,8 @@
         "description": "Complete Ardougne Medium and Hard. Ultimate Ironmen fill a bucket at Bert's sandpit in place of claiming a delivery.",
         "completion": {"type": "VARBIT", "varbitId": 4460, "minValue": 1},
         "locationHint": "Ardougne and surrounding Kandarin region",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["Check both the medium and hard tasks before visiting the reward NPC.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
@@ -2179,6 +2335,8 @@
         "worldPoint": {"x": 2574, "y": 3323, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4501, "minValue": 1},
         "locationHint": "East Ardougne pub, Two-pints",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["The upgraded cloak provides more daily farm patch teleports."]
       }
     ]
@@ -2236,6 +2394,8 @@
         "worldPoint": {"x": 2467, "y": 3459, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4513, "minValue": 1},
         "locationHint": "Tree Gnome Stronghold, Elder Gnome child",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [19564, 13121, 13122, 13123, 13124],
         "tips": ["The hard-tier reward opens access to the elite void equipment upgrade."]
       }
     ]
@@ -2265,6 +2425,8 @@
         "description": "The Giant Dwarf. Take the boat to Keldagrim and resolve the Consortium statue dispute.",
         "quest": "THE_GIANT_DWARF",
         "locationHint": "Keldagrim entrance mines, Dwarven Boatman",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["The mine cart network links the city to other settlements."],
         "worldPoint": {"x": 2829, "y": 10129, "plane": 0},
         "npcIds": [7725]
@@ -2302,6 +2464,8 @@
         "description": "Elemental Workshop I. Open the Seers' Village workshop and make an elemental shield.",
         "quest": "ELEMENTAL_WORKSHOP_I",
         "locationHint": "Seers' Village, bookcase in the south-west house",
+        "teleportSpells": ["CAMELOT_TELEPORT", "CATHERBY_TELEPORT"],
+        "teleportItemIds": [8010],
         "tips": ["The slashed book contains the clues for accessing the workshop."],
         "worldPoint": {"x": 2716, "y": 3482, "plane": 0},
         "objectIds": [26113]
@@ -2311,6 +2475,8 @@
         "description": "Elemental Workshop II. Make a mind helmet for Kandarin Medium.",
         "quest": "ELEMENTAL_WORKSHOP_II",
         "locationHint": "Digsite Exam Centre library",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [11194, 11193, 11192, 11191, 11190, 8007],
         "tips": ["The second workshop quest unlocks production of mind equipment."],
         "worldPoint": {"x": 3367, "y": 3335, "plane": 0},
         "objectIds": [17382]
@@ -2342,6 +2508,8 @@
         "description": "Tai Bwo Wannai Trio. Finish the brothers' errands to unlock karambwan fishing and barbarian smithing supplies.",
         "quest": "TAI_BWO_WANNAI_TRIO",
         "locationHint": "Tai Bwo Wannai, ladder to Timfraku",
+        "teleportSpells": ["TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [11978, 1712, 8013],
         "tips": ["Speak to each brother after completion for their additional rewards."],
         "worldPoint": {"x": 2782, "y": 3087, "plane": 0},
         "objectIds": [16683]
@@ -2381,6 +2549,8 @@
         "description": "The Knight's Sword. Help the squire replace Sir Vyvin's sword.",
         "quest": "THE_KNIGHTS_SWORD",
         "locationHint": "Falador Castle courtyard, Squire",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Bring a redberry pie for Thurgo when seeking his smithing help."],
         "worldPoint": {"x": 2978, "y": 3341, "plane": 0},
         "npcIds": [4737]
@@ -2390,6 +2560,8 @@
         "description": "Doric's Quest. Take the requested ores and clay to Doric.",
         "quest": "DORICS_QUEST",
         "locationHint": "Doric's house north of Falador",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Gather six clay, four copper ore and two iron ore before visiting."],
         "worldPoint": {"x": 2951, "y": 3451, "plane": 0},
         "npcIds": [3893]
@@ -2399,6 +2571,8 @@
         "description": "Skippy and the Mogres. Help Skippy recover so you can lure mogres at Mudskipper Point.",
         "quest": "SKIPPY_AND_THE_MOGRES",
         "locationHint": "Coast south-west of Port Sarim",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["A bucket of water is needed to begin helping Skippy."],
         "worldPoint": {"x": 2982, "y": 3194, "plane": 0},
         "npcIds": [2587]
@@ -2408,6 +2582,8 @@
         "description": "Ratcatchers. Finish the quest and unlock the Port Sarim rat pits.",
         "quest": "RATCATCHERS",
         "locationHint": "Gertrude's house west of Varrock",
+        "teleportSpells": ["VARROCK_TELEPORT"],
+        "teleportItemIds": [8007, 13660],
         "tips": ["A fully grown cat is useful for the rat-catching portions."],
         "worldPoint": {"x": 3151, "y": 3413, "plane": 0},
         "npcIds": [7723]
@@ -2444,6 +2620,8 @@
         "description": "Help finish the tower and unlock its creature creation basement.",
         "quest": "TOWER_OF_LIFE",
         "locationHint": "Tower of Life south-east of Ardougne",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["The basement's creature creation combines two different ingredients."],
         "worldPoint": {"x": 2637, "y": 3218, "plane": 0},
         "npcIds": [3585]
@@ -2453,6 +2631,8 @@
         "description": "The Hand in the Sand. Investigate Bert's discovery in Yanille.",
         "quest": "THE_HAND_IN_THE_SAND",
         "locationHint": "West Yanille, Bert's house",
+        "teleportSpells": ["WATCHTOWER_TELEPORT"],
+        "teleportItemIds": [2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["Bert's daily sand delivery is useful for future glassmaking."],
         "worldPoint": {"x": 2551, "y": 3099, "plane": 0},
         "npcIds": [5815]
@@ -2485,6 +2665,8 @@
         "description": "Recover the crystals to activate the Yanille teleport.",
         "quest": "WATCHTOWER",
         "locationHint": "Watchtower north of Yanille, top floor",
+        "teleportSpells": ["WATCHTOWER_TELEPORT"],
+        "teleportItemIds": [2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["The northern trellis provides the initial path into the tower."],
         "worldPoint": {"x": 2546, "y": 3114, "plane": 2},
         "npcIds": [4397]
@@ -2508,6 +2690,8 @@
         "description": "Get Nickolaus down from the ledge to unlock box traps and eagle travel.",
         "quest": "EAGLES_PEAK",
         "locationHint": "East Ardougne Zoo, Charlie",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["The unlocked box traps support several Hunter training methods."],
         "worldPoint": {"x": 2607, "y": 3264, "plane": 0},
         "npcIds": [1495]
@@ -2549,6 +2733,8 @@
         "description": "Olaf's Quest. Help Olaf investigate the underground wreck below the coast.",
         "quest": "OLAFS_QUEST",
         "locationHint": "North-east of Rellekka, Olaf Hradson",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["The shipwreck passages contain brine rats after the quest."],
         "worldPoint": {"x": 2722, "y": 3727, "plane": 0},
         "npcIds": [4488]
@@ -2558,6 +2744,8 @@
         "description": "Between a Rock.... Investigate the gold mine with Dondakan and make a gold helmet.",
         "quest": "BETWEEN_A_ROCK",
         "locationHint": "Keldagrim south mine, Dondakan",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "WATERBIRTH_TELEPORT"],
+        "teleportItemIds": [8013],
         "tips": ["A gold helmet is required for access to the special gold mine."],
         "worldPoint": {"x": 2822, "y": 10167, "plane": 0},
         "npcIds": [4890]
@@ -2611,6 +2799,8 @@
         "description": "Goblin Diplomacy. Choose a new armour colour for the Goblin Village generals.",
         "quest": "GOBLIN_DIPLOMACY",
         "locationHint": "Goblin Village generals' hut",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["The village crates contain spare goblin mail for testing dyes."],
         "worldPoint": {"x": 2958, "y": 3512, "plane": 0},
         "npcIds": [669]
@@ -2620,6 +2810,8 @@
         "description": "Big Chompy Bird Hunting. Use Rantz's ogre bow to hunt a chompy in Feldip Hills.",
         "quest": "BIG_CHOMPY_BIRD_HUNTING",
         "locationHint": "Eastern Feldip Hills, Rantz",
+        "teleportSpells": ["WATCHTOWER_TELEPORT"],
+        "teleportItemIds": [2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["Keep the ogre bow and arrows for later diary requirements."],
         "worldPoint": {"x": 2631, "y": 2982, "plane": 0},
         "npcIds": [1470]
@@ -2629,6 +2821,8 @@
         "description": "Murder Mystery. Identify the culprit at Sinclair Mansion.",
         "quest": "MURDER_MYSTERY",
         "locationHint": "Sinclair Mansion guard, north of Camelot",
+        "teleportSpells": ["CAMELOT_TELEPORT", "CATHERBY_TELEPORT"],
+        "teleportItemIds": [8010],
         "tips": ["Search the mansion for physical evidence before naming the culprit."],
         "worldPoint": {"x": 2741, "y": 3561, "plane": 0},
         "npcIds": [4218]
@@ -2638,6 +2832,8 @@
         "description": "RFD – Another Cook's Quest. Bring the Lumbridge cook the banquet ingredients.",
         "quest": "RECIPE_FOR_DISASTER__ANOTHER_COOKS_QUEST",
         "locationHint": "Lumbridge Castle kitchen, Cook",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The fruit blast is combined with ashes for the banquet drink."],
         "worldPoint": {"x": 3209, "y": 3215, "plane": 0},
         "npcIds": [4626]
@@ -2647,6 +2843,8 @@
         "description": "RFD – Mountain Dwarf. Prepare the dwarven guest's favourite rock cake.",
         "quest": "RECIPE_FOR_DISASTER__MOUNTAIN_DWARF",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The dwarven rock cake must be cooled before the guest can eat it."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2656,6 +2854,8 @@
         "description": "RFD – Wartface & Bentnoze. Make a meal for the two goblin generals.",
         "quest": "RECIPE_FOR_DISASTER__WARTFACE__BENTNOZE",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The goblin meal requires ingredients prepared in the village kitchen."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2665,6 +2865,8 @@
         "description": "RFD – Pirate Pete: Make a fishbowl with 42 Crafting or dismantle one from Rum Deal. Bring it and use the diving equipment to prepare the dish.",
         "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["A fishbowl and helmet are required for the underwater portion."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2716,6 +2918,8 @@
         "description": "RFD – Lumbridge Guide: Identify the ingredients for the guide's cake.",
         "quest": "RECIPE_FOR_DISASTER__LUMBRIDGE_GUIDE",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["Traiborn at the Wizards' Tower helps identify the cake ingredients."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2725,6 +2929,8 @@
         "description": "RFD – Evil Dave. Use your grown cat to catch hell-rats and match Dave's stew.",
         "quest": "RECIPE_FOR_DISASTER__EVIL_DAVE",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["An adult cat makes collecting coloured spices more convenient."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2734,6 +2940,8 @@
         "description": "RFD – Skrach Uglogwee: Hunt the required bird.",
         "quest": "RECIPE_FOR_DISASTER__SKRACH_UGLOGWEE",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The ogre portion leads back to Rantz in the Feldip Hills."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2743,6 +2951,8 @@
         "description": "RFD – Sir Amik Varze: Make the brulee.",
         "quest": "RECIPE_FOR_DISASTER__SIR_AMIK_VARZE",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The brulee recipe combines ingredients from several remote areas."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2752,6 +2962,8 @@
         "description": "RFD – King Awowogei. Prepare the stuffed snake on Ape Atoll.",
         "quest": "RECIPE_FOR_DISASTER__KING_AWOWOGEI",
         "locationHint": "Lumbridge Castle banquet room entrance",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["Retain your monkey amulet and greegree for Ape Atoll travel."],
         "worldPoint": {"x": 3213, "y": 3221, "plane": 0},
         "objectIds": [12349]
@@ -2761,6 +2973,8 @@
         "description": "Alfred Grimhand's Barcrawl. Collect the bar crawl signatures for access to the lighthouse.",
         "quest": "ALFRED_GRIMHANDS_BARCRAWL",
         "locationHint": "Barbarian Outpost, agility course entrance",
+        "teleportSpells": ["BARBARIAN_TELEPORT", "CAMELOT_TELEPORT"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8010],
         "tips": ["Keep the barcrawl card until every tavern has signed it."],
         "worldPoint": {"x": 2544, "y": 3568, "plane": 0},
         "npcIds": [7285]
@@ -2770,6 +2984,8 @@
         "description": "Horror from the Deep. Help at the lighthouse and defeat the dagannoth mother.",
         "quest": "HORROR_FROM_THE_DEEP",
         "locationHint": "Lighthouse north of Barbarian Outpost",
+        "teleportSpells": ["BARBARIAN_TELEPORT", "CAMELOT_TELEPORT"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8010],
         "tips": ["Damaged god books become available once the lighthouse is safe."],
         "worldPoint": {"x": 2507, "y": 3634, "plane": 0},
         "npcIds": [4425]
@@ -2801,6 +3017,8 @@
         "description": "Sheep Shearer. Spin twenty balls of wool for Fred.",
         "quest": "SHEEP_SHEARER",
         "locationHint": "Fred's farm north-west of Lumbridge",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["Spin the required wool balls before handing them to Fred."],
         "worldPoint": {"x": 3190, "y": 3273, "plane": 0},
         "npcIds": [732]
@@ -2810,6 +3028,8 @@
         "description": "Witch's Potion. Find the ingredients for Hetty's potion in Rimmington.",
         "quest": "WITCHS_POTION",
         "locationHint": "Rimmington, Hetty's house",
+        "teleportSpells": ["TELEPORT_TO_HOUSE", "FALADOR_TELEPORT"],
+        "teleportItemIds": [8013, 8009],
         "tips": ["Burnt meat and an onion are among the potion ingredients."],
         "worldPoint": {"x": 2968, "y": 3205, "plane": 0},
         "npcIds": [4619]
@@ -2819,6 +3039,8 @@
         "description": "The Corsair Curse. Investigate the curse affecting Captain Tock's crew.",
         "quest": "THE_CORSAIR_CURSE",
         "locationHint": "Road north of Port Sarim, Captain Tock",
+        "teleportSpells": ["FALADOR_TELEPORT"],
+        "teleportItemIds": [8009],
         "tips": ["Completion opens access to the Corsair Cove bank."],
         "worldPoint": {"x": 3030, "y": 3273, "plane": 0},
         "npcIds": [7956]
@@ -2828,6 +3050,8 @@
         "description": "Misthalin Mystery. Solve the murder at the manor.",
         "quest": "MISTHALIN_MYSTERY",
         "locationHint": "South-east corner of Lumbridge Swamp",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["The manor puzzles are self-contained within the quest area."],
         "worldPoint": {"x": 3237, "y": 3155, "plane": 0},
         "npcIds": [7623]
@@ -2837,6 +3061,8 @@
         "description": "Imp Catcher. Gather four coloured beads for Wizard Mizgog.",
         "quest": "IMP_CATCHER",
         "locationHint": "Wizards' Tower top floor, Mizgog",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "DRAYNOR_MANOR_TELEPORT"],
+        "teleportItemIds": [11978, 1712, 8008],
         "tips": ["Collect one bead of each colour before approaching the wizard."],
         "worldPoint": {"x": 3103, "y": 3163, "plane": 2},
         "npcIds": [7746]
@@ -2867,6 +3093,8 @@
         "description": "Clock Tower. Return the four missing cogs to Brother Kojo's clock.",
         "quest": "CLOCK_TOWER",
         "locationHint": "Clock Tower south of Ardougne",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["Each cog belongs on a spindle of its matching colour."],
         "worldPoint": {"x": 2570, "y": 3245, "plane": 0},
         "npcIds": [3606]
@@ -2876,6 +3104,8 @@
         "description": "Monk's Friend. Recover the blanket and bring water to Brother Omad.",
         "quest": "MONKS_FRIEND",
         "locationHint": "Monastery south of East Ardougne",
+        "teleportSpells": ["ARDOUGNE_TELEPORT"],
+        "teleportItemIds": [8011, 13121, 13122, 13123, 13124],
         "tips": ["Bring a jug of water to help with the monastery's celebration."],
         "worldPoint": {"x": 2607, "y": 3211, "plane": 0},
         "npcIds": [4244]
@@ -2885,6 +3115,8 @@
         "description": "Observatory Quest. Repair the telescope and observe a constellation.",
         "quest": "OBSERVATORY_QUEST",
         "locationHint": "Observatory north of Castle Wars",
+        "teleportSpells": ["WATCHTOWER_TELEPORT"],
+        "teleportItemIds": [2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["A plank, molten glass and bronze bar are used in the repair."],
         "worldPoint": {"x": 2442, "y": 3186, "plane": 0},
         "npcIds": [5366]
@@ -2894,6 +3126,8 @@
         "description": "Tribal Totem. Help Kangai Mau retrieve the totem in Ardougne.",
         "quest": "TRIBAL_TOTEM",
         "locationHint": "Brimhaven food shop, Kangai Mau",
+        "teleportSpells": ["TELEPORT_TO_HOUSE"],
+        "teleportItemIds": [11978, 1712, 8013],
         "tips": ["The Ardougne parcel depot is central to retrieving the totem."],
         "worldPoint": {"x": 2794, "y": 3182, "plane": 0},
         "npcIds": [5316]
@@ -2925,6 +3159,8 @@
         "description": "Bring a light source and tell Juna a story to unlock the weekly experience reward.",
         "quest": "TEARS_OF_GUTHIX",
         "locationHint": "Lumbridge Swamp caves, Juna's cavern",
+        "teleportSpells": ["LUMBRIDGE_TELEPORT", "HOME_TELEPORT"],
+        "teleportItemIds": [8008],
         "tips": ["A lit sapphire lantern is required to cross the cavern gap."],
         "worldPoint": {"x": 3252, "y": 9517, "plane": 2},
         "objectIds": [3193]
@@ -2961,6 +3197,8 @@
         "description": "Barbarian Training. Work through Otto's lessons to unlock extra fishing, firemaking, smithing and farming methods.",
         "quest": "BARBARIAN_TRAINING",
         "locationHint": "Otto's Grotto north-west of Baxtorian Falls",
+        "teleportSpells": ["BARBARIAN_TELEPORT", "CAMELOT_TELEPORT"],
+        "teleportItemIds": [3853, 3855, 3857, 3859, 3861, 3863, 3865, 3867, 8010],
         "tips": ["Otto offers several training branches with distinct prerequisites."],
         "worldPoint": {"x": 2500, "y": 3488, "plane": 0},
         "npcIds": [2914]
