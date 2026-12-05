@@ -54,6 +54,7 @@ import net.runelite.api.events.NpcDespawned;
 import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.ScriptCallbackEvent;
 import net.runelite.api.events.ScriptPostFired;
+import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WallObjectDespawned;
@@ -458,6 +459,15 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         if (active != null) {
             active.bankTabController.onScriptCallbackEvent(event);
+        }
+    }
+
+    @Subscribe
+    public void onScriptPreFired(ScriptPreFired event) {
+        ActiveRuntime active = runtime;
+
+        if (active != null) {
+            active.bankTabController.onScriptPreFired(event);
         }
     }
 

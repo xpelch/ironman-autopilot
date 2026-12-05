@@ -127,6 +127,7 @@ import net.runelite.api.events.GroundObjectDespawned;
 import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.ScriptCallbackEvent;
 import net.runelite.api.events.ScriptPostFired;
+import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WidgetClosed;
@@ -494,8 +495,8 @@ final class IronmanAutopilotPluginLifecycleTest {
             eventBus.post(new ScriptPostFired(ScriptID.BANKMAIN_FINISHBUILDING));
             verify(bankTitle).setText("Ironman Autopilot: " + CLOAK_TITLE);
 
-            // Toggling native search deactivates the filter tab.
-            eventBus.post(new ScriptPostFired(ScriptID.BANKMAIN_SEARCH_TOGGLE));
+            // Toggling native search (e.g. Ctrl+F) deactivates before CS2 rebuild runs.
+            eventBus.post(new ScriptPreFired(ScriptID.BANKMAIN_SEARCH_TOGGLE));
             filterStack[0] = 1;
             filterStack[1] = ItemID.BONES;
             eventBus.post(filterMatch);
@@ -516,7 +517,7 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     @Test
-    void bankTabLifecycle_logoutConfigAndPause_hideSyntheticWidgetsAndSuppressFiltering() {
+    void bankTabLifecycle_logoutHopConfigAndPause_hideSyntheticWidgetsAndSuppressFiltering() {
         startAtCloakClaim();
         Widget bankUniverse = mock(Widget.class);
         Widget tabBackground = mock(Widget.class);
@@ -528,8 +529,85 @@ final class IronmanAutopilotPluginLifecycleTest {
         bankLoaded.setGroupId(InterfaceID.BANKMAIN);
         eventBus.post(bankLoaded);
 
+        MenuOptionClicked toggleClick = mock(MenuOptionClicked.class);
+        when(toggleClick.getWidget()).thenReturn(tabIcon);
+        when(toggleClick.getMenuOption()).thenReturn(AutopilotBankTabController.ACTION_VIEW_TAB);
+
+        ScriptCallbackEvent filterEvent = new ScriptCallbackEvent();
+        filterEvent.setEventName(AutopilotBankTabController.BANK_SEARCH_FILTER_CALLBACK);
+
+        // 1. Activate tab and verify non-matching items are filtered out.
+        eventBus.post(toggleClick);
+        clientThread.drain();
+        int[] filterStack = new int[] {1, ItemID.BONES};
+        when(client.mockClient.getIntStack()).thenReturn(filterStack);
+        when(client.mockClient.getIntStackSize()).thenReturn(2);
+        eventBus.post(filterEvent);
+        assertEquals(0, filterStack[0]);
+
+        // 2. Disabling showBankFilterTab hides widgets, re-lays out bank, and stops filtering.
+        org.mockito.Mockito.clearInvocations(tabBackground, tabIcon, bankSearch);
         config.bankFilterTab = false;
         postConfig(CONFIG_GROUP, KEY_SHOW_BANK_FILTER_TAB);
+        clientThread.drain();
+        verify(tabBackground).setHidden(true);
+        verify(tabIcon).setHidden(true);
+        verify(bankSearch).layoutBank();
+        filterStack[0] = 1;
+        eventBus.post(filterEvent);
+        assertEquals(1, filterStack[0]);
+
+        // 3. Re-enable + re-activate, then Pause guidance -> hides widgets, re-lays out, stops filtering.
+        config.bankFilterTab = true;
+        postConfig(CONFIG_GROUP, KEY_SHOW_BANK_FILTER_TAB);
+        clientThread.drain();
+        eventBus.post(toggleClick);
+        clientThread.drain();
+        org.mockito.Mockito.clearInvocations(tabBackground, tabIcon, bankSearch);
+        session().setGuidancePaused(true);
+        clientThread.drain();
+        verify(tabBackground).setHidden(true);
+        verify(tabIcon).setHidden(true);
+        verify(bankSearch).layoutBank();
+        filterStack[0] = 1;
+        eventBus.post(filterEvent);
+        assertEquals(1, filterStack[0]);
+
+        // 4. Unpause + re-activate, then LOGIN_SCREEN -> hides widgets, re-lays out, stops filtering.
+        session().setGuidancePaused(false);
+        clientThread.drain();
+        eventBus.post(toggleClick);
+        clientThread.drain();
+        org.mockito.Mockito.clearInvocations(tabBackground, tabIcon, bankSearch);
+        changeGameState(GameState.LOGIN_SCREEN);
+        clientThread.drain();
+        verify(tabBackground, org.mockito.Mockito.atLeastOnce()).setHidden(true);
+        verify(tabIcon, org.mockito.Mockito.atLeastOnce()).setHidden(true);
+        verify(bankSearch).layoutBank();
+        filterStack[0] = 1;
+        eventBus.post(filterEvent);
+        assertEquals(1, filterStack[0]);
+
+        // 5. Log back in, open bank + activate, then HOPPING -> hides widgets and re-lays out.
+        when(client.mockClient.getIntStack()).thenAnswer(invocation -> new int[] {client.questsFinished ? 2 : client.questInProgress ? 0 : 1});
+        when(bankUniverse.createChild(anyInt())).thenReturn(tabBackground, tabIcon);
+        changeGameState(GameState.LOGGED_IN);
+        tick();
+        clientThread.drain();
+        eventBus.post(bankLoaded);
+        eventBus.post(toggleClick);
+        clientThread.drain();
+        org.mockito.Mockito.clearInvocations(tabBackground, tabIcon, bankSearch);
+        changeGameState(GameState.HOPPING);
+        clientThread.drain();
+        verify(tabBackground, org.mockito.Mockito.atLeastOnce()).setHidden(true);
+        verify(tabIcon, org.mockito.Mockito.atLeastOnce()).setHidden(true);
+        verify(bankSearch).layoutBank();
+
+        // 6. Verify remaining v3 config toggles suppress registered overlays cleanly.
+        changeGameState(GameState.LOGGED_IN);
+        tick();
+        clientThread.drain();
         config.builtInPath = false;
         postConfig(CONFIG_GROUP, KEY_SHOW_BUILT_IN_PATH);
         config.minimapGuidance = false;
@@ -537,23 +615,18 @@ final class IronmanAutopilotPluginLifecycleTest {
         config.widgetHighlights = false;
         postConfig(CONFIG_GROUP, KEY_SHOW_WIDGET_HIGHLIGHTS);
         clientThread.drain();
-        verify(tabBackground).setHidden(true);
-        verify(tabIcon).setHidden(true);
-
-        config.bankFilterTab = true;
-        postConfig(CONFIG_GROUP, KEY_SHOW_BANK_FILTER_TAB);
-        clientThread.drain();
-        session().setGuidancePaused(true);
-        clientThread.drain();
-        session().setGuidancePaused(false);
-        clientThread.drain();
-
-        changeGameState(GameState.LOGIN_SCREEN);
-        clientThread.drain();
-        WidgetClosed bankClosed = new WidgetClosed(InterfaceID.BANKMAIN, 0, true);
-        eventBus.post(bankClosed);
-        verify(tabBackground, org.mockito.Mockito.atLeast(3)).setHidden(true);
-        verify(tabIcon, org.mockito.Mockito.atLeast(3)).setHidden(true);
+        MinimapGuidanceOverlay minimapOverlay = registered.stream()
+            .filter(MinimapGuidanceOverlay.class::isInstance)
+            .map(MinimapGuidanceOverlay.class::cast).findFirst().orElseThrow();
+        ActionItemHighlightOverlay actionOverlay = registered.stream()
+            .filter(ActionItemHighlightOverlay.class::isInstance)
+            .map(ActionItemHighlightOverlay.class::cast).findFirst().orElseThrow();
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(minimapOverlay.render(graphics.graphics()));
+            assertNull(actionOverlay.render(graphics.graphics()));
+            assertTrue(graphics.outlines().isEmpty());
+            assertTrue(graphics.fills().isEmpty());
+        }
     }
 
     @Test
