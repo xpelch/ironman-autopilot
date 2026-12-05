@@ -2,6 +2,7 @@ package com.ironmanautopilot.overlay.navigation;
 
 import java.awt.Polygon;
 import java.awt.Rectangle;
+import java.awt.geom.Line2D;
 import java.util.Objects;
 import java.util.Optional;
 import net.runelite.api.Point;
@@ -10,11 +11,12 @@ import net.runelite.api.coords.WorldPoint;
 public final class MinimapArrowGeometry {
     private static final int CAMERA_YAW_MODULUS = 2048;
     private static final double FULL_CIRCLE_RADIANS = Math.PI * 2.0;
-    private static final double RIM_INSET_PIXELS = 4.0;
+    private static final double RIM_INSET_PIXELS = 5.0;
     private static final double MIN_RIM_RADIUS_PIXELS = 4.0;
     private static final double CIRCLE_CONTAINMENT_MARGIN_PIXELS = 2.0;
-    private static final double ARROW_LENGTH_PIXELS = 11.0;
+    private static final double ARROW_LENGTH_PIXELS = 12.0;
     private static final double ARROW_HALF_WIDTH_PIXELS = 5.5;
+    private static final double RIM_SHAFT_LENGTH_PIXELS = 13.0;
 
     private MinimapArrowGeometry() {
     }
@@ -76,6 +78,22 @@ public final class MinimapArrowGeometry {
             (int) Math.round(baseY - perpY)
         };
         return new Polygon(xPoints, yPoints, xPoints.length);
+    }
+
+    public static Line2D.Double createRimArrowShaft(Rectangle minimapBounds, double screenAngleRadians) {
+        Objects.requireNonNull(minimapBounds, "minimapBounds");
+        double centerX = minimapBounds.getCenterX();
+        double centerY = minimapBounds.getCenterY();
+        double halfExtent = Math.min(minimapBounds.width, minimapBounds.height) / 2.0;
+        double rimRadius = Math.max(MIN_RIM_RADIUS_PIXELS, halfExtent - RIM_INSET_PIXELS);
+
+        double unitX = Math.cos(screenAngleRadians);
+        double unitY = Math.sin(screenAngleRadians);
+        double tipX = centerX + unitX * rimRadius;
+        double tipY = centerY + unitY * rimRadius;
+        double tailX = tipX - unitX * RIM_SHAFT_LENGTH_PIXELS;
+        double tailY = tipY - unitY * RIM_SHAFT_LENGTH_PIXELS;
+        return new Line2D.Double(tailX, tailY, tipX, tipY);
     }
 
     public static boolean isWithinMinimapCircle(Rectangle minimapBounds, Point point) {

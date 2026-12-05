@@ -5,6 +5,7 @@ import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.awt.image.BufferedImage;
 import java.util.Objects;
+import net.runelite.api.Point;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPoint;
 import net.runelite.client.ui.overlay.worldmap.WorldMapPointManager;
@@ -14,11 +15,34 @@ public final class WorldMapPinController {
 
     private final WorldMapPointManager manager;
     private final BufferedImage icon;
+    private final BufferedImage edgeSnapIcon;
+    private final Point imagePoint;
     private WorldMapPoint ownedPin;
 
     public WorldMapPinController(WorldMapPointManager manager, BufferedImage icon) {
+        this(manager, icon, icon, null);
+    }
+
+    public WorldMapPinController(
+            WorldMapPointManager manager,
+            BufferedImage pinIcon,
+            BufferedImage edgeSnapIcon) {
+        this(
+            manager,
+            pinIcon,
+            edgeSnapIcon,
+            new Point(pinIcon.getWidth() / 2, pinIcon.getHeight()));
+    }
+
+    private WorldMapPinController(
+            WorldMapPointManager manager,
+            BufferedImage icon,
+            BufferedImage edgeSnapIcon,
+            Point imagePoint) {
         this.manager = Objects.requireNonNull(manager, "manager");
         this.icon = Objects.requireNonNull(icon, "icon");
+        this.edgeSnapIcon = Objects.requireNonNull(edgeSnapIcon, "edgeSnapIcon");
+        this.imagePoint = imagePoint;
     }
 
     public void sync(SessionViewSnapshot view, boolean enabled) {
@@ -37,13 +61,31 @@ public final class WorldMapPinController {
         }
 
         clear();
-        WorldMapPoint pin = new WorldMapPoint(point, icon);
-        pin.setName(PIN_NAME);
-        pin.setTooltip(tooltip);
-        pin.setSnapToEdge(true);
-        pin.setJumpOnClick(true);
+        WorldMapPoint pin = createWorldMapPoint(point, tooltip);
         manager.add(pin);
         ownedPin = pin;
+    }
+
+    private WorldMapPoint createWorldMapPoint(WorldPoint point, String tooltip) {
+        WorldMapPoint pin = new WorldMapPoint(point, icon) {
+            @Override
+            public void onEdgeSnap() {
+                setImage(edgeSnapIcon);
+                setImagePoint(null);
+            }
+
+            @Override
+            public void onEdgeUnsnap() {
+                setImage(icon);
+                setImagePoint(imagePoint);
+            }
+        };
+        pin.setName(PIN_NAME);
+        pin.setTooltip(tooltip);
+        pin.setImagePoint(imagePoint);
+        pin.setSnapToEdge(true);
+        pin.setJumpOnClick(true);
+        return pin;
     }
 
     public void clear() {

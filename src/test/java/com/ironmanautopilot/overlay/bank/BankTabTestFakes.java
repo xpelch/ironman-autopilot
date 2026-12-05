@@ -141,6 +141,10 @@ final class BankTabTestFakes {
         private int textColor;
         private int opacity;
         private int spriteId = -1;
+        private int itemId = -1;
+        private int itemQuantity;
+        private int itemQuantityMode;
+        private int borderType;
         private String name = "";
         private String[] actions = new String[10];
         private boolean hasListener;
@@ -219,6 +223,26 @@ final class BankTabTestFakes {
             return spriteId;
         }
 
+        int itemId() {
+            return itemId;
+        }
+
+        int itemQuantityMode() {
+            return itemQuantityMode;
+        }
+
+        int borderType() {
+            return borderType;
+        }
+
+        int originalX() {
+            return originalX;
+        }
+
+        int originalY() {
+            return originalY;
+        }
+
         String actionAt(int slotIndex) {
             return slotIndex >= 0 && slotIndex < actions.length ? actions[slotIndex] : null;
         }
@@ -274,6 +298,26 @@ final class BankTabTestFakes {
                 case "setSpriteId":
                     spriteId = (Integer) arguments[0];
                     return targetProxy;
+                case "getItemId":
+                    return itemId;
+                case "setItemId":
+                    itemId = (Integer) arguments[0];
+                    return targetProxy;
+                case "getItemQuantity":
+                    return itemQuantity;
+                case "setItemQuantity":
+                    itemQuantity = (Integer) arguments[0];
+                    return targetProxy;
+                case "getItemQuantityMode":
+                    return itemQuantityMode;
+                case "setItemQuantityMode":
+                    itemQuantityMode = (Integer) arguments[0];
+                    return targetProxy;
+                case "getBorderType":
+                    return borderType;
+                case "setBorderType":
+                    borderType = (Integer) arguments[0];
+                    return null;
                 case "getName":
                     return name;
                 case "setName":

@@ -18,7 +18,8 @@ import net.runelite.api.events.ScriptPreFired;
 import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
-import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.gameval.ItemID;
+import net.runelite.api.widgets.ItemQuantityMode;
 import net.runelite.api.widgets.JavaScriptCallback;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.widgets.WidgetPositionMode;
@@ -41,21 +42,21 @@ public final class AutopilotBankTabController {
     private static final String OPTION_SCROLL_UP = "Scroll up";
     private static final String OPTION_SCROLL_DOWN = "Scroll down";
 
-    static final int BUTTON_LEFT = 64;
+    // Positioned directly right of Quest Helper's bank tab (x=408) and left of the bank close [X] button (x=460).
+    static final int BUTTON_LEFT = 434;
     static final int BUTTON_TOP = 5;
-    static final int BUTTON_WIDTH = 26;
-    static final int BUTTON_HEIGHT = 24;
-    private static final int ICON_INSET_LEFT = 3;
+    static final int BUTTON_WIDTH = 25;
+    static final int BUTTON_HEIGHT = 25;
+    private static final int ICON_INSET_LEFT = 1;
     private static final int ICON_INSET_TOP = 2;
-    private static final int ICON_WIDTH = 20;
-    private static final int ICON_HEIGHT = 20;
+    private static final int ICON_WIDTH = 23;
+    private static final int ICON_HEIGHT = 21;
 
-    private static final int BORDER_COLOR_ACTIVE = 0xFF981F;
-    private static final int BORDER_COLOR_PULSE = 0xFFCC33;
-    private static final int BORDER_COLOR_IDLE = 0x5B4F3F;
-    private static final int BORDER_OPACITY_ACTIVE = 0;
-    private static final int BORDER_OPACITY_IDLE = 120;
-    private static final int[] PULSE_OPACITIES = {20, 55, 95, 135, 175, 135, 95, 55};
+    // Native OSRS 25x25 bank header stone square sprites (same button style used by Quest Helper & bank header icons).
+    private static final int BUTTON_SPRITE_INACTIVE = 195;
+    private static final int BUTTON_SPRITE_ACTIVE = 196;
+    private static final int PULSE_CYCLE_TICKS = 4;
+    private static final int PULSE_HIGHLIGHT_TICKS = 2;
 
     private final Client client;
     private final IronmanAutopilotConfig config;
@@ -241,9 +242,8 @@ public final class AutopilotBankTabController {
             return;
         }
 
-        pulseTick = (pulseTick + 1) % PULSE_OPACITIES.length;
-        borderWidget.setTextColor(BORDER_COLOR_PULSE);
-        borderWidget.setOpacity(PULSE_OPACITIES[pulseTick]);
+        pulseTick = (pulseTick + 1) % PULSE_CYCLE_TICKS;
+        borderWidget.setSpriteId(pulseTick < PULSE_HIGHLIGHT_TICKS ? BUTTON_SPRITE_ACTIVE : BUTTON_SPRITE_INACTIVE);
         borderWidget.revalidate();
     }
 
@@ -408,12 +408,13 @@ public final class AutopilotBankTabController {
         }
 
         Widget clickedWidget = event.getWidget();
-        if (clickedWidget == toggleButtonWidget) {
+        if (clickedWidget == toggleButtonWidget || clickedWidget == borderWidget) {
             return true;
         }
 
         return event.getParam1() == InterfaceID.Bankmain.UNIVERSE
-                && event.getParam0() == toggleButtonWidget.getIndex()
+                && (event.getParam0() == toggleButtonWidget.getIndex()
+                        || (borderWidget != null && event.getParam0() == borderWidget.getIndex()))
                 && ACTION_VIEW_TAB.equals(event.getMenuOption());
     }
 
@@ -483,7 +484,7 @@ public final class AutopilotBankTabController {
 
     private void ensureToggleButton(Widget universe) {
         if (attachedUniverse != universe || borderWidget == null || toggleButtonWidget == null) {
-            borderWidget = universe.createChild(WidgetType.RECTANGLE);
+            borderWidget = universe.createChild(WidgetType.GRAPHIC);
             toggleButtonWidget = universe.createChild(WidgetType.GRAPHIC);
             attachedUniverse = universe;
         }
@@ -501,7 +502,12 @@ public final class AutopilotBankTabController {
         widget.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
         widget.setWidthMode(WidgetSizeMode.ABSOLUTE);
         widget.setHeightMode(WidgetSizeMode.ABSOLUTE);
-        widget.setFilled(false);
+        widget.setSpriteId(tabActive ? BUTTON_SPRITE_ACTIVE : BUTTON_SPRITE_INACTIVE);
+        widget.setName(BUTTON_NAME);
+        widget.setAction(0, ACTION_VIEW_TAB);
+        widget.setHasListener(true);
+        widget.setNoClickThrough(true);
+        widget.setOnOpListener((JavaScriptCallback) scriptEvent -> { });
         widget.setHidden(false);
         widget.revalidate();
     }
@@ -515,7 +521,10 @@ public final class AutopilotBankTabController {
         widget.setYPositionMode(WidgetPositionMode.ABSOLUTE_TOP);
         widget.setWidthMode(WidgetSizeMode.ABSOLUTE);
         widget.setHeightMode(WidgetSizeMode.ABSOLUTE);
-        widget.setSpriteId(SpriteID.SideiconsInterface.QUESTS);
+        widget.setItemId(ItemID.IRONMAN_HELM);
+        widget.setItemQuantity(1);
+        widget.setItemQuantityMode(ItemQuantityMode.NEVER);
+        widget.setBorderType(1);
         widget.setName(BUTTON_NAME);
         widget.setAction(0, ACTION_VIEW_TAB);
         widget.setHasListener(true);
@@ -532,14 +541,11 @@ public final class AutopilotBankTabController {
         }
 
         if (tabActive) {
-            borderWidget.setTextColor(BORDER_COLOR_ACTIVE);
-            borderWidget.setOpacity(BORDER_OPACITY_ACTIVE);
+            borderWidget.setSpriteId(BUTTON_SPRITE_ACTIVE);
         } else if (shouldPulse()) {
-            borderWidget.setTextColor(BORDER_COLOR_PULSE);
-            borderWidget.setOpacity(PULSE_OPACITIES[pulseTick]);
+            borderWidget.setSpriteId(pulseTick < PULSE_HIGHLIGHT_TICKS ? BUTTON_SPRITE_ACTIVE : BUTTON_SPRITE_INACTIVE);
         } else {
-            borderWidget.setTextColor(BORDER_COLOR_IDLE);
-            borderWidget.setOpacity(BORDER_OPACITY_IDLE);
+            borderWidget.setSpriteId(BUTTON_SPRITE_INACTIVE);
         }
 
         borderWidget.revalidate();

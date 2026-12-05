@@ -32,7 +32,7 @@ import java.awt.Polygon;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Stroke;
-import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.lang.reflect.Proxy;
 import java.time.Clock;
@@ -90,6 +90,9 @@ final class MinimapGuidanceOverlayTest {
 
             assertNull(overlay.render(graphics));
 
+            long arrowShaftOutlines = recording.outlines().stream()
+                .filter(Line2D.class::isInstance)
+                .count();
             long rimArrowFills = recording.fills().stream()
                 .filter(Polygon.class::isInstance)
                 .map(Polygon.class::cast)
@@ -100,7 +103,8 @@ final class MinimapGuidanceOverlayTest {
                 .map(Polygon.class::cast)
                 .filter(polygon -> polygon.npoints == 3)
                 .count();
-            assertEquals(1, rimArrowFills);
+            assertEquals(2, arrowShaftOutlines);
+            assertEquals(2, rimArrowFills);
             assertEquals(2, rimArrowOutlines);
             assertTrue(recording.outlines().stream().noneMatch(Path2D.class::isInstance));
             assertEquals(initialClip, graphics.getClipBounds());
@@ -113,7 +117,7 @@ final class MinimapGuidanceOverlayTest {
     }
 
     @Test
-    void render_inSceneTargetWithBuiltInPathEnabled_drawsPathSegmentsAndTargetDot() {
+    void render_inSceneTargetWithBuiltInPathEnabled_drawsPathSegmentsAndTargetArrow() {
         SessionHarness harness = new SessionHarness(goToTask(IN_SCENE_TARGET))
             .playerLocation(PLAYER_LOCATION);
         harness.startAndSync();
@@ -127,17 +131,20 @@ final class MinimapGuidanceOverlayTest {
             assertNull(overlay.render(recording.graphics()));
 
             long pathDraws = recording.outlines().stream().filter(Path2D.class::isInstance).count();
-            long targetDotFills = recording.fills().stream().filter(Ellipse2D.class::isInstance).count();
-            long targetDotOutlines = recording.outlines().stream().filter(Ellipse2D.class::isInstance).count();
+            long targetArrowShafts = recording.outlines().stream().filter(Line2D.class::isInstance).count();
+            long targetArrowHeads = recording.fills().stream()
+                .filter(Polygon.class::isInstance)
+                .map(Polygon.class::cast)
+                .filter(polygon -> polygon.npoints == 3)
+                .count();
             assertEquals(2, pathDraws);
-            assertEquals(1, targetDotFills);
-            assertEquals(1, targetDotOutlines);
-            assertTrue(recording.fills().stream().noneMatch(Polygon.class::isInstance));
+            assertEquals(2, targetArrowShafts);
+            assertEquals(2, targetArrowHeads);
         }
     }
 
     @Test
-    void render_inSceneTargetWithBuiltInPathDisabled_drawsTargetDotWithoutPath() {
+    void render_inSceneTargetWithBuiltInPathDisabled_drawsTargetArrowWithoutPath() {
         SessionHarness harness = new SessionHarness(goToTask(IN_SCENE_TARGET))
             .playerLocation(PLAYER_LOCATION);
         harness.startAndSync();
@@ -151,8 +158,8 @@ final class MinimapGuidanceOverlayTest {
             assertNull(overlay.render(recording.graphics()));
 
             assertEquals(0, recording.outlines().stream().filter(Path2D.class::isInstance).count());
-            assertEquals(1, recording.fills().stream().filter(Ellipse2D.class::isInstance).count());
-            assertEquals(1, recording.outlines().stream().filter(Ellipse2D.class::isInstance).count());
+            assertEquals(2, recording.outlines().stream().filter(Line2D.class::isInstance).count());
+            assertEquals(2, recording.fills().stream().filter(Polygon.class::isInstance).count());
         }
     }
 

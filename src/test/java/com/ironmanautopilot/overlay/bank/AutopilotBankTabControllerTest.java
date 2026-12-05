@@ -31,7 +31,7 @@ import net.runelite.api.events.WidgetClosed;
 import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
-import net.runelite.api.gameval.SpriteID;
+import net.runelite.api.widgets.ItemQuantityMode;
 import net.runelite.api.widgets.WidgetType;
 import org.junit.jupiter.api.Test;
 
@@ -46,10 +46,15 @@ final class AutopilotBankTabControllerTest {
         assertEquals(2, universe.children().size());
         FakeWidget borderWidget = universe.children().get(0);
         FakeWidget toggleWidget = universe.children().get(1);
-        assertEquals(WidgetType.RECTANGLE, borderWidget.widgetType());
+        assertEquals(WidgetType.GRAPHIC, borderWidget.widgetType());
+        assertEquals(AutopilotBankTabController.BUTTON_LEFT, borderWidget.originalX());
+        assertEquals(AutopilotBankTabController.BUTTON_TOP, borderWidget.originalY());
+        assertEquals(AutopilotBankTabController.ACTION_VIEW_TAB, borderWidget.actionAt(0));
         assertFalse(borderWidget.isHidden());
         assertEquals(WidgetType.GRAPHIC, toggleWidget.widgetType());
-        assertEquals(SpriteID.SideiconsInterface.QUESTS, toggleWidget.spriteId());
+        assertEquals(ItemID.IRONMAN_HELM, toggleWidget.itemId());
+        assertEquals(ItemQuantityMode.NEVER, toggleWidget.itemQuantityMode());
+        assertEquals(1, toggleWidget.borderType());
         assertEquals(AutopilotBankTabController.ACTION_VIEW_TAB, toggleWidget.actionAt(0));
         assertTrue(toggleWidget.hasListener());
         assertFalse(toggleWidget.isHidden());
@@ -260,26 +265,28 @@ final class AutopilotBankTabControllerTest {
     }
 
     @Test
-    void shouldPulseAndOnGameTick_prepPhaseWithBankableItems_advancesBorderOpacityUntilActivatedOrSatisfied() {
+    void shouldPulseAndOnGameTick_prepPhaseWithBankableItems_pulsesButtonSpriteUntilActivatedOrSatisfied() {
         Harness harness = createPrepHarness();
         FakeWidget universe = harness.openBank();
         FakeWidget borderWidget = universe.children().get(0);
         FakeWidget toggleWidget = universe.children().get(1);
 
         assertTrue(harness.controller.shouldPulse());
-        int initialOpacity = borderWidget.opacity();
+        int initialSprite = borderWidget.spriteId();
 
         harness.controller.onGameTick();
-        int pulsedOpacity = borderWidget.opacity();
-        assertNotEquals(initialOpacity, pulsedOpacity);
+        harness.controller.onGameTick();
+        int pulsedSprite = borderWidget.spriteId();
+        assertNotEquals(initialSprite, pulsedSprite);
 
         harness.controller.onMenuOptionClicked(
                 menuClick(toggleWidget.asWidget(), AutopilotBankTabController.ACTION_VIEW_TAB, 1, InterfaceID.Bankmain.UNIVERSE));
         assertFalse(harness.controller.shouldPulse());
-        int activeOpacity = borderWidget.opacity();
+        int activeSprite = borderWidget.spriteId();
 
         harness.controller.onGameTick();
-        assertEquals(activeOpacity, borderWidget.opacity());
+        harness.controller.onGameTick();
+        assertEquals(activeSprite, borderWidget.spriteId());
 
         harness.controller.onMenuOptionClicked(
                 menuClick(toggleWidget.asWidget(), AutopilotBankTabController.ACTION_VIEW_TAB, 1, InterfaceID.Bankmain.UNIVERSE));
@@ -290,24 +297,24 @@ final class AutopilotBankTabControllerTest {
     }
 
     @Test
-    void onGameTick_pulseTransitionsToIdleWithoutToggling_resetsBorderOpacityAndStopsPulsing() {
+    void onGameTick_pulseTransitionsToIdleWithoutToggling_resetsButtonSpriteAndStopsPulsing() {
         Harness harness = createPrepHarness();
         FakeWidget universe = harness.openBank();
         FakeWidget borderWidget = universe.children().get(0);
 
         assertTrue(harness.controller.shouldPulse());
         harness.controller.onGameTick();
-        int pulsingOpacity = borderWidget.opacity();
+        int highlightedSprite = borderWidget.spriteId();
 
         harness.fixture.updateInventory(Map.of(ItemID.COINS, 100, ItemID.AMULET_OF_GLORY_4, 1));
         assertFalse(harness.controller.shouldPulse());
 
         harness.controller.onGameTick();
-        int idleOpacity = borderWidget.opacity();
-        assertNotEquals(pulsingOpacity, idleOpacity);
+        int idleSprite = borderWidget.spriteId();
+        assertNotEquals(highlightedSprite, idleSprite);
 
         harness.controller.onGameTick();
-        assertEquals(idleOpacity, borderWidget.opacity());
+        assertEquals(idleSprite, borderWidget.spriteId());
     }
 
     @Test

@@ -20,6 +20,7 @@ import com.ironmanautopilot.overlay.bank.BankTabSummaryOverlay;
 import com.ironmanautopilot.overlay.highlight.ActionItemHighlightOverlay;
 import com.ironmanautopilot.overlay.highlight.DialogChoiceHighlightOverlay;
 import com.ironmanautopilot.overlay.highlight.SpellbookHighlightOverlay;
+import com.ironmanautopilot.overlay.navigation.GuidanceMarkerIcons;
 import com.ironmanautopilot.overlay.navigation.MinimapGuidanceOverlay;
 import com.ironmanautopilot.overlay.navigation.ScenePathfinder;
 import com.ironmanautopilot.overlay.navigation.WorldMapLineOverlay;
@@ -664,7 +665,11 @@ public final class IronmanAutopilotPlugin extends Plugin {
             pathfinder = new ScenePathfinder();
             sprites = new RuneLiteUiSpriteProvider(itemManager, skillIconManager, spriteManager);
             hintArrow = new HintArrowController(client, targets);
-            worldMapPin = new WorldMapPinController(worldMapPointManager, sprites.getPluginIcon());
+            worldMapPin =
+                    new WorldMapPinController(
+                            worldMapPointManager,
+                            GuidanceMarkerIcons.createWorldMapPinIcon(),
+                            GuidanceMarkerIcons.createTargetStarIcon());
             bankTabController =
                     new AutopilotBankTabController(
                             client, clientThread, itemManager, bankSearch, config, session);

@@ -18,7 +18,9 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Objects;
 import net.runelite.api.Client;
@@ -41,30 +43,28 @@ public final class MinimapGuidanceOverlay extends Overlay {
         InterfaceID.Toplevel.MINIMAP
     };
 
-    private static final Color PATH_GLOW_COLOR = new Color(98, 234, 157, 90);
-    private static final Color PATH_CORE_COLOR = new Color(138, 255, 192, 235);
-    private static final Color TARGET_FILL_COLOR = new Color(98, 234, 157, 230);
-    private static final Color TARGET_OUTLINE_COLOR = new Color(16, 26, 20, 220);
-    private static final Color ARROW_GLOW_COLOR = new Color(93, 220, 255, 95);
-    private static final Color ARROW_FILL_COLOR = new Color(93, 220, 255, 240);
-    private static final Color ARROW_BORDER_COLOR = new Color(12, 24, 34, 235);
+    private static final Color PATH_GLOW_COLOR = new Color(0, 217, 255, 85);
+    private static final Color PATH_CORE_COLOR = new Color(102, 238, 255, 235);
+    private static final Color ARROW_OUTLINE_COLOR = Color.BLACK;
+    private static final Color ARROW_CORE_COLOR = new Color(0, 217, 255);
 
     private static final Stroke PATH_GLOW_STROKE =
         new BasicStroke(4.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
     private static final Stroke PATH_CORE_STROKE =
         new BasicStroke(2.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-    private static final Stroke ARROW_GLOW_STROKE =
-        new BasicStroke(4.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-    private static final Stroke ARROW_BORDER_STROKE =
-        new BasicStroke(1.25f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-    private static final Stroke TARGET_BORDER_STROKE = new BasicStroke(1.25f);
+    private static final Stroke ARROW_OUTLINE_STROKE =
+        new BasicStroke(6.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
+    private static final Stroke ARROW_CORE_STROKE =
+        new BasicStroke(3.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
 
-    private static final double TARGET_DOT_RADIUS_PIXELS = 4.0;
+    private static final double TARGET_ARROW_TOP_OFFSET = 22.0;
+    private static final double TARGET_ARROW_TIP_OFFSET = 10.0;
 
     private final Client client;
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
     private final ScenePathfinder pathfinder;
+    private final BufferedImage targetStarIcon;
 
     @Inject
     public MinimapGuidanceOverlay(
@@ -76,6 +76,7 @@ public final class MinimapGuidanceOverlay extends Overlay {
         this.config = Objects.requireNonNull(config, "config");
         this.session = Objects.requireNonNull(session, "session");
         this.pathfinder = Objects.requireNonNull(pathfinder, "pathfinder");
+        this.targetStarIcon = GuidanceMarkerIcons.createTargetStarIcon();
 
         setPosition(OverlayPosition.DYNAMIC);
         setLayer(OverlayLayer.ABOVE_WIDGETS);
@@ -213,18 +214,16 @@ public final class MinimapGuidanceOverlay extends Overlay {
     }
 
     private void renderTargetMarker(Graphics2D graphics, Point targetMinimapPoint) {
-        double diameter = TARGET_DOT_RADIUS_PIXELS * 2.0;
-        Ellipse2D.Double circle = new Ellipse2D.Double(
-            targetMinimapPoint.getX() - TARGET_DOT_RADIUS_PIXELS,
-            targetMinimapPoint.getY() - TARGET_DOT_RADIUS_PIXELS,
-            diameter,
-            diameter);
+        int drawX = targetMinimapPoint.getX() - targetStarIcon.getWidth() / 2;
+        int drawY = targetMinimapPoint.getY() - targetStarIcon.getHeight() / 2;
+        graphics.drawImage(targetStarIcon, drawX, drawY, null);
 
-        graphics.setColor(TARGET_FILL_COLOR);
-        graphics.fill(circle);
-        graphics.setStroke(TARGET_BORDER_STROKE);
-        graphics.setColor(TARGET_OUTLINE_COLOR);
-        graphics.draw(circle);
+        Line2D.Double downShaft = new Line2D.Double(
+            targetMinimapPoint.getX(),
+            targetMinimapPoint.getY() - TARGET_ARROW_TOP_OFFSET,
+            targetMinimapPoint.getX(),
+            targetMinimapPoint.getY() - TARGET_ARROW_TIP_OFFSET);
+        drawQuestStyleArrow(graphics, downShaft);
     }
 
     private void renderEdgeArrow(
@@ -234,18 +233,25 @@ public final class MinimapGuidanceOverlay extends Overlay {
             WorldPoint targetPoint) {
         MinimapArrowGeometry.computeBearingRadians(playerPoint, targetPoint, client.getCameraYaw())
             .ifPresent(angle -> {
-                Polygon arrow = MinimapArrowGeometry.createRimArrow(minimapBounds, angle);
-                graphics.setStroke(ARROW_GLOW_STROKE);
-                graphics.setColor(ARROW_GLOW_COLOR);
-                graphics.draw(arrow);
-
-                graphics.setColor(ARROW_FILL_COLOR);
-                graphics.fill(arrow);
-
-                graphics.setStroke(ARROW_BORDER_STROKE);
-                graphics.setColor(ARROW_BORDER_COLOR);
-                graphics.draw(arrow);
+                Line2D.Double shaft = MinimapArrowGeometry.createRimArrowShaft(minimapBounds, angle);
+                drawQuestStyleArrow(graphics, shaft);
             });
+    }
+
+    private static void drawQuestStyleArrow(Graphics2D graphics, Line2D.Double shaft) {
+        Polygon head = GuidanceMarkerIcons.createArrowHeadPolygon(shaft.x1, shaft.y1, shaft.x2, shaft.y2);
+
+        graphics.setColor(ARROW_OUTLINE_COLOR);
+        graphics.setStroke(ARROW_OUTLINE_STROKE);
+        graphics.draw(shaft);
+        graphics.draw(head);
+        graphics.fill(head);
+
+        graphics.setColor(ARROW_CORE_COLOR);
+        graphics.setStroke(ARROW_CORE_STROKE);
+        graphics.draw(shaft);
+        graphics.draw(head);
+        graphics.fill(head);
     }
 
     private Rectangle resolveMinimapBounds() {
