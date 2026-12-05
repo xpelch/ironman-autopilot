@@ -18,6 +18,7 @@ import static com.ironmanautopilot.testsupport.SwingTestComponents.suggestionCar
 import static com.ironmanautopilot.ui.theme.OsrsTheme.OSRS_YELLOW;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -59,6 +60,7 @@ import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import com.ironmanautopilot.testsupport.RecordingGraphics;
 import com.ironmanautopilot.ui.AutopilotPanel;
+import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.image.BufferedImage;
@@ -266,6 +268,14 @@ final class IronmanAutopilotPluginLifecycleTest {
         assertTrue(worldOutlines().isEmpty());
         assertNull(shortestPath.target);
 
+        session().setGuidancePaused(true);
+        session().setGuidancePaused(false);
+        clientThread.drain();
+        assertNull(client.hintNpc);
+        assertNull(client.hintPoint);
+        assertTrue(mapPins.isEmpty());
+        assertNull(shortestPath.target);
+
         client.questsFinished = true;
         eventBus.post(new VarbitChanged());
         tick();
@@ -292,6 +302,89 @@ final class IronmanAutopilotPluginLifecycleTest {
         assertNull(client.hintPoint);
         assertTrue(mapPins.isEmpty());
         assertNull(shortestPath.target);
+    }
+
+    @Test
+    void guidancePause_sidebarToggle_mutesAndRestoresVisualsWhileAccountSyncStaysLive() throws Exception {
+        startAtCloakClaim();
+        AutopilotPanel panel = panel();
+        NPC targetNpc = client.hintNpc;
+        assertNotNull(targetNpc);
+        assertEquals(CLOAK_DESTINATION, shortestPath.target);
+        assertEquals(1, mapPins.size());
+        assertEquals(List.of(client.hull), worldOutlines());
+        StepHudOverlay hud = (StepHudOverlay) registered.get(2);
+        hud.setPreferredSize(new Dimension(280, 0));
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNotNull(hud.render(graphics.graphics()));
+        }
+
+        SwingUtilities.invokeAndWait(() -> button(panel, "Pause").doClick(0));
+        assertFalse(session().isGuidancePaused());
+        clientThread.drain();
+        assertTrue(session().isGuidancePaused());
+        assertNull(client.hintNpc);
+        assertNull(client.hintPoint);
+        assertTrue(mapPins.isEmpty());
+        assertNull(shortestPath.target);
+        assertTrue(worldOutlines().isEmpty());
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(hud.render(graphics.graphics()));
+            assertTrue(graphics.text().isEmpty());
+        }
+
+        client.realThievingLevel = 14;
+        eventBus.post(new StatChanged(Skill.THIEVING, 1600, 9, 42));
+        tick();
+        postConfig(CONFIG_GROUP, KEY_SHOW_HINT_ARROW);
+        postConfig(CONFIG_GROUP, KEY_SHOW_WORLD_MAP_PIN);
+        eventBus.post(new PluginChanged(new ShortestPathPlugin(), true));
+        eventBus.post(new NpcDespawned(targetNpc));
+        eventBus.post(new NpcSpawned(targetNpc));
+        clientThread.drain();
+        assertEquals(14, session().getCurrentAccountState().getSkillLevel(Skill.THIEVING));
+        assertNull(client.hintNpc);
+        assertNull(client.hintPoint);
+        assertTrue(mapPins.isEmpty());
+        assertNull(shortestPath.target);
+        assertEquals(List.of("path", "getTarget", "currentTarget", "clear"), shortestPath.messages);
+
+        flushEdt();
+        clickAndDrain(panel, "Resume");
+        assertFalse(session().isGuidancePaused());
+        assertSame(targetNpc, client.hintNpc);
+        assertEquals(CLOAK_DESTINATION, mapPins.get(0).getWorldPoint());
+        assertEquals(CLOAK_DESTINATION, shortestPath.target);
+        assertEquals(List.of(client.hull), worldOutlines());
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNotNull(hud.render(graphics.graphics()));
+        }
+
+        flushEdt();
+        clickAndDrain(panel, "Pause");
+        AutopilotSession stopped = session();
+        stop();
+        clientThread.drain();
+        assertFalse(stopped.isGuidancePaused());
+        assertTrue(mapPins.isEmpty());
+        assertNull(shortestPath.target);
+    }
+
+    @Test
+    void guidancePause_foreignHintArrowAndPath_doesNotClearThem() {
+        startAtCloakClaim();
+        WorldPoint foreignPoint = new WorldPoint(3200, 3200, 1);
+        client.hintNpc = null;
+        client.hintPoint = foreignPoint;
+        shortestPath.target = foreignPoint;
+
+        session().setGuidancePaused(true);
+        clientThread.drain();
+
+        assertEquals(foreignPoint, client.hintPoint);
+        assertEquals(foreignPoint, shortestPath.target);
+        assertTrue(mapPins.isEmpty());
+        verify(client.mockClient, never()).clearHintArrow();
     }
 
     @Test

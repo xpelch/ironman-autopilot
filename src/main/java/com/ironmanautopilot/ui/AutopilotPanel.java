@@ -16,6 +16,7 @@ import com.ironmanautopilot.ui.model.UndoAction;
 import com.ironmanautopilot.ui.theme.OsrsBevelBorder;
 import com.ironmanautopilot.ui.theme.OsrsIcons;
 import com.ironmanautopilot.ui.theme.OsrsShadowLabel;
+import com.ironmanautopilot.ui.theme.OsrsStoneButton;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
@@ -61,6 +62,9 @@ public final class AutopilotPanel extends PluginPanel {
     private final OsrsShadowLabel headerBadge = small("", OSRS_TEXT);
     private final JToggleButton autopilotTab = new JToggleButton("Autopilot");
     private final JToggleButton suggestionsTab = new JToggleButton("Suggestions");
+    private final JPanel guidanceStrip = strip(STONE_DISCLOSURE);
+    private final OsrsShadowLabel guidanceText = small("", OSRS_TEXT);
+    private final JButton guidanceToggle;
     private final JPanel bankSyncStrip = bankSyncStrip();
     private final JPanel undoStrip = strip(STONE_DISCLOSURE);
     private final OsrsShadowLabel undoText = small("", OSRS_TEXT);
@@ -79,6 +83,8 @@ public final class AutopilotPanel extends PluginPanel {
         this.suggestionEngine = Objects.requireNonNull(suggestionEngine, "suggestionEngine");
         evaluator = new RequirementEvaluator(catalog);
         actions = new SidebarActions(controls.actions, this::setUndo, this::showAutopilotTab);
+        guidanceToggle = button("Pause", OsrsStoneButton.Variant.CHIP,
+            () -> actions.setGuidancePaused(!snapshot.isGuidancePaused()));
         routeView = new AutopilotRouteView(
             catalog.getAllRoutes(),
             new AutopilotRouteView.Controls(controls.sprites, actions, this::showSuggestionsTab));
@@ -158,6 +164,9 @@ public final class AutopilotPanel extends PluginPanel {
         JPanel chrome = column();
         chrome.add(header(sprites));
         chrome.add(tabs());
+        guidanceStrip.add(guidanceText, BorderLayout.CENTER);
+        guidanceStrip.add(guidanceToggle, BorderLayout.EAST);
+        chrome.add(guidanceStrip);
         chrome.add(bankSyncStrip);
         chrome.add(undoStrip);
         chrome.add(pinnedStrip);
@@ -276,6 +285,7 @@ public final class AutopilotPanel extends PluginPanel {
     }
 
     private void refreshBody() {
+        refreshGuidanceStrip();
         boolean autopilot = selectedTab == Tab.AUTOPILOT;
         boolean synced = snapshot.isAccountSynced();
         boolean showingFocusedTask = synced && autopilot && snapshot.isUsingFocusedTask();
@@ -298,6 +308,15 @@ public final class AutopilotPanel extends PluginPanel {
             refreshSuggestions();
             showBody(suggestionsView);
         }
+    }
+
+    private void refreshGuidanceStrip() {
+        boolean paused = snapshot.isGuidancePaused();
+        guidanceStrip.setVisible(snapshot.isLoggedIn());
+        guidanceStrip.setBackground(paused ? STONE_DISCLOSURE : STONE_SURFACE);
+        guidanceText.setText(paused ? "Overlays paused" : "Overlays active");
+        guidanceText.setForeground(paused ? OSRS_AMBER : OSRS_MUTED);
+        guidanceToggle.setText(paused ? "Resume" : "Pause");
     }
 
     private void refreshSuggestions() {

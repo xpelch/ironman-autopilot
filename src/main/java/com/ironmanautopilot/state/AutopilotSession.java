@@ -31,6 +31,7 @@ public final class AutopilotSession {
     private Optional<String> activeRouteId = Optional.empty();
     private Optional<RouteDefinition> activeRoute;
     private boolean shortestPathEnabled;
+    private boolean guidancePaused;
     private boolean navigationReplayPending;
     private Optional<String> focusedTaskId = Optional.empty();
     private Optional<TaskStepCursor> stepCursor = Optional.empty();
@@ -84,7 +85,7 @@ public final class AutopilotSession {
         focusedTaskId = Optional.empty();
         tracker.onLoggedOut();
 
-        if (wasLoggedIn) {
+        if (wasLoggedIn || viewSnapshot.isGuidancePaused() != guidancePaused) {
             publishViewSnapshot(Optional.empty());
         } else {
             navigationTargets.clear();
@@ -110,7 +111,7 @@ public final class AutopilotSession {
 
     public void onTargetConsumerAvailable() {
         navigationTargets.onTargetConsumerAvailable();
-        navigationReplayPending = phase != SessionPhase.OFFLINE && shortestPathEnabled;
+        navigationReplayPending = phase != SessionPhase.OFFLINE && shortestPathEnabled && !guidancePaused;
         if (navigationReplayPending) {
             replayNavigationTarget();
         }
@@ -207,6 +208,19 @@ public final class AutopilotSession {
         return viewSnapshot;
     }
 
+    public boolean isGuidancePaused() {
+        return viewSnapshot.isGuidancePaused();
+    }
+
+    public void setGuidancePaused(boolean paused) {
+        if (guidancePaused == paused) {
+            return;
+        }
+
+        guidancePaused = paused;
+        publishViewSnapshot(getLatestSnapshot());
+    }
+
     public void addListener(Consumer<SessionViewSnapshot> listener) {
         listeners.addIfAbsent(Objects.requireNonNull(listener, "listener"));
     }
@@ -216,6 +230,7 @@ public final class AutopilotSession {
     }
 
     public void shutDown() {
+        guidancePaused = false;
         onLoggedOut();
     }
 
@@ -273,13 +288,14 @@ public final class AutopilotSession {
 
     private void publishViewSnapshot(Optional<AutopilotSnapshot> snapshot) {
         SessionViewSnapshot published = new SessionViewSnapshot(
-            phase, snapshot, tracker.getCurrentState());
+            phase, snapshot, tracker.getCurrentState(), guidancePaused);
         viewSnapshot = published;
 
         try {
-            if (published.isLoggedIn()) {
+            if (published.isLoggedIn() && !guidancePaused) {
                 snapshot.ifPresent(this::syncNavigationTarget);
             } else {
+                navigationReplayPending = false;
                 navigationTargets.clear();
             }
         } finally {
@@ -306,7 +322,7 @@ public final class AutopilotSession {
     private void syncNavigationTarget(AutopilotSnapshot snapshot) {
         navigationReplayPending = false;
         Optional<WorldLocation> target = snapshot.getNavigationTarget();
-        if (shortestPathEnabled && target.isPresent()) {
+        if (!guidancePaused && shortestPathEnabled && target.isPresent()) {
             navigationTargets.publishTarget(target.orElseThrow());
         } else {
             navigationTargets.clear();

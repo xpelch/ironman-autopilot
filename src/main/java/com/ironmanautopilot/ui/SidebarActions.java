@@ -28,6 +28,10 @@ final class SidebarActions {
         actions.openWiki(wikiUrl);
     }
 
+    void setGuidancePaused(boolean paused) {
+        actions.setGuidancePaused(paused);
+    }
+
     void complete(String taskId, String title) {
         actions.completeTask(taskId);
         setUndo.accept(Optional.of(new UndoAction(UndoActionType.COMPLETED, taskId, title)));

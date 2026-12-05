@@ -23,5 +23,7 @@ public interface AutopilotPanelActions {
 
     void clearFocusedTask();
 
+    void setGuidancePaused(boolean paused);
+
     void setIncludeAlmostReady(boolean includeAlmostReady);
 }

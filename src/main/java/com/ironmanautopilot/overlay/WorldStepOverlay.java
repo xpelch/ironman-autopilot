@@ -50,7 +50,7 @@ public final class WorldStepOverlay extends Overlay {
     public Dimension render(Graphics2D graphics) {
         AutopilotSnapshot snapshot = session.getLatestSnapshot().orElse(null);
 
-        if (snapshot == null) {
+        if (session.isGuidancePaused() || snapshot == null) {
             return null;
         }
 

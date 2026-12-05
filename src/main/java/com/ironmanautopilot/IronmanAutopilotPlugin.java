@@ -253,7 +253,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
                 dispatch(active, session -> active.syncHintArrow());
                 break;
             case IronmanAutopilotConfig.KEY_SHOW_WORLD_MAP_PIN:
-                dispatch(active, session -> active.worldMapPin.sync(session.getViewSnapshot(), config.showWorldMapPin()));
+                dispatch(active, session -> active.syncWorldMapPin());
                 break;
             default:
                 break;
@@ -525,6 +525,11 @@ public final class IronmanAutopilotPlugin extends Plugin {
         }
 
         @Override
+        public void setGuidancePaused(boolean paused) {
+            dispatch(active, session -> session.setGuidancePaused(paused));
+        }
+
+        @Override
         public void setIncludeAlmostReady(boolean includeAlmostReady) {
             dispatch(active, session -> configManager.setConfiguration(
                 IronmanAutopilotConfig.CONFIG_GROUP,
@@ -558,13 +563,17 @@ public final class IronmanAutopilotPlugin extends Plugin {
             hintArrow = new HintArrowController(client, targets);
             worldMapPin = new WorldMapPinController(worldMapPointManager, sprites.getPluginIcon());
             guidanceListener = snapshot -> {
-                hintArrow.sync(snapshot, config.showHintArrow());
-                worldMapPin.sync(snapshot, config.showWorldMapPin());
+                syncHintArrow();
+                syncWorldMapPin();
             };
         }
 
         private void syncHintArrow() {
-            hintArrow.sync(session.getViewSnapshot(), config.showHintArrow());
+            hintArrow.sync(session.getViewSnapshot(), config.showHintArrow() && !session.isGuidancePaused());
+        }
+
+        private void syncWorldMapPin() {
+            worldMapPin.sync(session.getViewSnapshot(), config.showWorldMapPin() && !session.isGuidancePaused());
         }
     }
 }

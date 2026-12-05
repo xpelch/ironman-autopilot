@@ -39,7 +39,7 @@ public final class StepHudOverlay extends OverlayPanel {
     public Dimension render(Graphics2D graphics) {
         AutopilotSnapshot snapshot = session.getLatestSnapshot().orElse(null);
 
-        if (!config.showStepHudOverlay() || snapshot == null) {
+        if (session.isGuidancePaused() || !config.showStepHudOverlay() || snapshot == null) {
             return null;
         }
 

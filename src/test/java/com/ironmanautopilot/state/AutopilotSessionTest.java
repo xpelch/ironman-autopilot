@@ -161,6 +161,103 @@ public final class AutopilotSessionTest {
     }
 
     @Test
+    void setGuidancePaused_activeTarget_clearsAndRestoresWithoutReevaluating() {
+        loginAndSync();
+        AutopilotSnapshot initial = snapshot(session);
+        List<SessionViewSnapshot> views = new ArrayList<>();
+        session.addListener(views::add);
+
+        session.setGuidancePaused(true);
+        session.setGuidancePaused(true);
+
+        assertTrue(session.isGuidancePaused());
+        assertEquals(1, navigation.clearCalls);
+        assertEquals(List.of(DESTINATION), navigation.targets);
+        assertEquals(List.of(session.getViewSnapshot()), views);
+        assertTrue(views.get(0).isGuidancePaused());
+        assertSame(initial, snapshot(session));
+
+        session.setGuidancePaused(false);
+
+        assertFalse(session.isGuidancePaused());
+        assertFalse(views.get(1).isGuidancePaused());
+        assertSame(initial, snapshot(session));
+        assertEquals(List.of(DESTINATION, DESTINATION), navigation.targets);
+    }
+
+    @Test
+    void onGameTick_pausedGuidance_keepsTrackingAndAdvancingWithoutPublishingTargets() {
+        loginAndSync();
+        session.setGuidancePaused(true);
+        client.location = Optional.of(DESTINATION);
+
+        session.onGameTick();
+
+        assertEquals(Optional.of(DESTINATION), session.getCurrentAccountState().getPlayerLocation());
+        assertEquals(Optional.of(NOTE), snapshot(session).getActiveStep());
+        assertTrue(session.getViewSnapshot().isGuidancePaused());
+        session.markTaskCompleted(PRIMARY_TASK);
+        assertEquals(SECONDARY_TASK, activeTaskId());
+        assertTrue(session.getCurrentAccountState().isManuallyCompleted(PRIMARY_TASK));
+        assertEquals(List.of(DESTINATION), navigation.targets);
+    }
+
+    @Test
+    void onTargetConsumerAvailable_pausedGuidance_doesNotReplayUntilResumed() {
+        loginAndSync();
+        session.setGuidancePaused(true);
+        session.onTargetConsumerUnavailable();
+
+        session.onTargetConsumerAvailable();
+        session.configure(PRIMARY_ROUTE, false);
+        session.configure(PRIMARY_ROUTE, true);
+        session.onGameTick();
+
+        assertEquals(List.of(DESTINATION), navigation.targets);
+        session.setGuidancePaused(false);
+        assertEquals(List.of(DESTINATION, DESTINATION), navigation.targets);
+    }
+
+    @Test
+    void onGameTick_pausedDuringInitialSync_publishesAccountWithoutTarget() {
+        session.configure(PRIMARY_ROUTE, true);
+        session.onLoggedIn();
+        session.setGuidancePaused(true);
+
+        session.onGameTick();
+
+        assertTrue(session.getViewSnapshot().isAccountSynced());
+        assertTrue(session.getViewSnapshot().isGuidancePaused());
+        assertEquals(Optional.of(GO_TO), snapshot(session).getActiveStep());
+        assertTrue(navigation.targets.isEmpty());
+    }
+
+    @Test
+    void setGuidancePaused_resumingWithInteropDisabled_doesNotPublishTarget() {
+        loginAndSync();
+        session.setGuidancePaused(true);
+        session.configure(PRIMARY_ROUTE, false);
+
+        session.setGuidancePaused(false);
+
+        assertFalse(session.isGuidancePaused());
+        assertEquals(List.of(DESTINATION), navigation.targets);
+    }
+
+    @Test
+    void shutDown_pausedOfflineSession_resetsPauseState() {
+        loginAndSync();
+        session.setGuidancePaused(true);
+        session.onLoggedOut();
+
+        session.shutDown();
+
+        assertFalse(session.isGuidancePaused());
+        assertFalse(session.getViewSnapshot().isGuidancePaused());
+        assertEquals(SessionPhase.OFFLINE, session.getViewSnapshot().getPhase());
+    }
+
+    @Test
     void onGameTick_afterLogin_publishesSnapshotAndPath() {
         session.configure(PRIMARY_ROUTE, true);
         session.onLoggedIn();

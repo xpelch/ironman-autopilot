@@ -11,12 +11,20 @@ public class SessionViewSnapshot {
     SessionPhase phase;
     Optional<AutopilotSnapshot> autopilotSnapshot;
     AccountState accountState;
+    boolean guidancePaused;
 
     public SessionViewSnapshot(
         SessionPhase phase, Optional<AutopilotSnapshot> autopilotSnapshot, AccountState accountState) {
+        this(phase, autopilotSnapshot, accountState, false);
+    }
+
+    public SessionViewSnapshot(
+        SessionPhase phase, Optional<AutopilotSnapshot> autopilotSnapshot, AccountState accountState,
+        boolean guidancePaused) {
         this.phase = Objects.requireNonNull(phase, "phase");
         this.autopilotSnapshot = Objects.requireNonNull(autopilotSnapshot, "autopilotSnapshot");
         this.accountState = Objects.requireNonNull(accountState, "accountState");
+        this.guidancePaused = guidancePaused;
         if (phase == SessionPhase.OFFLINE && autopilotSnapshot.isPresent()) {
             throw new IllegalArgumentException("An offline session cannot have an autopilot snapshot");
         }
