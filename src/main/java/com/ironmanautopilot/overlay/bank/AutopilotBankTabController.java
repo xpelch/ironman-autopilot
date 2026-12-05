@@ -34,11 +34,16 @@ public final class AutopilotBankTabController {
 
     private static final String TITLE_PREFIX = "Ironman Autopilot";
     private static final String BUTTON_NAME = "<col=ff981f>Ironman Autopilot</col>";
+    private static final String OPTION_VIEW_TAG_TAB = "View tag tab";
+    private static final String OPTION_OPEN_TAG_TAB = "Open tag tab";
+    private static final String OPTION_VIEW_TAG_TABS = "View tag tabs";
+    private static final String OPTION_SCROLL_UP = "Scroll up";
+    private static final String OPTION_SCROLL_DOWN = "Scroll down";
 
-    private static final int BUTTON_LEFT = 64;
-    private static final int BUTTON_TOP = 5;
-    private static final int BUTTON_WIDTH = 26;
-    private static final int BUTTON_HEIGHT = 24;
+    static final int BUTTON_LEFT = 64;
+    static final int BUTTON_TOP = 5;
+    static final int BUTTON_WIDTH = 26;
+    static final int BUTTON_HEIGHT = 24;
     private static final int ICON_INSET_LEFT = 3;
     private static final int ICON_INSET_TOP = 2;
     private static final int ICON_WIDTH = 20;
@@ -56,6 +61,7 @@ public final class AutopilotBankTabController {
     private final AutopilotSession session;
     private final IntUnaryOperator canonicalizer;
     private final Runnable layoutBankAction;
+    private final Runnable resetBankSearchAction;
 
     private boolean tabActive;
     private int pulseTick;
@@ -80,7 +86,8 @@ public final class AutopilotBankTabController {
                 Objects.requireNonNull(itemManager, "itemManager")::canonicalize,
                 createLayoutBankAction(
                         Objects.requireNonNull(clientThread, "clientThread"),
-                        Objects.requireNonNull(bankSearch, "bankSearch")));
+                        Objects.requireNonNull(bankSearch, "bankSearch")),
+                createResetBankSearchAction(clientThread, bankSearch));
     }
 
     AutopilotBankTabController(
@@ -89,11 +96,22 @@ public final class AutopilotBankTabController {
             AutopilotSession session,
             IntUnaryOperator canonicalizer,
             Runnable layoutBankAction) {
+        this(client, config, session, canonicalizer, layoutBankAction, layoutBankAction);
+    }
+
+    AutopilotBankTabController(
+            Client client,
+            IronmanAutopilotConfig config,
+            AutopilotSession session,
+            IntUnaryOperator canonicalizer,
+            Runnable layoutBankAction,
+            Runnable resetBankSearchAction) {
         this.client = Objects.requireNonNull(client, "client");
         this.config = Objects.requireNonNull(config, "config");
         this.session = Objects.requireNonNull(session, "session");
         this.canonicalizer = Objects.requireNonNull(canonicalizer, "canonicalizer");
         this.layoutBankAction = Objects.requireNonNull(layoutBankAction, "layoutBankAction");
+        this.resetBankSearchAction = Objects.requireNonNull(resetBankSearchAction, "resetBankSearchAction");
         syncPlan();
     }
 
@@ -142,17 +160,13 @@ public final class AutopilotBankTabController {
         }
 
         if (isNativeBankTabClick(event)) {
-            tabActive = false;
-            pulseTick = 0;
-            updateButtonVisuals();
+            deactivateTab();
             layoutBankAction.run();
             return;
         }
 
         if (isNativeBankSearchClick(event)) {
-            tabActive = false;
-            pulseTick = 0;
-            updateButtonVisuals();
+            deactivateTab();
         }
     }
 
@@ -178,11 +192,10 @@ public final class AutopilotBankTabController {
         }
 
         int scriptId = event.getScriptId();
-        if (scriptId == ScriptID.BANKMAIN_SEARCHING) {
+        // BANKMAIN_SEARCHING is invoked inside every BANKMAIN_BUILD before item filtering runs.
+        if (scriptId == ScriptID.BANKMAIN_SEARCH_TOGGLE) {
             if (tabActive) {
-                tabActive = false;
-                pulseTick = 0;
-                updateButtonVisuals();
+                deactivateTab();
             }
             return;
         }
@@ -273,11 +286,11 @@ public final class AutopilotBankTabController {
         return tabActive;
     }
 
-    public boolean shouldEnableTab() {
+    boolean shouldEnableTab() {
         return isSnapshotEligible(session.getViewSnapshot());
     }
 
-    public boolean shouldPulse() {
+    boolean shouldPulse() {
         SessionViewSnapshot snapshot = session.getViewSnapshot();
         if (tabActive || !isSnapshotEligible(snapshot)) {
             return false;
@@ -297,6 +310,10 @@ public final class AutopilotBankTabController {
 
     private static Runnable createLayoutBankAction(ClientThread clientThread, BankSearch bankSearch) {
         return () -> clientThread.invoke(bankSearch::layoutBank);
+    }
+
+    private static Runnable createResetBankSearchAction(ClientThread clientThread, BankSearch bankSearch) {
+        return () -> clientThread.invoke(() -> bankSearch.reset(true));
     }
 
     private boolean isSnapshotEligible(SessionViewSnapshot snapshot) {
@@ -345,7 +362,7 @@ public final class AutopilotBankTabController {
         tabActive = !tabActive;
         pulseTick = 0;
         updateButtonVisuals();
-        layoutBankAction.run();
+        resetBankSearchAction.run();
     }
 
     private void handleSearchingTagTabCallback() {
@@ -394,7 +411,12 @@ public final class AutopilotBankTabController {
     }
 
     private boolean isNativeBankTabClick(MenuOptionClicked event) {
-        if (event.getParam1() == InterfaceID.Bankmain.TABS) {
+        String menuOption = event.getMenuOption();
+        if (isBankTagScrollOption(menuOption)) {
+            return false;
+        }
+
+        if (isBankTabComponent(event.getParam1()) || isBankTagMenuOption(menuOption)) {
             return true;
         }
 
@@ -403,8 +425,33 @@ public final class AutopilotBankTabController {
             return false;
         }
 
-        return clickedWidget.getId() == InterfaceID.Bankmain.TABS
-                || clickedWidget.getParentId() == InterfaceID.Bankmain.TABS;
+        return isBankTabComponent(clickedWidget.getId())
+                || isBankTabParentComponent(clickedWidget.getParentId());
+    }
+
+    private static boolean isBankTabComponent(int componentId) {
+        return componentId == InterfaceID.Bankmain.TABS
+                || componentId == InterfaceID.Bankmain.ITEMS_CONTAINER
+                || componentId == InterfaceID.Bankmain.BANKTAGS_DISPLAY_CONTAINER
+                || componentId == InterfaceID.Bankmain.BANKTAGS_DISPLAY_ITEMS
+                || componentId == InterfaceID.Bankmain.BANKTAGS_HEADERS;
+    }
+
+    private static boolean isBankTabParentComponent(int parentId) {
+        return parentId == InterfaceID.Bankmain.TABS
+                || parentId == InterfaceID.Bankmain.BANKTAGS_DISPLAY_CONTAINER
+                || parentId == InterfaceID.Bankmain.BANKTAGS_DISPLAY_ITEMS
+                || parentId == InterfaceID.Bankmain.BANKTAGS_HEADERS;
+    }
+
+    private static boolean isBankTagMenuOption(String menuOption) {
+        return OPTION_VIEW_TAG_TAB.equals(menuOption)
+                || OPTION_OPEN_TAG_TAB.equals(menuOption)
+                || OPTION_VIEW_TAG_TABS.equals(menuOption);
+    }
+
+    private static boolean isBankTagScrollOption(String menuOption) {
+        return OPTION_SCROLL_UP.equals(menuOption) || OPTION_SCROLL_DOWN.equals(menuOption);
     }
 
     private boolean isNativeBankSearchClick(MenuOptionClicked event) {
@@ -500,6 +547,12 @@ public final class AutopilotBankTabController {
         String taskTitle = currentPlan.map(BankTabItemPlan::getActiveTaskTitle).orElse("");
         String fullTitle = taskTitle.isEmpty() ? TITLE_PREFIX : TITLE_PREFIX + ": " + taskTitle;
         titleWidget.setText(fullTitle);
+    }
+
+    private void deactivateTab() {
+        tabActive = false;
+        pulseTick = 0;
+        updateButtonVisuals();
     }
 
     private void deactivateAndHide() {

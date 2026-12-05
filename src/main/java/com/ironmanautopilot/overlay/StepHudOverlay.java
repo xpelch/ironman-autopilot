@@ -5,10 +5,14 @@ import static com.ironmanautopilot.ui.theme.OsrsTheme.*;
 import com.google.inject.Inject;
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.GuidancePhase;
+import com.ironmanautopilot.engine.GuidancePhaseResolver;
 import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.AutopilotSession;
+import com.ironmanautopilot.state.SessionViewSnapshot;
 
+import net.runelite.api.Client;
 import net.runelite.client.ui.overlay.OverlayPanel;
 import net.runelite.client.ui.overlay.OverlayPosition;
 import net.runelite.client.ui.overlay.components.LineComponent;
@@ -17,18 +21,26 @@ import net.runelite.client.ui.overlay.components.TitleComponent;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.util.Objects;
 import java.util.Optional;
 
 public final class StepHudOverlay extends OverlayPanel {
+    private final Client client;
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
     private AutopilotSnapshot renderedSnapshot;
     private Optional<WorldLocation> renderedLocation = Optional.empty();
+    private GuidancePhase renderedPhase;
+
+    public StepHudOverlay(IronmanAutopilotConfig config, AutopilotSession session) {
+        this(null, config, session);
+    }
 
     @Inject
-    public StepHudOverlay(IronmanAutopilotConfig config, AutopilotSession session) {
-        this.config = config;
-        this.session = session;
+    public StepHudOverlay(Client client, IronmanAutopilotConfig config, AutopilotSession session) {
+        this.client = client;
+        this.config = Objects.requireNonNull(config, "config");
+        this.session = Objects.requireNonNull(session, "session");
 
         setPosition(OverlayPosition.TOP_LEFT);
         setPriority(PRIORITY_MED);
@@ -37,19 +49,31 @@ public final class StepHudOverlay extends OverlayPanel {
 
     @Override
     public Dimension render(Graphics2D graphics) {
-        AutopilotSnapshot snapshot = session.getLatestSnapshot().orElse(null);
-
-        if (session.isGuidancePaused() || !config.showStepHudOverlay() || snapshot == null) {
+        if (!config.showStepHudOverlay()) {
             return null;
         }
 
-        AccountState accountState = session.getCurrentAccountState();
+        SessionViewSnapshot view = session.getViewSnapshot();
+        GuidancePhase guidancePhase = client != null
+            ? LoadedSceneGuidance.resolvePhase(client, view)
+            : GuidancePhaseResolver.resolve(view);
+        if (guidancePhase == GuidancePhase.INACTIVE || guidancePhase == GuidancePhase.YIELDED_TO_QUEST_HELPER) {
+            return null;
+        }
+
+        AutopilotSnapshot snapshot = view.getAutopilotSnapshot().orElse(null);
+        if (snapshot == null) {
+            return null;
+        }
+
+        AccountState accountState = view.getAccountState();
         Optional<WorldLocation> location = accountState.getPlayerLocation();
-        if (snapshot != renderedSnapshot || !location.equals(renderedLocation)) {
-            StepHudModel model = StepHudModel.from(snapshot, accountState);
+        if (snapshot != renderedSnapshot || !location.equals(renderedLocation) || guidancePhase != renderedPhase) {
+            StepHudModel model = StepHudModel.from(snapshot, accountState, guidancePhase);
             renderModel(model);
             renderedSnapshot = snapshot;
             renderedLocation = location;
+            renderedPhase = guidancePhase;
         }
 
         return super.render(graphics);

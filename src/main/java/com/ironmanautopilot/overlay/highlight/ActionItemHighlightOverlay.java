@@ -4,12 +4,13 @@ import com.google.inject.Inject;
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.GuidancePhase;
-import com.ironmanautopilot.engine.GuidancePhaseResolver;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
+import com.ironmanautopilot.overlay.LoadedSceneGuidance;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.SessionViewSnapshot;
+import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.Collections;
@@ -25,6 +26,9 @@ public final class ActionItemHighlightOverlay extends WidgetItemOverlay {
     private final Client client;
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
+    private boolean frameActive;
+    private GuidancePhase framePhase = GuidancePhase.INACTIVE;
+    private Set<Integer> frameHighlightedItemIds = Set.of();
 
     @Inject
     public ActionItemHighlightOverlay(
@@ -64,16 +68,50 @@ public final class ActionItemHighlightOverlay extends WidgetItemOverlay {
     }
 
     @Override
-    public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem) {
-        if (!config.showWidgetHighlights() || widgetItem == null) {
-            return;
+    public Dimension render(Graphics2D graphics) {
+        if (!config.showWidgetHighlights()) {
+            return null;
         }
 
         SessionViewSnapshot view = session.getViewSnapshot();
-        GuidancePhase phase = GuidancePhaseResolver.resolve(
-            view,
-            target -> GuidancePhaseResolver.isInLoadedScene(client, target));
+        GuidancePhase phase = LoadedSceneGuidance.resolvePhase(client, view);
         Set<Integer> highlightedItemIds = resolveHighlightedItemIds(view, phase);
+
+        if (highlightedItemIds.isEmpty()) {
+            return null;
+        }
+
+        frameActive = true;
+        framePhase = phase;
+        frameHighlightedItemIds = highlightedItemIds;
+        try {
+            return super.render(graphics);
+        } finally {
+            frameActive = false;
+            framePhase = GuidancePhase.INACTIVE;
+            frameHighlightedItemIds = Set.of();
+        }
+    }
+
+    @Override
+    public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem) {
+        if (widgetItem == null) {
+            return;
+        }
+
+        GuidancePhase phase;
+        Set<Integer> highlightedItemIds;
+        if (frameActive) {
+            phase = framePhase;
+            highlightedItemIds = frameHighlightedItemIds;
+        } else {
+            if (!config.showWidgetHighlights()) {
+                return;
+            }
+            SessionViewSnapshot view = session.getViewSnapshot();
+            phase = LoadedSceneGuidance.resolvePhase(client, view);
+            highlightedItemIds = resolveHighlightedItemIds(view, phase);
+        }
 
         if (!highlightedItemIds.contains(itemId)) {
             return;

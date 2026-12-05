@@ -162,6 +162,10 @@ final class BankTabTestFakes {
             this(componentId, -1, -1, 0);
         }
 
+        FakeWidget(int componentId, int parentId) {
+            this(componentId, parentId, -1, 0);
+        }
+
         private FakeWidget(int componentId, int parentId, int childIndex, int widgetType) {
             this.componentId = componentId;
             this.parentId = parentId;
@@ -394,6 +398,8 @@ final class BankTabTestFakes {
 
         private int[] intStack = new int[0];
         private int intStackSize;
+        private int canvasWidth;
+        private int canvasHeight;
 
         FakeBankClient() {
             proxy = (Client) Proxy.newProxyInstance(
@@ -420,6 +426,11 @@ final class BankTabTestFakes {
             intStackSize = stackSize;
         }
 
+        void setCanvasSize(int width, int height) {
+            canvasWidth = width;
+            canvasHeight = height;
+        }
+
         private Object invoke(Object targetProxy, Method method, Object[] arguments) {
             switch (method.getName()) {
                 case "getWidget":
@@ -432,6 +443,10 @@ final class BankTabTestFakes {
                     return intStack;
                 case "getIntStackSize":
                     return intStackSize;
+                case "getCanvasWidth":
+                    return canvasWidth;
+                case "getCanvasHeight":
+                    return canvasHeight;
                 case "getGameState":
                     return GameState.LOGGED_IN;
                 case "isClientThread":

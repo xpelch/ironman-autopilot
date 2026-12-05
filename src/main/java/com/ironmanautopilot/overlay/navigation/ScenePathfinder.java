@@ -33,6 +33,9 @@ public final class ScenePathfinder {
     private WorldPoint cachedGoal;
     private WorldPoint cachedStart;
     private List<WorldPoint> cachedPath = List.of();
+    private int[] queueBuffer = new int[0];
+    private int[] parentBuffer = new int[0];
+    private boolean[] visitedBuffer = new boolean[0];
 
     public ScenePathfinder() {
     }
@@ -112,15 +115,17 @@ public final class ScenePathfinder {
         }
 
         boolean goalBlocked = isTileBlocked(collisionFlags, goalX, goalY);
-        if (isTargetReached(startX, startY, goalX, goalY, goalBlocked)) {
+        if (isTargetReached(collisionFlags, startX, startY, goalX, goalY, goalBlocked)) {
             return List.of(start);
         }
 
         int totalNodes = width * height;
-        int[] queue = new int[totalNodes];
-        int[] parent = new int[totalNodes];
-        boolean[] visited = new boolean[totalNodes];
-        Arrays.fill(parent, UNSET_PARENT);
+        ensureScratchCapacity(totalNodes);
+        int[] queue = queueBuffer;
+        int[] parent = parentBuffer;
+        boolean[] visited = visitedBuffer;
+        Arrays.fill(parent, 0, totalNodes, UNSET_PARENT);
+        Arrays.fill(visited, 0, totalNodes, false);
 
         int startNode = encodeNode(startX, startY, height);
         visited[startNode] = true;
@@ -156,7 +161,7 @@ public final class ScenePathfinder {
 
                 visited[nextNode] = true;
                 parent[nextNode] = currentNode;
-                if (isTargetReached(nextX, nextY, goalX, goalY, goalBlocked)) {
+                if (isTargetReached(collisionFlags, nextX, nextY, goalX, goalY, goalBlocked)) {
                     foundNode = nextNode;
                     break;
                 }
@@ -179,6 +184,14 @@ public final class ScenePathfinder {
         cachedGoal = null;
         cachedStart = null;
         cachedPath = List.of();
+    }
+
+    private void ensureScratchCapacity(int totalNodes) {
+        if (queueBuffer.length < totalNodes) {
+            queueBuffer = new int[totalNodes];
+            parentBuffer = new int[totalNodes];
+            visitedBuffer = new boolean[totalNodes];
+        }
     }
 
     private boolean matchesCacheContext(int baseX, int baseY, int plane, WorldPoint goal) {
@@ -210,6 +223,7 @@ public final class ScenePathfinder {
     }
 
     private static boolean isTargetReached(
+            int[][] flags,
             int sceneX,
             int sceneY,
             int goalX,
@@ -219,9 +233,48 @@ public final class ScenePathfinder {
             return sceneX == goalX && sceneY == goalY;
         }
 
-        int distanceX = Math.abs(sceneX - goalX);
-        int distanceY = Math.abs(sceneY - goalY);
-        return Math.max(distanceX, distanceY) <= ADJACENT_CHEBYSHEV_DISTANCE;
+        int deltaX = goalX - sceneX;
+        int deltaY = goalY - sceneY;
+        if (deltaX == 0 && deltaY == 0) {
+            return true;
+        }
+        if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) > ADJACENT_CHEBYSHEV_DISTANCE) {
+            return false;
+        }
+
+        return !isBlockedTowardsGoal(flags[sceneX][sceneY], deltaX, deltaY);
+    }
+
+    private static boolean isBlockedTowardsGoal(int standingFlag, int deltaX, int deltaY) {
+        if (deltaX > 0 && (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_EAST) != 0) {
+            return true;
+        }
+        if (deltaX < 0 && (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_WEST) != 0) {
+            return true;
+        }
+        if (deltaY > 0 && (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_NORTH) != 0) {
+            return true;
+        }
+        if (deltaY < 0 && (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_SOUTH) != 0) {
+            return true;
+        }
+        if (deltaX != 0 && deltaY != 0) {
+            return isDiagonalExitBlocked(standingFlag, deltaX, deltaY);
+        }
+        return false;
+    }
+
+    private static boolean isDiagonalExitBlocked(int standingFlag, int deltaX, int deltaY) {
+        if (deltaX > 0 && deltaY > 0) {
+            return (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_NORTH_EAST) != 0;
+        }
+        if (deltaX < 0 && deltaY > 0) {
+            return (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_NORTH_WEST) != 0;
+        }
+        if (deltaX > 0 && deltaY < 0) {
+            return (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_SOUTH_EAST) != 0;
+        }
+        return (standingFlag & CollisionDataFlag.BLOCK_MOVEMENT_SOUTH_WEST) != 0;
     }
 
     private static boolean canStep(

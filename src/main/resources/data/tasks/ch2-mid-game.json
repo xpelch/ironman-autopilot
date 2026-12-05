@@ -265,7 +265,7 @@
         "quest": "JUNGLE_POTION",
         "locationHint": "Tai Bwo Wannai, Trufitus",
         "teleportSpells": ["TELEPORT_TO_HOUSE"],
-        "teleportItemIds": [11978, 1712, 8013],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8013],
         "tips": ["Each requested herb has its own source in the surrounding jungle."],
         "worldPoint": {"x": 2809, "y": 3085, "plane": 0},
         "npcIds": [4625]
@@ -276,7 +276,7 @@
         "quest": "SHILO_VILLAGE",
         "locationHint": "Eastern entrance to Shilo Village",
         "teleportSpells": ["TELEPORT_TO_HOUSE"],
-        "teleportItemIds": [11978, 1712, 8013],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8013],
         "tips": ["Carry the wampum belt when returning to Trufitus."],
         "worldPoint": {"x": 2884, "y": 2951, "plane": 0},
         "npcIds": [5340]
@@ -816,7 +816,7 @@
         "quest": "ONE_SMALL_FAVOUR",
         "locationHint": "Shilo Village antique shop, Yanni Salika",
         "teleportSpells": ["TELEPORT_TO_HOUSE"],
-        "teleportItemIds": [11978, 1712, 8013],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8013],
         "tips": ["Save the experience lamps for a skill that needs the experience most."],
         "worldPoint": {"x": 2836, "y": 2983, "plane": 0},
         "npcIds": [5361]
@@ -1176,7 +1176,7 @@
         "quest": "VAMPYRE_SLAYER",
         "locationHint": "Northern Draynor Village, Morgan's house",
         "teleportSpells": ["LUMBRIDGE_TELEPORT", "DRAYNOR_MANOR_TELEPORT"],
-        "teleportItemIds": [11978, 1712, 8008],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8008],
         "tips": ["Dr Harlow in Varrock supplies the stake for the quest."],
         "worldPoint": {"x": 3098, "y": 3268, "plane": 0},
         "npcIds": [3479]
@@ -1472,7 +1472,7 @@
         "completion": {"type": "VARBIT", "varbitId": 1505, "minValue": 1},
         "locationHint": "Mage Training Arena north of Al Kharid",
         "teleportSpells": ["LUMBRIDGE_TELEPORT"],
-        "teleportItemIds": [11978, 1712, 2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": ["Bones to Peaches is purchased with points from all four training rooms."],
         "worldPoint": {"x": 3363, "y": 3315, "plane": 0},
         "npcIds": [5978]
@@ -1952,7 +1952,7 @@
         },
         "locationHint": "Tai Bwo Wannai Cleanup activity",
         "teleportSpells": ["TELEPORT_TO_HOUSE"],
-        "teleportItemIds": [11978, 1712, 8013],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8013],
         "tips": ["Check the village cleanup progress before returning to the quest.", "Bring a suitable axe for jungle cleanup."]
       },
       {
@@ -2509,7 +2509,7 @@
         "quest": "TAI_BWO_WANNAI_TRIO",
         "locationHint": "Tai Bwo Wannai, ladder to Timfraku",
         "teleportSpells": ["TELEPORT_TO_HOUSE"],
-        "teleportItemIds": [11978, 1712, 8013],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8013],
         "tips": ["Speak to each brother after completion for their additional rewards."],
         "worldPoint": {"x": 2782, "y": 3087, "plane": 0},
         "objectIds": [16683]
@@ -3062,7 +3062,7 @@
         "quest": "IMP_CATCHER",
         "locationHint": "Wizards' Tower top floor, Mizgog",
         "teleportSpells": ["LUMBRIDGE_TELEPORT", "DRAYNOR_MANOR_TELEPORT"],
-        "teleportItemIds": [11978, 1712, 8008],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8008],
         "tips": ["Collect one bead of each colour before approaching the wizard."],
         "worldPoint": {"x": 3103, "y": 3163, "plane": 2},
         "npcIds": [7746]
@@ -3127,7 +3127,7 @@
         "quest": "TRIBAL_TOTEM",
         "locationHint": "Brimhaven food shop, Kangai Mau",
         "teleportSpells": ["TELEPORT_TO_HOUSE"],
-        "teleportItemIds": [11978, 1712, 8013],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8013],
         "tips": ["The Ardougne parcel depot is central to retrieving the totem."],
         "worldPoint": {"x": 2794, "y": 3182, "plane": 0},
         "npcIds": [5316]

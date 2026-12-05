@@ -1,10 +1,11 @@
 package com.ironmanautopilot.overlay.navigation;
 
+import com.google.inject.Inject;
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.GuidancePhase;
-import com.ironmanautopilot.engine.GuidancePhaseResolver;
 import com.ironmanautopilot.model.WorldLocation;
+import com.ironmanautopilot.overlay.LoadedSceneGuidance;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.awt.BasicStroke;
@@ -25,6 +26,7 @@ import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.api.worldmap.WorldMap;
+import net.runelite.api.worldmap.WorldMapData;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
 import net.runelite.client.ui.overlay.OverlayPosition;
@@ -48,6 +50,7 @@ public final class WorldMapLineOverlay extends Overlay {
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
 
+    @Inject
     public WorldMapLineOverlay(
             Client client,
             IronmanAutopilotConfig config,
@@ -63,13 +66,12 @@ public final class WorldMapLineOverlay extends Overlay {
 
     @Override
     public Dimension render(Graphics2D graphics) {
-        if (!config.showMinimapGuidance()) {
+        if (!config.showWorldMapPin()) {
             return null;
         }
 
         SessionViewSnapshot view = session.getViewSnapshot();
-        GuidancePhase phase = GuidancePhaseResolver.resolve(
-            view, target -> GuidancePhaseResolver.isInLoadedScene(client, target));
+        GuidancePhase phase = LoadedSceneGuidance.resolvePhase(client, view);
         if (phase == GuidancePhase.INACTIVE || phase == GuidancePhase.YIELDED_TO_QUEST_HELPER) {
             return null;
         }
@@ -94,13 +96,21 @@ public final class WorldMapLineOverlay extends Overlay {
         }
 
         Player localPlayer = client.getLocalPlayer();
-        if (localPlayer == null || localPlayer.getWorldLocation() == null) {
+        WorldPoint playerPoint = localPlayer == null ? null : localPlayer.getWorldLocation();
+        if (playerPoint == null) {
             return null;
         }
 
         WorldPoint targetPoint = new WorldPoint(
             targetLocation.getWorldX(), targetLocation.getWorldY(), targetLocation.getPlane());
-        Point playerPixel = WorldMapLineProjection.project(localPlayer.getWorldLocation(), viewport).orElse(null);
+        WorldMapData mapData = worldMap.getWorldMapData();
+        if (mapData == null
+                || !mapData.surfaceContainsPosition(playerPoint.getX(), playerPoint.getY())
+                || !mapData.surfaceContainsPosition(targetPoint.getX(), targetPoint.getY())) {
+            return null;
+        }
+
+        Point playerPixel = WorldMapLineProjection.project(playerPoint, viewport).orElse(null);
         Point targetPixel = WorldMapLineProjection.project(targetPoint, viewport).orElse(null);
         if (playerPixel == null || targetPixel == null) {
             return null;

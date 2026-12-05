@@ -3,11 +3,9 @@ package com.ironmanautopilot.engine;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.SessionViewSnapshot;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import net.runelite.api.Client;
-import net.runelite.api.WorldView;
-import net.runelite.api.coords.LocalPoint;
 
 public final class GuidancePhaseResolver {
     private static final int FALLBACK_SCENE_RADIUS = 48;
@@ -16,11 +14,15 @@ public final class GuidancePhaseResolver {
     }
 
     public static GuidancePhase resolve(SessionViewSnapshot snapshot) {
+        Objects.requireNonNull(snapshot, "snapshot");
         return resolve(snapshot, target -> snapshot.getAccountState().getPlayerLocation()
             .map(player -> player.isWithinRadius(target, FALLBACK_SCENE_RADIUS)).orElse(false));
     }
 
     public static GuidancePhase resolve(SessionViewSnapshot snapshot, Predicate<WorldLocation> loadedScenePredicate) {
+        Objects.requireNonNull(snapshot, "snapshot");
+        Objects.requireNonNull(loadedScenePredicate, "loadedScenePredicate");
+
         if (!snapshot.isLoggedIn() || snapshot.isGuidancePaused() || snapshot.getAutopilotSnapshot().isEmpty()) {
             return GuidancePhase.INACTIVE;
         }
@@ -47,15 +49,5 @@ public final class GuidancePhaseResolver {
             .filter(player -> loadedScenePredicate.test(target.orElseThrow()))
             .map(player -> GuidancePhase.EXECUTE)
             .orElse(GuidancePhase.TRAVEL);
-    }
-
-    public static boolean isInLoadedScene(Client client, WorldLocation target) {
-        if (client == null || target == null) {
-            return false;
-        }
-
-        WorldView worldView = client.getTopLevelWorldView();
-        return worldView != null && worldView.getPlane() == target.getPlane()
-            && LocalPoint.fromWorld(worldView, target.getWorldX(), target.getWorldY()) != null;
     }
 }

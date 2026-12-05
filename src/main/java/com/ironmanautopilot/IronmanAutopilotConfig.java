@@ -9,6 +9,7 @@ public interface IronmanAutopilotConfig extends Config {
     String CONFIG_GROUP = "ironman-autopilot";
     String KEY_ACTIVE_ROUTE_ID = "activeRouteId";
     String KEY_ENABLE_SHORTEST_PATH = "enableShortestPathInterop";
+    String KEY_SHOW_STEP_HUD_OVERLAY = "showStepHudOverlay";
     String KEY_INCLUDE_ALMOST_READY = "includeAlmostReadySuggestions";
     String KEY_SHOW_HINT_ARROW = "showHintArrow";
     String KEY_SHOW_WORLD_MAP_PIN = "showWorldMapPin";
@@ -39,7 +40,7 @@ public interface IronmanAutopilotConfig extends Config {
     }
 
     @ConfigItem(
-        keyName = "showStepHudOverlay",
+        keyName = KEY_SHOW_STEP_HUD_OVERLAY,
         name = "Step overlay",
         description = "Show the current step on the game screen",
         position = 2
@@ -71,7 +72,7 @@ public interface IronmanAutopilotConfig extends Config {
     @ConfigItem(
         keyName = KEY_SHOW_WORLD_MAP_PIN,
         name = "Show world map pin",
-        description = "Mark the active step's destination on the world map",
+        description = "Mark the active step's destination and route line on the world map",
         position = 5
     )
     default boolean showWorldMapPin() {
@@ -80,8 +81,8 @@ public interface IronmanAutopilotConfig extends Config {
 
     @ConfigItem(
         keyName = KEY_SHOW_BUILT_IN_PATH,
-        name = "Built-in path",
-        description = "Show the built-in path guidance",
+        name = "Show built-in path",
+        description = "Draw the in-scene floor and minimap path to the active step",
         position = 6
     )
     default boolean showBuiltInPath() {
@@ -90,8 +91,8 @@ public interface IronmanAutopilotConfig extends Config {
 
     @ConfigItem(
         keyName = KEY_SHOW_MINIMAP_GUIDANCE,
-        name = "Minimap guidance",
-        description = "Show destination guidance on the minimap",
+        name = "Show minimap guidance",
+        description = "Show destination markers and directional arrows on the minimap",
         position = 7
     )
     default boolean showMinimapGuidance() {
@@ -100,8 +101,8 @@ public interface IronmanAutopilotConfig extends Config {
 
     @ConfigItem(
         keyName = KEY_SHOW_BANK_FILTER_TAB,
-        name = "Bank filter tab",
-        description = "Show the bank preparation filter tab",
+        name = "Show bank filter tab",
+        description = "Show the preparation filter tab in the bank interface",
         position = 8
     )
     default boolean showBankFilterTab() {
@@ -110,8 +111,8 @@ public interface IronmanAutopilotConfig extends Config {
 
     @ConfigItem(
         keyName = KEY_SHOW_WIDGET_HIGHLIGHTS,
-        name = "Widget highlights",
-        description = "Show guidance highlights on relevant widgets",
+        name = "Show widget highlights",
+        description = "Highlight relevant inventory, equipment, spellbook, and dialog widgets",
         position = 9
     )
     default boolean showWidgetHighlights() {

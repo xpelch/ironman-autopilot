@@ -18,8 +18,10 @@ import java.util.Set;
 import java.util.function.IntUnaryOperator;
 
 public final class BankTabItemPlan {
+    static final String TELEPORT_ITEM_LABEL = "Teleport item";
+
     private static final int TELEPORT_REQUIRED_QUANTITY = 1;
-    private static final BankTabItemPlan EMPTY = new BankTabItemPlan("", List.of());
+    private static final BankTabItemPlan EMPTY = new BankTabItemPlan("", List.of(), Set.of());
 
     private final String activeTaskTitle;
     private final List<BankTabItemEntry> allItems;
@@ -28,7 +30,10 @@ public final class BankTabItemPlan {
     private final List<BankTabItemEntry> missingItems;
     private final Set<Integer> matchingItemIds;
 
-    private BankTabItemPlan(String activeTaskTitle, List<BankTabItemEntry> entries) {
+    private BankTabItemPlan(
+            String activeTaskTitle,
+            List<BankTabItemEntry> entries,
+            Set<Integer> extraMatchingItemIds) {
         this.activeTaskTitle = Objects.requireNonNull(activeTaskTitle, "activeTaskTitle");
         allItems = List.copyOf(entries);
 
@@ -53,6 +58,7 @@ public final class BankTabItemPlan {
                     throw new IllegalArgumentException("Unsupported bank tab item status: " + entry.getStatus());
             }
         }
+        matchingIds.addAll(extraMatchingItemIds);
 
         carriedItems = List.copyOf(carried);
         inBankItems = List.copyOf(inBank);
@@ -82,19 +88,24 @@ public final class BankTabItemPlan {
         TaskDefinition activeTask = autopilot.getActiveTask().orElseThrow();
         Optional<StepDefinition> activeStep = autopilot.getActiveStep();
         Map<Integer, MergedRequirement> mergedByItemId = new LinkedHashMap<>();
+        Set<Integer> teleportCandidateIds = new LinkedHashSet<>();
 
         activeStep.ifPresent(step -> addRequirements(mergedByItemId, step.getItems(), canonicalizeItemId));
         addRequirements(mergedByItemId, activeTask.getRecommendedItems(), canonicalizeItemId);
-        activeStep.ifPresent(step -> addTeleportItems(mergedByItemId, step.getTeleportItemIds(), canonicalizeItemId));
-        addTeleportItems(mergedByItemId, activeTask.getTeleportItemIds(), canonicalizeItemId);
+        activeStep.ifPresent(
+                step -> addTeleportCandidates(teleportCandidateIds, step.getTeleportItemIds(), canonicalizeItemId));
+        addTeleportCandidates(teleportCandidateIds, activeTask.getTeleportItemIds(), canonicalizeItemId);
 
         AccountState accountState = snapshot.getAccountState();
-        List<BankTabItemEntry> entries = new ArrayList<>(mergedByItemId.size());
+        List<BankTabItemEntry> entries = new ArrayList<>(mergedByItemId.size() + 1);
         for (Map.Entry<Integer, MergedRequirement> pair : mergedByItemId.entrySet()) {
             entries.add(classifyEntry(pair.getKey(), pair.getValue(), accountState));
         }
 
-        return new BankTabItemPlan(activeTask.getTitle(), entries);
+        resolveOptionalTeleportEntry(teleportCandidateIds, mergedByItemId, accountState)
+                .ifPresent(entries::add);
+
+        return new BankTabItemPlan(activeTask.getTitle(), entries, teleportCandidateIds);
     }
 
     public List<BankTabItemEntry> getCarriedItems() {
@@ -126,7 +137,7 @@ public final class BankTabItemPlan {
     }
 
     public boolean isEmpty() {
-        return allItems.isEmpty();
+        return allItems.isEmpty() && matchingItemIds.isEmpty();
     }
 
     private static void addRequirements(
@@ -143,8 +154,8 @@ public final class BankTabItemPlan {
         }
     }
 
-    private static void addTeleportItems(
-            Map<Integer, MergedRequirement> mergedByItemId,
+    private static void addTeleportCandidates(
+            Set<Integer> teleportCandidateIds,
             Set<Integer> teleportItemIds,
             IntUnaryOperator canonicalizeItemId) {
         for (int teleportItemId : teleportItemIds) {
@@ -153,8 +164,50 @@ public final class BankTabItemPlan {
                 continue;
             }
 
-            mergeItem(mergedByItemId, canonicalItemId, TELEPORT_REQUIRED_QUANTITY, Optional.empty());
+            teleportCandidateIds.add(canonicalItemId);
         }
+    }
+
+    private static Optional<BankTabItemEntry> resolveOptionalTeleportEntry(
+            Set<Integer> teleportCandidateIds,
+            Map<Integer, MergedRequirement> mergedByItemId,
+            AccountState accountState) {
+        if (teleportCandidateIds.isEmpty()) {
+            return Optional.empty();
+        }
+
+        int firstBankedTeleportId = -1;
+        int firstBankedQuantity = 0;
+
+        for (int teleportItemId : teleportCandidateIds) {
+            if (accountState.getOnPersonQuantity(teleportItemId) > 0) {
+                return Optional.empty();
+            }
+
+            int bankQuantity = accountState.getBankQuantity(teleportItemId);
+            if (bankQuantity > 0) {
+                if (mergedByItemId.containsKey(teleportItemId)) {
+                    return Optional.empty();
+                }
+
+                if (firstBankedTeleportId < 0) {
+                    firstBankedTeleportId = teleportItemId;
+                    firstBankedQuantity = bankQuantity;
+                }
+            }
+        }
+
+        if (firstBankedTeleportId < 0) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new BankTabItemEntry(
+                firstBankedTeleportId,
+                TELEPORT_REQUIRED_QUANTITY,
+                0L,
+                firstBankedQuantity,
+                Optional.of(TELEPORT_ITEM_LABEL),
+                BankTabItemStatus.IN_BANK));
     }
 
     private static void mergeItem(

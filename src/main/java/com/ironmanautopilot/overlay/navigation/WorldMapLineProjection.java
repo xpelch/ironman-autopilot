@@ -45,6 +45,16 @@ public final class WorldMapLineProjection {
         float worldMapZoom;
         Rectangle mapBounds;
 
+        public MapViewport(Point worldMapPosition, float worldMapZoom, Rectangle mapBounds) {
+            this.worldMapPosition = worldMapPosition;
+            this.worldMapZoom = worldMapZoom;
+            this.mapBounds = mapBounds == null ? null : new Rectangle(mapBounds);
+        }
+
+        public Rectangle getMapBounds() {
+            return mapBounds == null ? null : new Rectangle(mapBounds);
+        }
+
         public boolean isValid() {
             return worldMapPosition != null
                 && mapBounds != null

@@ -56,6 +56,17 @@ final class AutopilotBankTabControllerTest {
     }
 
     @Test
+    void onWidgetLoaded_bankMainWhenIneligible_createsNoSyntheticWidgets() {
+        Harness harness = createPrepHarness();
+        harness.config.setShowBankFilterTab(false);
+
+        FakeWidget universe = harness.openBank();
+
+        assertTrue(universe.children().isEmpty());
+        assertFalse(harness.controller.isTabActive());
+    }
+
+    @Test
     void onScriptCallbackEvent_bankSearchFilterWhenActive_writesOneForMatchAndZeroForNonMatch() {
         Harness harness = createPrepHarness(
                 rawItemId -> rawItemId == ItemID.AMULET_OF_GLORY_3 ? ItemID.AMULET_OF_GLORY_4 : rawItemId);
@@ -65,7 +76,8 @@ final class AutopilotBankTabControllerTest {
                 menuClick(toggleWidget.asWidget(), AutopilotBankTabController.ACTION_VIEW_TAB, 1, InterfaceID.Bankmain.UNIVERSE));
 
         assertTrue(harness.controller.isTabActive());
-        assertEquals(1, harness.layoutCount.get());
+        assertEquals(1, harness.resetSearchCount.get());
+        assertEquals(0, harness.layoutCount.get());
 
         int[] tagTabStack = {0};
         harness.client.setIntStack(tagTabStack, 1);
@@ -102,7 +114,7 @@ final class AutopilotBankTabControllerTest {
     }
 
     @Test
-    void onMenuOptionClicked_toggleButtonTwice_togglesTabConsumesEventAndRelayoutsBank() {
+    void onMenuOptionClicked_toggleButtonTwice_togglesTabConsumesEventAndResetsBankSearch() {
         Harness harness = createPrepHarness();
         FakeWidget universe = harness.openBank();
         FakeWidget toggleWidget = universe.children().get(1);
@@ -116,7 +128,8 @@ final class AutopilotBankTabControllerTest {
 
         assertTrue(activateClick.isConsumed());
         assertTrue(harness.controller.isTabActive());
-        assertEquals(1, harness.layoutCount.get());
+        assertEquals(1, harness.resetSearchCount.get());
+        assertEquals(0, harness.layoutCount.get());
 
         MenuOptionClicked deactivateClick = menuClick(
                 toggleWidget.asWidget(),
@@ -127,7 +140,8 @@ final class AutopilotBankTabControllerTest {
 
         assertTrue(deactivateClick.isConsumed());
         assertFalse(harness.controller.isTabActive());
-        assertEquals(2, harness.layoutCount.get());
+        assertEquals(2, harness.resetSearchCount.get());
+        assertEquals(0, harness.layoutCount.get());
     }
 
     @Test
@@ -143,7 +157,8 @@ final class AutopilotBankTabControllerTest {
                 menuClick(nativeTabWidget.asWidget(), "View all items", 10, InterfaceID.Bankmain.TABS));
 
         assertFalse(harness.controller.isTabActive());
-        assertEquals(2, harness.layoutCount.get());
+        assertEquals(1, harness.resetSearchCount.get());
+        assertEquals(1, harness.layoutCount.get());
 
         harness.controller.onMenuOptionClicked(
                 menuClick(toggleWidget.asWidget(), AutopilotBankTabController.ACTION_VIEW_TAB, 1, InterfaceID.Bankmain.UNIVERSE));
@@ -157,21 +172,89 @@ final class AutopilotBankTabControllerTest {
     }
 
     @Test
-    void onScriptPostFired_finishBuildingAndSearching_updatesTitleAndDeactivatesOnSearch() {
+    void onMenuOptionClicked_bankTagsTabClick_deactivatesActiveTabWithoutReactingToItemsOrScroll() {
+        Harness harness = createPrepHarness();
+        FakeWidget universe = harness.openBank();
+        activateTab(harness, universe);
+
+        FakeWidget bankItemWidget = new FakeWidget(InterfaceID.Bankmain.ITEMS, InterfaceID.Bankmain.ITEMS);
+        harness.controller.onMenuOptionClicked(
+                menuClick(bankItemWidget.asWidget(), "Withdraw-1", 0, InterfaceID.Bankmain.ITEMS));
+        assertTrue(harness.controller.isTabActive());
+
+        FakeWidget scrollbarWidget = new FakeWidget(
+                InterfaceID.Bankmain.SCROLLBAR,
+                InterfaceID.Bankmain.ITEMS_CONTAINER);
+        harness.controller.onMenuOptionClicked(
+                menuClick(scrollbarWidget.asWidget(), "", 0, InterfaceID.Bankmain.SCROLLBAR));
+        assertTrue(harness.controller.isTabActive());
+
+        FakeWidget tagScrollWidget = new FakeWidget(
+                InterfaceID.Bankmain.ITEMS_CONTAINER,
+                InterfaceID.Bankmain.ITEMS_CONTAINER);
+        harness.controller.onMenuOptionClicked(
+                menuClick(tagScrollWidget.asWidget(), "Scroll up", 1, InterfaceID.Bankmain.ITEMS_CONTAINER));
+        assertTrue(harness.controller.isTabActive());
+
+        FakeWidget bankTagTabWidget = new FakeWidget(
+                InterfaceID.Bankmain.ITEMS_CONTAINER,
+                InterfaceID.Bankmain.ITEMS_CONTAINER);
+        harness.controller.onMenuOptionClicked(
+                menuClick(bankTagTabWidget.asWidget(), "View tag tab", 2, InterfaceID.Bankmain.ITEMS_CONTAINER));
+        assertFalse(harness.controller.isTabActive());
+
+        activateTab(harness, universe);
+        harness.controller.onMenuOptionClicked(menuClick(null, "Open tag tab", 0, 0));
+        assertFalse(harness.controller.isTabActive());
+
+        activateTab(harness, universe);
+        FakeWidget bankTagsHeaderChild = new FakeWidget(0, InterfaceID.Bankmain.BANKTAGS_HEADERS);
+        harness.controller.onMenuOptionClicked(menuClick(bankTagsHeaderChild.asWidget(), "Collapse", 0, 0));
+        assertFalse(harness.controller.isTabActive());
+    }
+
+    @Test
+    void onScriptPostFired_fullBankBuildSequenceWithSearching_keepsTabActiveFiltersAndUpdatesTitle() {
         Harness harness = createPrepHarness();
         FakeWidget universe = harness.openBank();
         FakeWidget titleWidget = harness.client.putWidget(
                 InterfaceID.Bankmain.TITLE,
                 new FakeWidget(InterfaceID.Bankmain.TITLE));
-        FakeWidget toggleWidget = universe.children().get(1);
-        harness.controller.onMenuOptionClicked(
-                menuClick(toggleWidget.asWidget(), AutopilotBankTabController.ACTION_VIEW_TAB, 1, InterfaceID.Bankmain.UNIVERSE));
+        activateTab(harness, universe);
+
+        harness.controller.onScriptPostFired(new ScriptPostFired(ScriptID.BANKMAIN_BUILD));
+        harness.controller.onScriptPostFired(new ScriptPostFired(ScriptID.BANKMAIN_SEARCHING));
+
+        assertTrue(harness.controller.isTabActive());
+
+        int[] tagTabStack = {0};
+        harness.client.setIntStack(tagTabStack, 1);
+        harness.controller.onScriptCallbackEvent(callbackEvent(AutopilotBankTabController.SEARCHING_TAG_TAB_CALLBACK));
+        assertEquals(1, tagTabStack[0]);
+
+        int[] matchingStack = {-1, ItemID.COINS};
+        harness.client.setIntStack(matchingStack, 2);
+        harness.controller.onScriptCallbackEvent(callbackEvent(AutopilotBankTabController.BANK_SEARCH_FILTER_CALLBACK));
+        assertEquals(1, matchingStack[0]);
+
+        int[] nonMatchingStack = {-1, ItemID.SHARK};
+        harness.client.setIntStack(nonMatchingStack, 2);
+        harness.controller.onScriptCallbackEvent(callbackEvent(AutopilotBankTabController.BANK_SEARCH_FILTER_CALLBACK));
+        assertEquals(0, nonMatchingStack[0]);
 
         harness.controller.onScriptPostFired(new ScriptPostFired(ScriptID.BANKMAIN_FINISHBUILDING));
 
+        assertTrue(harness.controller.isTabActive());
         assertEquals("Ironman Autopilot: Task prep-task", titleWidget.text());
+    }
 
-        harness.controller.onScriptPostFired(new ScriptPostFired(ScriptID.BANKMAIN_SEARCHING));
+    @Test
+    void onScriptPostFired_bankMainSearchToggle_deactivatesActiveTab() {
+        Harness harness = createPrepHarness();
+        FakeWidget universe = harness.openBank();
+        activateTab(harness, universe);
+
+        harness.controller.onScriptPostFired(new ScriptPostFired(ScriptID.BANKMAIN_SEARCH_TOGGLE));
 
         assertFalse(harness.controller.isTabActive());
     }
@@ -204,6 +287,27 @@ final class AutopilotBankTabControllerTest {
         harness.controller.onStateChanged();
 
         assertFalse(harness.controller.shouldPulse());
+    }
+
+    @Test
+    void onGameTick_pulseTransitionsToIdleWithoutToggling_resetsBorderOpacityAndStopsPulsing() {
+        Harness harness = createPrepHarness();
+        FakeWidget universe = harness.openBank();
+        FakeWidget borderWidget = universe.children().get(0);
+
+        assertTrue(harness.controller.shouldPulse());
+        harness.controller.onGameTick();
+        int pulsingOpacity = borderWidget.opacity();
+
+        harness.fixture.updateInventory(Map.of(ItemID.COINS, 100, ItemID.AMULET_OF_GLORY_4, 1));
+        assertFalse(harness.controller.shouldPulse());
+
+        harness.controller.onGameTick();
+        int idleOpacity = borderWidget.opacity();
+        assertNotEquals(pulsingOpacity, idleOpacity);
+
+        harness.controller.onGameTick();
+        assertEquals(idleOpacity, borderWidget.opacity());
     }
 
     @Test
@@ -265,7 +369,8 @@ final class AutopilotBankTabControllerTest {
         configHarness.controller.onStateChanged();
 
         assertFalse(configHarness.controller.isTabActive());
-        assertEquals(2, configHarness.layoutCount.get());
+        assertEquals(1, configHarness.resetSearchCount.get());
+        assertEquals(1, configHarness.layoutCount.get());
         assertWidgetsCleanedUp(configUniverse);
 
         Harness pauseHarness = createPrepHarness();
@@ -276,7 +381,8 @@ final class AutopilotBankTabControllerTest {
         pauseHarness.controller.onStateChanged();
 
         assertFalse(pauseHarness.controller.isTabActive());
-        assertEquals(2, pauseHarness.layoutCount.get());
+        assertEquals(1, pauseHarness.resetSearchCount.get());
+        assertEquals(1, pauseHarness.layoutCount.get());
         assertWidgetsCleanedUp(pauseUniverse);
 
         Harness shutdownHarness = createPrepHarness();
@@ -287,8 +393,24 @@ final class AutopilotBankTabControllerTest {
 
         assertFalse(shutdownHarness.controller.isTabActive());
         assertTrue(shutdownHarness.controller.getCurrentPlan().isEmpty());
-        assertEquals(2, shutdownHarness.layoutCount.get());
+        assertEquals(1, shutdownHarness.resetSearchCount.get());
+        assertEquals(1, shutdownHarness.layoutCount.get());
         assertWidgetsCleanedUp(shutdownUniverse);
+    }
+
+    @Test
+    void shutDown_whenBankClosed_doesNotRelayoutOrResetBank() {
+        Harness harness = createPrepHarness();
+        FakeWidget universe = harness.openBank();
+        activateTab(harness, universe);
+        universe.withHidden(true);
+
+        harness.controller.shutDown();
+
+        assertFalse(harness.controller.isTabActive());
+        assertTrue(harness.controller.getCurrentPlan().isEmpty());
+        assertEquals(1, harness.resetSearchCount.get());
+        assertEquals(0, harness.layoutCount.get());
     }
 
     @Test
@@ -301,7 +423,8 @@ final class AutopilotBankTabControllerTest {
         harness.controller.onStateChanged();
 
         assertTrue(harness.controller.isTabActive());
-        assertEquals(2, harness.layoutCount.get());
+        assertEquals(1, harness.resetSearchCount.get());
+        assertEquals(1, harness.layoutCount.get());
         BankTabItemPlan updatedPlan = harness.controller.getCurrentPlan().orElseThrow();
         assertEquals(1, updatedPlan.getCarriedItems().size());
         assertEquals(ItemID.COINS, updatedPlan.getCarriedItems().get(0).getItemId());
@@ -349,13 +472,15 @@ final class AutopilotBankTabControllerTest {
         FakeBankClient client = new FakeBankClient();
         ToggleableConfig config = new ToggleableConfig();
         AtomicInteger layoutCount = new AtomicInteger();
+        AtomicInteger resetSearchCount = new AtomicInteger();
         AutopilotBankTabController controller = new AutopilotBankTabController(
                 client.asClient(),
                 config,
                 fixture.session,
                 canonicalizer,
-                layoutCount::incrementAndGet);
-        return new Harness(fixture, client, config, layoutCount, controller);
+                layoutCount::incrementAndGet,
+                resetSearchCount::incrementAndGet);
+        return new Harness(fixture, client, config, layoutCount, resetSearchCount, controller);
     }
 
     private static final class Harness {
@@ -363,6 +488,7 @@ final class AutopilotBankTabControllerTest {
         private final FakeBankClient client;
         private final ToggleableConfig config;
         private final AtomicInteger layoutCount;
+        private final AtomicInteger resetSearchCount;
         private final AutopilotBankTabController controller;
 
         private Harness(
@@ -370,11 +496,13 @@ final class AutopilotBankTabControllerTest {
                 FakeBankClient client,
                 ToggleableConfig config,
                 AtomicInteger layoutCount,
+                AtomicInteger resetSearchCount,
                 AutopilotBankTabController controller) {
             this.fixture = fixture;
             this.client = client;
             this.config = config;
             this.layoutCount = layoutCount;
+            this.resetSearchCount = resetSearchCount;
             this.controller = controller;
         }
 

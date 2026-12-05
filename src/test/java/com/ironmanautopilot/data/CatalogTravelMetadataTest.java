@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.TeleportSpell;
@@ -19,11 +19,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 final class CatalogTravelMetadataTest {
-    private static final int MIN_TOTAL_ENRICHED_STEPS = 140;
+    private static final int MIN_TOTAL_ENRICHED_STEPS = 160;
 
     @Test
     void bundledCatalog_travelMetadata_validatesAndProvidesBroadCoverage() {
-        GuideCatalog catalog = GuideRepository.loadFromClasspath(new Gson());
+        GuideCatalog catalog = GuideRepository.loadFromClasspath(new GsonBuilder().create());
         GuideValidationResult validation = GuideValidator.validate(catalog.getAllTasks(), catalog.getAllRoutes());
 
         assertTrue(validation.isValid(), () -> "Validation errors: " + validation.getErrors());
@@ -57,7 +57,7 @@ final class CatalogTravelMetadataTest {
     })
     void taskResource_travelMetadata_enrichesExpectedStepCount(String resourcePath, int minimumEnrichedSteps)
         throws Exception {
-        GuideJsonCodec codec = new GuideJsonCodec(new Gson());
+        GuideJsonCodec codec = new GuideJsonCodec(new GsonBuilder().create());
         InputStream stream = CatalogTravelMetadataTest.class.getClassLoader().getResourceAsStream(resourcePath);
         assertNotNull(stream, () -> "Missing classpath resource " + resourcePath);
 

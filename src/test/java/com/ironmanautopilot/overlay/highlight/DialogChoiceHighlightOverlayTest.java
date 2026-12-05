@@ -93,6 +93,56 @@ final class DialogChoiceHighlightOverlayTest {
     }
 
     @Test
+    void render_titleBannerMatchesHint_skipsChildZeroAndHighlightsSelectableChoiceOnly() {
+        TaskDefinition dialogTask = task("title-banner-check")
+            .steps(List.of(StepDefinition.builder(StepType.TALK_TO_NPC, "Select teleport destination")
+                .worldPoint(TARGET_LOCATION)
+                .npcIds(List.of(NpcID.ARDY_TWOPINTS_DIARY))
+                .dialogHints(List.of("option"))
+                .build()))
+            .build();
+        HighlightTestSupport.SessionHarness harness = new HighlightTestSupport.SessionHarness(dialogTask)
+            .playerLocation(TARGET_LOCATION);
+        harness.startAndSync();
+
+        Widget matchingTitleBanner = HighlightTestSupport.dialogOption(
+            "Select an Option", new Rectangle(40, 360, 260, 18), false);
+        Widget nonMatchingChoice = HighlightTestSupport.dialogOption("Goodbye.", FIRST_OPTION_BOUNDS, false);
+        WorldView loadedScene = HighlightTestSupport.worldView(3180, 3190, 0);
+        Client titleOnlyClient = HighlightTestSupport.fakeClient(
+            loadedScene,
+            Map.of(),
+            Map.of(
+                InterfaceID.Chatmenu.OPTIONS,
+                HighlightTestSupport.dialogContainer(false, matchingTitleBanner, nonMatchingChoice)));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            new DialogChoiceHighlightOverlay(titleOnlyClient, HighlightTestSupport.config(true), harness.session)
+                .render(graphics.graphics());
+
+            assertTrue(graphics.fills().isEmpty());
+            assertTrue(graphics.outlines().isEmpty());
+        }
+
+        Widget matchingChoice = HighlightTestSupport.dialogOption(
+            "First option", FIRST_OPTION_BOUNDS, false);
+        Client choiceClient = HighlightTestSupport.fakeClient(
+            loadedScene,
+            Map.of(),
+            Map.of(
+                InterfaceID.Chatmenu.OPTIONS,
+                HighlightTestSupport.dialogContainer(false, matchingTitleBanner, matchingChoice)));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            new DialogChoiceHighlightOverlay(choiceClient, HighlightTestSupport.config(true), harness.session)
+                .render(graphics.graphics());
+
+            assertEquals(2, graphics.fills().size());
+            assertEquals(2, graphics.outlines().size());
+        }
+    }
+
+    @Test
     void render_nonMatchingOrHiddenOrSuppressed_drawsNothing() {
         TaskDefinition questTask = task("dialog-suppressed")
             .steps(List.of(StepDefinition.builder(StepType.DO_QUEST, "Start quest")
@@ -101,8 +151,9 @@ final class DialogChoiceHighlightOverlayTest {
                 .dialogHints(List.of("what's wrong"))
                 .build()))
             .build();
+        Widget titleBanner = HighlightTestSupport.dialogOption("Select an Option", new Rectangle(40, 360, 260, 18), false);
         Widget matchingOption = HighlightTestSupport.dialogOption("What's wrong?", FIRST_OPTION_BOUNDS, false);
-        Widget optionsContainer = HighlightTestSupport.dialogContainer(false, matchingOption);
+        Widget optionsContainer = HighlightTestSupport.dialogContainer(false, titleBanner, matchingOption);
         WorldView loadedScene = HighlightTestSupport.worldView(3180, 3190, 0);
         Client client = HighlightTestSupport.fakeClient(
             loadedScene,
@@ -148,7 +199,7 @@ final class DialogChoiceHighlightOverlayTest {
         Client hiddenClient = HighlightTestSupport.fakeClient(
             loadedScene,
             Map.of(),
-            Map.of(InterfaceID.Chatmenu.OPTIONS, HighlightTestSupport.dialogContainer(false, hiddenOption)));
+            Map.of(InterfaceID.Chatmenu.OPTIONS, HighlightTestSupport.dialogContainer(false, titleBanner, hiddenOption)));
         activeHarness.session.setGuidancePaused(false);
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
@@ -163,7 +214,7 @@ final class DialogChoiceHighlightOverlayTest {
         Client nonMatchingClient = HighlightTestSupport.fakeClient(
             loadedScene,
             Map.of(),
-            Map.of(InterfaceID.Chatmenu.OPTIONS, HighlightTestSupport.dialogContainer(false, nonMatchingOption)));
+            Map.of(InterfaceID.Chatmenu.OPTIONS, HighlightTestSupport.dialogContainer(false, titleBanner, nonMatchingOption)));
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             new DialogChoiceHighlightOverlay(nonMatchingClient, HighlightTestSupport.config(true), activeHarness.session)

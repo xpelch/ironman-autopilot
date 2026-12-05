@@ -2,8 +2,6 @@ package com.ironmanautopilot.overlay;
 
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.GuidancePhase;
-import com.ironmanautopilot.state.SessionPhase;
-import com.ironmanautopilot.state.SessionViewSnapshot;
 import com.ironmanautopilot.engine.MissingItem;
 import com.ironmanautopilot.engine.QuestHandoffMode;
 import com.ironmanautopilot.model.ItemRequirement;
@@ -11,6 +9,8 @@ import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
 import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.AccountState;
+import com.ironmanautopilot.state.SessionPhase;
+import com.ironmanautopilot.state.SessionViewSnapshot;
 
 import lombok.Getter;
 import lombok.Value;

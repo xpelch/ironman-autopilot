@@ -2,6 +2,7 @@ package com.ironmanautopilot.overlay.navigation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.awt.Polygon;
@@ -88,5 +89,10 @@ final class MinimapArrowGeometryTest {
         assertFalse(MinimapArrowGeometry.isWithinMinimapCircle(MINIMAP_BOUNDS, cornerOutsideCircle));
         assertFalse(MinimapArrowGeometry.isWithinMinimapCircle(MINIMAP_BOUNDS, farOutside));
         assertFalse(MinimapArrowGeometry.isWithinMinimapCircle(MINIMAP_BOUNDS, null));
+    }
+
+    @Test
+    void createRimArrow_nullBounds_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> MinimapArrowGeometry.createRimArrow(null, 0.0));
     }
 }

@@ -463,6 +463,28 @@ final class HintArrowControllerTest {
         verify(client, times(1)).clearHintArrow();
     }
 
+    @Test
+    void sync_offPlaneNpcMatchingAnchorPlane_clearsOwnedArrowInsteadOfSettingNpc() {
+        sync();
+        verify(client).setHintArrow(DESTINATION);
+        when(client.hasHintArrow()).thenReturn(true);
+        when(client.getHintArrowPoint()).thenReturn(DESTINATION);
+
+        OverlaySessionFixture upperFloorFixture = new OverlaySessionFixture(task("upper-floor").steps(List.of(
+            StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to upstairs NPC")
+                .worldPoint(new WorldLocation(3200, 3200, 1))
+                .npcIds(List.of(NpcID.HANS))
+                .build())).build());
+        upperFloorFixture.publishInitialSnapshot();
+        NPC upstairsNpc = npc(world, 1);
+        tracker.onNpcSpawned(upstairsNpc);
+
+        controller.sync(upperFloorFixture.session.getViewSnapshot(), true);
+
+        verify(client).clearHintArrow();
+        verify(client, never()).setHintArrow(upstairsNpc);
+    }
+
     private void sync() {
         controller.sync(fixture.session.getViewSnapshot(), true);
     }

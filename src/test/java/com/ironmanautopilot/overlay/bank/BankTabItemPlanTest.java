@@ -54,12 +54,7 @@ final class BankTabItemPlanTest {
                 .map(BankTabItemEntry::getItemId)
                 .collect(Collectors.toList());
         assertEquals(
-                List.of(
-                        ItemID.COINS,
-                        ItemID.SPADE,
-                        ItemID.ROPE,
-                        ItemID.POH_TABLET_VARROCKTELEPORT,
-                        ItemID.POH_TABLET_LUMBRIDGETELEPORT),
+                List.of(ItemID.COINS, ItemID.SPADE, ItemID.ROPE),
                 orderedIds);
         assertEquals(
                 Set.of(
@@ -73,9 +68,107 @@ final class BankTabItemPlanTest {
         BankTabItemEntry coinsEntry = plan.getAllItems().get(0);
         assertEquals(250, coinsEntry.getRequiredQuantity());
         assertEquals(Optional.of("Coins"), coinsEntry.getLabel());
-        BankTabItemEntry teleportEntry = plan.getAllItems().get(3);
-        assertEquals(1, teleportEntry.getRequiredQuantity());
-        assertEquals("Item #" + ItemID.POH_TABLET_VARROCKTELEPORT, teleportEntry.getDisplayLabel());
+        assertTrue(plan.getMissingItems().stream()
+                .noneMatch(entry -> entry.getItemId() == ItemID.POH_TABLET_VARROCKTELEPORT
+                        || entry.getItemId() == ItemID.POH_TABLET_LUMBRIDGETELEPORT));
+    }
+
+    @Test
+    void fromSnapshot_carryingOneTeleportVariant_suppressesMissingAndBankableWhileMatchingAllVariants() {
+        Set<Integer> duelingVariants = new LinkedHashSet<>(List.of(
+                ItemID.RING_OF_DUELING_8,
+                ItemID.RING_OF_DUELING_7,
+                ItemID.RING_OF_DUELING_1));
+        Set<Integer> cloakVariants = new LinkedHashSet<>(List.of(
+                ItemID.ARDY_CAPE_EASY,
+                ItemID.ARDY_CAPE_MEDIUM,
+                ItemID.ARDY_CAPE_HARD,
+                ItemID.ARDY_CAPE_ELITE));
+        TaskDefinition activeTask = task("teleport-carried")
+                .recommendedItems(List.of(new ItemRequirement(ItemID.COINS, 100, "Coins")))
+                .teleportItemIds(cloakVariants)
+                .steps(List.of(
+                        StepDefinition.builder(StepType.NOTE, "Travel out")
+                                .teleportItemIds(duelingVariants)
+                                .build()))
+                .build();
+        BankTabSessionFixture fixture = new BankTabSessionFixture(
+                activeTask,
+                Map.of(ItemID.COINS, 100, ItemID.RING_OF_DUELING_1, 1),
+                Map.of(ItemID.ARDY_CAPE_ELITE, 1),
+                Map.of());
+        fixture.publishInitialSnapshot();
+        fixture.syncBank(Map.of(ItemID.RING_OF_DUELING_8, 2, ItemID.RING_OF_DUELING_7, 1));
+
+        BankTabItemPlan plan = BankTabItemPlan.fromSnapshot(fixture.session.getViewSnapshot());
+
+        assertEquals(1, plan.getCarriedItems().size());
+        assertTrue(plan.getInBankItems().isEmpty());
+        assertTrue(plan.getMissingItems().isEmpty());
+        assertFalse(plan.hasBankableMissingItems());
+        assertTrue(plan.getMatchingItemIds().containsAll(duelingVariants));
+        assertTrue(plan.getMatchingItemIds().containsAll(cloakVariants));
+        assertTrue(plan.getMatchingItemIds().contains(ItemID.COINS));
+    }
+
+    @Test
+    void fromSnapshot_bankedTeleportVariantsWithoutCarriedOne_surfacesSingleOptionalInBankEntry() {
+        Set<Integer> duelingVariants = new LinkedHashSet<>(List.of(
+                ItemID.RING_OF_DUELING_8,
+                ItemID.RING_OF_DUELING_7,
+                ItemID.RING_OF_DUELING_1));
+        TaskDefinition activeTask = task("teleport-in-bank")
+                .recommendedItems(List.of(new ItemRequirement(ItemID.COINS, 100, "Coins")))
+                .steps(List.of(
+                        StepDefinition.builder(StepType.NOTE, "Grab teleport")
+                                .teleportItemIds(duelingVariants)
+                                .build()))
+                .build();
+        BankTabSessionFixture fixture = new BankTabSessionFixture(
+                activeTask,
+                Map.of(ItemID.COINS, 100),
+                Map.of(),
+                Map.of());
+        fixture.publishInitialSnapshot();
+        fixture.syncBank(Map.of(ItemID.RING_OF_DUELING_8, 1, ItemID.RING_OF_DUELING_7, 3));
+
+        BankTabItemPlan plan = BankTabItemPlan.fromSnapshot(fixture.session.getViewSnapshot());
+
+        assertEquals(1, plan.getCarriedItems().size());
+        assertEquals(1, plan.getInBankItems().size());
+        assertTrue(plan.getMissingItems().isEmpty());
+        assertTrue(plan.hasBankableMissingItems());
+        BankTabItemEntry teleportEntry = plan.getInBankItems().get(0);
+        assertEquals(ItemID.RING_OF_DUELING_8, teleportEntry.getItemId());
+        assertEquals(BankTabItemPlan.TELEPORT_ITEM_LABEL, teleportEntry.getDisplayLabel());
+        assertEquals(BankTabItemStatus.IN_BANK, teleportEntry.getStatus());
+        assertTrue(plan.getMatchingItemIds().containsAll(duelingVariants));
+    }
+
+    @Test
+    void fromSnapshot_zeroOwnedTeleportVariants_omitsRawMissingSpamWhileRetainingFilterMatches() {
+        Set<Integer> duelingVariants = new LinkedHashSet<>(List.of(
+                ItemID.RING_OF_DUELING_8,
+                ItemID.RING_OF_DUELING_7,
+                ItemID.RING_OF_DUELING_1));
+        TaskDefinition activeTask = task("teleport-none-owned")
+                .steps(List.of(
+                        StepDefinition.builder(StepType.NOTE, "Walk if needed")
+                                .teleportItemIds(duelingVariants)
+                                .build()))
+                .build();
+        BankTabSessionFixture fixture = new BankTabSessionFixture(activeTask);
+        fixture.publishInitialSnapshot();
+        fixture.syncBank(Map.of());
+
+        BankTabItemPlan plan = BankTabItemPlan.fromSnapshot(fixture.session.getViewSnapshot());
+
+        assertTrue(plan.getMissingItems().isEmpty());
+        assertTrue(plan.getInBankItems().isEmpty());
+        assertTrue(plan.getCarriedItems().isEmpty());
+        assertFalse(plan.hasBankableMissingItems());
+        assertFalse(plan.isEmpty());
+        assertEquals(duelingVariants, plan.getMatchingItemIds());
     }
 
     @Test

@@ -5,7 +5,10 @@ import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ACTIVE_ROUTE_ID;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_ENABLE_SHORTEST_PATH;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_INCLUDE_ALMOST_READY;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_BANK_FILTER_TAB;
+import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_BUILT_IN_PATH;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_HINT_ARROW;
+import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_MINIMAP_GUIDANCE;
+import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_WIDGET_HIGHLIGHTS;
 import static com.ironmanautopilot.IronmanAutopilotConfig.KEY_SHOW_WORLD_MAP_PIN;
 import static com.ironmanautopilot.TestFixtures.route;
 import static com.ironmanautopilot.TestFixtures.task;
@@ -102,6 +105,7 @@ import net.runelite.api.TileObject;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Scene;
+import net.runelite.api.ScriptID;
 import net.runelite.api.Skill;
 import net.runelite.api.Tile;
 import net.runelite.api.WorldView;
@@ -122,6 +126,7 @@ import net.runelite.api.events.GroundObjectSpawned;
 import net.runelite.api.events.GroundObjectDespawned;
 import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.ScriptCallbackEvent;
+import net.runelite.api.events.ScriptPostFired;
 import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WidgetClosed;
@@ -388,7 +393,7 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     @Test
-    void v3Lifecycle_startUpAndShutDown_registersAndRemovesAllNineOverlays() {
+    void guidanceLifecycle_startUpAndShutDown_registersAndRemovesAllNineOverlays() {
         startAtCloakClaim();
         assertEquals(9, registered.size());
         assertTrue(registered.stream().anyMatch(WorldStepOverlay.class::isInstance));
@@ -406,7 +411,7 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     @Test
-    void v3Lifecycle_offSceneDestination_clearsNativeHintArrowWhileKeepingMapPin() {
+    void guidanceLifecycle_offSceneDestination_clearsNativeHintArrowWhileKeepingMapPin() {
         WorldLocation offSceneLocation = new WorldLocation(3200, 3200, 0);
         TaskDefinition distantTask = task("distant").steps(List.of(
             StepDefinition.builder(StepType.GO_TO, "Travel to Lumbridge")
@@ -423,7 +428,95 @@ final class IronmanAutopilotPluginLifecycleTest {
     }
 
     @Test
-    void v3Lifecycle_bankTabEventsAndConfigToggle_wireFilterAndCleanUpOnShutdown() {
+    void bankTabLifecycle_eventsPriorityConfigAndShutdown_filterAndCleanUpReliably() {
+        startAtCloakClaim();
+        Widget bankUniverse = mock(Widget.class);
+        Widget bankTitle = mock(Widget.class);
+        Widget tabBackground = mock(Widget.class);
+        Widget tabIcon = mock(Widget.class);
+        when(bankUniverse.createChild(anyInt())).thenReturn(tabBackground, tabIcon);
+        when(client.mockClient.getWidget(InterfaceID.Bankmain.UNIVERSE)).thenReturn(bankUniverse);
+        when(client.mockClient.getWidget(InterfaceID.Bankmain.TITLE)).thenReturn(bankTitle);
+
+        // Register a default-priority subscriber simulating BankTagsPlugin clearing getSearchingTagTab to 0.
+        Object defaultPriorityPeer = new Object() {
+            @net.runelite.client.eventbus.Subscribe
+            public void onScriptCallbackEvent(ScriptCallbackEvent event) {
+                if (AutopilotBankTabController.SEARCHING_TAG_TAB_CALLBACK.equals(event.getEventName())) {
+                    int[] stack = client.mockClient.getIntStack();
+                    int size = client.mockClient.getIntStackSize();
+                    if (stack != null && size >= 1) {
+                        stack[size - 1] = 0;
+                    }
+                }
+            }
+        };
+        eventBus.register(defaultPriorityPeer);
+
+        try {
+            WidgetLoaded bankLoaded = new WidgetLoaded();
+            bankLoaded.setGroupId(InterfaceID.BANKMAIN);
+            eventBus.post(bankLoaded);
+
+            MenuOptionClicked toggleClick = mock(MenuOptionClicked.class);
+            when(toggleClick.getWidget()).thenReturn(tabIcon);
+            when(toggleClick.getMenuOption()).thenReturn(AutopilotBankTabController.ACTION_VIEW_TAB);
+            eventBus.post(toggleClick);
+            clientThread.drain();
+            verify(bankSearch).reset(true);
+
+            // Simulate CS2 BANKMAIN_BUILD calling BANKMAIN_SEARCHING before callbacks and BANKMAIN_FINISHBUILDING.
+            eventBus.post(new ScriptPostFired(ScriptID.BANKMAIN_BUILD));
+            eventBus.post(new ScriptPostFired(ScriptID.BANKMAIN_SEARCHING));
+
+            int[] searchingStack = new int[] {0};
+            when(client.mockClient.getIntStack()).thenReturn(searchingStack);
+            when(client.mockClient.getIntStackSize()).thenReturn(1);
+            ScriptCallbackEvent searchingTagTab = new ScriptCallbackEvent();
+            searchingTagTab.setEventName(AutopilotBankTabController.SEARCHING_TAG_TAB_CALLBACK);
+            eventBus.post(searchingTagTab);
+            assertEquals(1, searchingStack[0]);
+
+            int[] filterStack = new int[] {1, ItemID.COINS};
+            when(client.mockClient.getIntStack()).thenReturn(filterStack);
+            when(client.mockClient.getIntStackSize()).thenReturn(2);
+            ScriptCallbackEvent filterMatch = new ScriptCallbackEvent();
+            filterMatch.setEventName(AutopilotBankTabController.BANK_SEARCH_FILTER_CALLBACK);
+            eventBus.post(filterMatch);
+            assertEquals(1, filterStack[0]);
+
+            filterStack[0] = 1;
+            filterStack[1] = ItemID.BONES;
+            eventBus.post(filterMatch);
+            assertEquals(0, filterStack[0]);
+
+            org.mockito.Mockito.clearInvocations(bankTitle);
+            eventBus.post(new ScriptPostFired(ScriptID.BANKMAIN_FINISHBUILDING));
+            verify(bankTitle).setText("Ironman Autopilot: " + CLOAK_TITLE);
+
+            // Toggling native search deactivates the filter tab.
+            eventBus.post(new ScriptPostFired(ScriptID.BANKMAIN_SEARCH_TOGGLE));
+            filterStack[0] = 1;
+            filterStack[1] = ItemID.BONES;
+            eventBus.post(filterMatch);
+            assertEquals(1, filterStack[0]);
+
+            // Reactivate, then verify shutdown with an open active bank hides widgets and re-lays out the bank.
+            eventBus.post(toggleClick);
+            clientThread.drain();
+            org.mockito.Mockito.clearInvocations(bankSearch);
+            stop();
+            clientThread.drain();
+            verify(tabBackground).setHidden(true);
+            verify(tabIcon).setHidden(true);
+            verify(bankSearch).layoutBank();
+        } finally {
+            eventBus.unregister(defaultPriorityPeer);
+        }
+    }
+
+    @Test
+    void bankTabLifecycle_logoutConfigAndPause_hideSyntheticWidgetsAndSuppressFiltering() {
         startAtCloakClaim();
         Widget bankUniverse = mock(Widget.class);
         Widget tabBackground = mock(Widget.class);
@@ -435,36 +528,32 @@ final class IronmanAutopilotPluginLifecycleTest {
         bankLoaded.setGroupId(InterfaceID.BANKMAIN);
         eventBus.post(bankLoaded);
 
-        MenuOptionClicked toggleClick = mock(MenuOptionClicked.class);
-        when(toggleClick.getWidget()).thenReturn(tabIcon);
-        when(toggleClick.getMenuOption()).thenReturn(AutopilotBankTabController.ACTION_VIEW_TAB);
-        eventBus.post(toggleClick);
-        clientThread.drain();
-        verify(bankSearch).layoutBank();
-
-        int[] filterStack = new int[] {1, ItemID.COINS};
-        when(client.mockClient.getIntStack()).thenReturn(filterStack);
-        when(client.mockClient.getIntStackSize()).thenReturn(2);
-        ScriptCallbackEvent filterMatch = new ScriptCallbackEvent();
-        filterMatch.setEventName(AutopilotBankTabController.BANK_SEARCH_FILTER_CALLBACK);
-        eventBus.post(filterMatch);
-        assertEquals(1, filterStack[0]);
-
-        filterStack[0] = 1;
-        filterStack[1] = ItemID.BONES;
-        eventBus.post(filterMatch);
-        assertEquals(0, filterStack[0]);
-
         config.bankFilterTab = false;
         postConfig(CONFIG_GROUP, KEY_SHOW_BANK_FILTER_TAB);
+        config.builtInPath = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_BUILT_IN_PATH);
+        config.minimapGuidance = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_MINIMAP_GUIDANCE);
+        config.widgetHighlights = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_WIDGET_HIGHLIGHTS);
         clientThread.drain();
         verify(tabBackground).setHidden(true);
         verify(tabIcon).setHidden(true);
 
+        config.bankFilterTab = true;
+        postConfig(CONFIG_GROUP, KEY_SHOW_BANK_FILTER_TAB);
+        clientThread.drain();
+        session().setGuidancePaused(true);
+        clientThread.drain();
+        session().setGuidancePaused(false);
+        clientThread.drain();
+
+        changeGameState(GameState.LOGIN_SCREEN);
+        clientThread.drain();
         WidgetClosed bankClosed = new WidgetClosed(InterfaceID.BANKMAIN, 0, true);
         eventBus.post(bankClosed);
-        stop();
-        clientThread.drain();
+        verify(tabBackground, org.mockito.Mockito.atLeast(3)).setHidden(true);
+        verify(tabIcon, org.mockito.Mockito.atLeast(3)).setHidden(true);
     }
 
     @Test
@@ -1503,7 +1592,10 @@ final class IronmanAutopilotPluginLifecycleTest {
         private boolean almostReady = DEFAULT_INCLUDE_ALMOST_READY;
         private boolean hintArrow = true;
         private boolean worldMapPin = true;
+        private boolean builtInPath = true;
+        private boolean minimapGuidance = true;
         private boolean bankFilterTab = true;
+        private boolean widgetHighlights = true;
 
         @Override
         public String activeRouteId() {
@@ -1531,8 +1623,23 @@ final class IronmanAutopilotPluginLifecycleTest {
         }
 
         @Override
+        public boolean showBuiltInPath() {
+            return builtInPath;
+        }
+
+        @Override
+        public boolean showMinimapGuidance() {
+            return minimapGuidance;
+        }
+
+        @Override
         public boolean showBankFilterTab() {
             return bankFilterTab;
+        }
+
+        @Override
+        public boolean showWidgetHighlights() {
+            return widgetHighlights;
         }
     }
 

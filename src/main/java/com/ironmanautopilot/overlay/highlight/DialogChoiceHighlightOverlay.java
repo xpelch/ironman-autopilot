@@ -4,8 +4,8 @@ import com.google.inject.Inject;
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.GuidancePhase;
-import com.ironmanautopilot.engine.GuidancePhaseResolver;
 import com.ironmanautopilot.model.StepDefinition;
+import com.ironmanautopilot.overlay.LoadedSceneGuidance;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.awt.Dimension;
@@ -84,9 +84,7 @@ public final class DialogChoiceHighlightOverlay extends Overlay {
         }
 
         SessionViewSnapshot view = session.getViewSnapshot();
-        GuidancePhase phase = GuidancePhaseResolver.resolve(
-            view,
-            target -> GuidancePhaseResolver.isInLoadedScene(client, target));
+        GuidancePhase phase = LoadedSceneGuidance.resolvePhase(client, view);
 
         if (phase == GuidancePhase.INACTIVE || phase == GuidancePhase.YIELDED_TO_QUEST_HELPER) {
             return null;
@@ -113,8 +111,9 @@ public final class DialogChoiceHighlightOverlay extends Overlay {
             return null;
         }
 
-        for (Widget optionWidget : optionWidgets) {
-            renderMatchingOption(graphics, optionWidget, dialogHints);
+        // Dynamic child 0 is the non-selectable chatmenu title banner; selectable choices start at index 1.
+        for (int index = 1; index < optionWidgets.length; index++) {
+            renderMatchingOption(graphics, optionWidgets[index], dialogHints);
         }
 
         return null;

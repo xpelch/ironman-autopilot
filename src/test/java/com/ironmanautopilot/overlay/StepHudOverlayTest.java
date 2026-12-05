@@ -19,14 +19,21 @@ import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.AccountState;
 import com.ironmanautopilot.state.AutopilotSession;
+import com.ironmanautopilot.state.SessionPhase;
+import com.ironmanautopilot.state.SessionViewSnapshot;
 import com.ironmanautopilot.testsupport.RecordingGraphics;
 import java.awt.Dimension;
+import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
+import net.runelite.api.Client;
+import net.runelite.api.Constants;
 import net.runelite.api.Quest;
 import net.runelite.api.Skill;
+import net.runelite.api.WorldView;
 import net.runelite.api.gameval.ItemID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -54,10 +61,12 @@ final class StepHudOverlayTest {
                 .quest(Quest.WATERFALL_QUEST).worldPoint(target).locationHint("West bank")
                 .tips(List.of("Check supplies", "Bring coins")).build())).build());
         quest.publishInitialSnapshot();
+        Optional<AutopilotSnapshot> questSnapshot = quest.session.getLatestSnapshot();
         AutopilotSession session = mock(AutopilotSession.class);
-        when(session.getLatestSnapshot()).thenReturn(quest.session.getLatestSnapshot());
-        when(session.getCurrentAccountState()).thenReturn(
-            AccountState.builder().playerLocation(new WorldLocation(3205, 3203, 0)).build());
+        when(session.getViewSnapshot()).thenReturn(new SessionViewSnapshot(
+            SessionPhase.SYNCED,
+            questSnapshot,
+            AccountState.builder().playerLocation(new WorldLocation(3205, 3203, 0)).build()));
         StepHudOverlay overlay = overlay(true, session);
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
@@ -72,7 +81,10 @@ final class StepHudOverlayTest {
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_MUTED, "5 tiles away")));
         }
 
-        when(session.getCurrentAccountState()).thenReturn(AccountState.builder().playerLocation(target).build());
+        when(session.getViewSnapshot()).thenReturn(new SessionViewSnapshot(
+            SessionPhase.SYNCED,
+            questSnapshot,
+            AccountState.builder().playerLocation(target).build()));
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             overlay.render(graphics.graphics());
             assertTrue(renderedLines(graphics).contains("Arrived"));
@@ -81,8 +93,10 @@ final class StepHudOverlayTest {
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_GREEN, "Execute step")));
         }
 
-        when(session.getCurrentAccountState()).thenReturn(
-            AccountState.builder().playerLocation(new WorldLocation(3200, 3200, 1)).build());
+        when(session.getViewSnapshot()).thenReturn(new SessionViewSnapshot(
+            SessionPhase.SYNCED,
+            questSnapshot,
+            AccountState.builder().playerLocation(new WorldLocation(3200, 3200, 1)).build()));
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             overlay.render(graphics.graphics());
             assertTrue(renderedLines(graphics).contains("Different plane"));
@@ -91,7 +105,10 @@ final class StepHudOverlayTest {
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_QUEST_BLUE, "Travel to destination")));
         }
 
-        when(session.getCurrentAccountState()).thenReturn(AccountState.builder().build());
+        when(session.getViewSnapshot()).thenReturn(new SessionViewSnapshot(
+            SessionPhase.SYNCED,
+            questSnapshot,
+            AccountState.builder().build()));
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             overlay.render(graphics.graphics());
             assertFalse(renderedLines(graphics).contains("Different plane"));
@@ -149,6 +166,126 @@ final class StepHudOverlayTest {
             assertEquals(5, overlay.getPanelComponent().getChildren().size());
             assertTrue(graphics.coloredText().contains(Map.entry(OSRS_AMBER, "Prep: withdraw items from bank")));
         }
+    }
+
+    @Test
+    void render_guidancePaused_returnsNullAndDrawsNothing() {
+        fixture.publishInitialSnapshot();
+        fixture.session.setGuidancePaused(true);
+        StepHudOverlay overlay = overlay(true);
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(overlay.render(graphics.graphics()));
+            assertTrue(graphics.text().isEmpty());
+        }
+    }
+
+    @Test
+    void render_yieldedToQuestHelper_returnsNullAndDrawsNothing() {
+        OverlaySessionFixture yieldedFixture = new OverlaySessionFixture(task("quest-yield")
+            .steps(List.of(StepDefinition.builder(StepType.DO_QUEST, "Continue in Quest Helper")
+                .quest(Quest.WATERFALL_QUEST).build())).build());
+        yieldedFixture.publishInitialSnapshot();
+        assertTrue(yieldedFixture.session.getLatestSnapshot().orElseThrow().isGuidanceYieldedToQuestHelper());
+        StepHudOverlay overlay = overlay(true, yieldedFixture.session);
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(overlay.render(graphics.graphics()));
+            assertTrue(graphics.text().isEmpty());
+        }
+    }
+
+    @Test
+    void render_withClientScenePredicate_reflectsLoadedSceneTravelAndExecuteTransitions() {
+        WorldLocation target = new WorldLocation(3220, 3200, 0);
+        WorldLocation playerNearby = new WorldLocation(3200, 3200, 0);
+        OverlaySessionFixture travelFixture = new OverlaySessionFixture(task("scene-check")
+            .steps(List.of(StepDefinition.builder(StepType.GO_TO, "Walk to gate")
+                .worldPoint(target).build())).build());
+        travelFixture.publishInitialSnapshot();
+        AutopilotSession session = mock(AutopilotSession.class);
+        when(session.getViewSnapshot()).thenReturn(new SessionViewSnapshot(
+            SessionPhase.SYNCED,
+            travelFixture.session.getLatestSnapshot(),
+            AccountState.builder().playerLocation(playerNearby).build()));
+
+        AtomicReference<WorldView> currentWorldView = new AtomicReference<>(fakeWorldView(3110, 3150, 0));
+        Client client = fakeClient(currentWorldView);
+        StepHudOverlay overlay = new StepHudOverlay(client, new IronmanAutopilotConfig() { }, session);
+        overlay.setPreferredSize(new Dimension(280, 0));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNotNull(overlay.render(graphics.graphics()));
+            assertTrue(renderedLines(graphics).contains("Travel to destination"));
+            assertFalse(renderedLines(graphics).contains("Execute step"));
+        }
+
+        currentWorldView.set(fakeWorldView(3160, 3150, 0));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNotNull(overlay.render(graphics.graphics()));
+            assertTrue(renderedLines(graphics).contains("Execute step"));
+            assertFalse(renderedLines(graphics).contains("Travel to destination"));
+        }
+    }
+
+    private static Client fakeClient(AtomicReference<WorldView> worldViewRef) {
+        return (Client) Proxy.newProxyInstance(
+            Client.class.getClassLoader(),
+            new Class<?>[] {Client.class},
+            (proxy, method, args) -> {
+                if ("getTopLevelWorldView".equals(method.getName())) {
+                    return worldViewRef.get();
+                }
+                return defaultValue(method.getReturnType());
+            });
+    }
+
+    private static WorldView fakeWorldView(int baseX, int baseY, int plane) {
+        return (WorldView) Proxy.newProxyInstance(
+            WorldView.class.getClassLoader(),
+            new Class<?>[] {WorldView.class},
+            (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "getId":
+                        return WorldView.TOPLEVEL;
+                    case "getPlane":
+                        return plane;
+                    case "isTopLevel":
+                        return true;
+                    case "getBaseX":
+                        return baseX;
+                    case "getBaseY":
+                        return baseY;
+                    case "getSizeX":
+                    case "getSizeY":
+                        return Constants.SCENE_SIZE;
+                    default:
+                        return defaultValue(method.getReturnType());
+                }
+            });
+    }
+
+    private static Object defaultValue(Class<?> returnType) {
+        if (!returnType.isPrimitive()) {
+            return null;
+        }
+        if (returnType == boolean.class) {
+            return Boolean.FALSE;
+        }
+        if (returnType == int.class) {
+            return 0;
+        }
+        if (returnType == long.class) {
+            return 0L;
+        }
+        if (returnType == float.class) {
+            return 0.0f;
+        }
+        if (returnType == double.class) {
+            return 0.0d;
+        }
+        return (byte) 0;
     }
 
     private StepHudOverlay overlay(boolean visible) {

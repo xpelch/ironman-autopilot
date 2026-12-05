@@ -1,10 +1,11 @@
 package com.ironmanautopilot.overlay.navigation;
 
+import com.google.inject.Inject;
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.GuidancePhase;
-import com.ironmanautopilot.engine.GuidancePhaseResolver;
 import com.ironmanautopilot.model.WorldLocation;
+import com.ironmanautopilot.overlay.LoadedSceneGuidance;
 import com.ironmanautopilot.state.AutopilotSession;
 import com.ironmanautopilot.state.SessionViewSnapshot;
 import java.awt.BasicStroke;
@@ -65,6 +66,7 @@ public final class MinimapGuidanceOverlay extends Overlay {
     private final AutopilotSession session;
     private final ScenePathfinder pathfinder;
 
+    @Inject
     public MinimapGuidanceOverlay(
             Client client,
             IronmanAutopilotConfig config,
@@ -87,8 +89,7 @@ public final class MinimapGuidanceOverlay extends Overlay {
         }
 
         SessionViewSnapshot view = session.getViewSnapshot();
-        GuidancePhase phase = GuidancePhaseResolver.resolve(
-            view, target -> GuidancePhaseResolver.isInLoadedScene(client, target));
+        GuidancePhase phase = LoadedSceneGuidance.resolvePhase(client, view);
         if (phase == GuidancePhase.INACTIVE || phase == GuidancePhase.YIELDED_TO_QUEST_HELPER) {
             return null;
         }
@@ -121,7 +122,7 @@ public final class MinimapGuidanceOverlay extends Overlay {
         try {
             graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            boolean inLoadedScene = GuidancePhaseResolver.isInLoadedScene(client, targetLocation);
+            boolean inLoadedScene = LoadedSceneGuidance.isInLoadedScene(client, targetLocation);
             if (inLoadedScene && config.showBuiltInPath()) {
                 renderMinimapPath(graphics, worldView, minimapBounds, playerPoint, targetPoint);
             }

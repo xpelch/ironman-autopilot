@@ -17,7 +17,7 @@
         "npcIds": [11467, 11468, 11494],
         "locationHint": "Al Kharid -> Giants' Plateau, by the giant anvil",
         "teleportSpells": ["LUMBRIDGE_TELEPORT"],
-        "teleportItemIds": [11978, 1712, 2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 2552, 2554, 2556, 2558, 2560, 2562, 2564, 2566],
         "tips": [
           "Bring the repair materials listed in the quest guide before heading east.",
           "Leave room in your pack for the metal from the Foundry crate."
@@ -909,7 +909,7 @@
         "npcIds": [4712, 4713],
         "locationHint": "Fairy ring DKP -> Karambwan fishing spot",
         "teleportSpells": ["TELEPORT_TO_HOUSE"],
-        "teleportItemIds": [11978, 1712, 8013],
+        "teleportItemIds": [11978, 11976, 1712, 1710, 1708, 1706, 8013],
         "tips": [
           "Stock raw karambwanji; bring a Dramen staff if fairy rings require one.",
           "Use a nearby bank between loads so you can build a larger stockpile."

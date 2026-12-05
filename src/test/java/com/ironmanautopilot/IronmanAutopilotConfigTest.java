@@ -10,12 +10,19 @@ import org.junit.jupiter.api.Test;
 
 final class IronmanAutopilotConfigTest {
     @Test
-    void guidanceConfig_defaultValues_enableV3Channels() {
+    void guidanceConfig_defaultValues_enableNavigationBankAndWidgetChannels() {
         IronmanAutopilotConfig config = new IronmanAutopilotConfig() { };
+
+        assertTrue(config.showStepHudOverlay());
         assertTrue(config.showBuiltInPath());
         assertTrue(config.showMinimapGuidance());
         assertTrue(config.showBankFilterTab());
         assertTrue(config.showWidgetHighlights());
+        assertEquals("showStepHudOverlay", IronmanAutopilotConfig.KEY_SHOW_STEP_HUD_OVERLAY);
+        assertEquals("showBuiltInPath", IronmanAutopilotConfig.KEY_SHOW_BUILT_IN_PATH);
+        assertEquals("showMinimapGuidance", IronmanAutopilotConfig.KEY_SHOW_MINIMAP_GUIDANCE);
+        assertEquals("showBankFilterTab", IronmanAutopilotConfig.KEY_SHOW_BANK_FILTER_TAB);
+        assertEquals("showWidgetHighlights", IronmanAutopilotConfig.KEY_SHOW_WIDGET_HIGHLIGHTS);
     }
 
     @Test

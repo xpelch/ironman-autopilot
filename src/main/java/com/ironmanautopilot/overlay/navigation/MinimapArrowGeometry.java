@@ -2,6 +2,7 @@ package com.ironmanautopilot.overlay.navigation;
 
 import java.awt.Polygon;
 import java.awt.Rectangle;
+import java.util.Objects;
 import java.util.Optional;
 import net.runelite.api.Point;
 import net.runelite.api.coords.WorldPoint;
@@ -40,6 +41,7 @@ public final class MinimapArrowGeometry {
         double sinYaw = Math.sin(yawRadians);
         double screenDeltaX = cosYaw * deltaX + sinYaw * deltaY;
         double screenDeltaY = sinYaw * deltaX - cosYaw * deltaY;
+        // Normalize IEEE 754 -0.0 to +0.0 so Math.atan2 returns +pi rather than -pi for due West.
         if (screenDeltaY == 0.0) {
             screenDeltaY = 0.0;
         }
@@ -47,6 +49,7 @@ public final class MinimapArrowGeometry {
     }
 
     public static Polygon createRimArrow(Rectangle minimapBounds, double screenAngleRadians) {
+        Objects.requireNonNull(minimapBounds, "minimapBounds");
         double centerX = minimapBounds.getCenterX();
         double centerY = minimapBounds.getCenterY();
         double halfExtent = Math.min(minimapBounds.width, minimapBounds.height) / 2.0;

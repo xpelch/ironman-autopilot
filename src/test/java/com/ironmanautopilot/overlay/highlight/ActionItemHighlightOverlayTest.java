@@ -3,6 +3,7 @@ package com.ironmanautopilot.overlay.highlight;
 import static com.ironmanautopilot.TestFixtures.task;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.ironmanautopilot.engine.GuidancePhase;
@@ -190,6 +191,7 @@ final class ActionItemHighlightOverlayTest {
             yieldedHarness.session);
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(yieldedOverlay.render(graphics.graphics()));
             yieldedOverlay.renderItemOverlay(
                 graphics.graphics(),
                 ItemID.POH_TABLET_LUMBRIDGETELEPORT,
@@ -206,15 +208,16 @@ final class ActionItemHighlightOverlayTest {
                 .teleportItemIds(Set.of(ItemID.POH_TABLET_VARROCKTELEPORT))
                 .build()))
             .build();
-        HighlightTestSupport.SessionHarness disabledHarness = new HighlightTestSupport.SessionHarness(travelTask)
+        HighlightTestSupport.SessionHarness activeHarness = new HighlightTestSupport.SessionHarness(travelTask)
             .playerLocation(FAR_LOCATION);
-        disabledHarness.startAndSync();
+        activeHarness.startAndSync();
         ActionItemHighlightOverlay disabledOverlay = new ActionItemHighlightOverlay(
             client,
             HighlightTestSupport.config(false),
-            disabledHarness.session);
+            activeHarness.session);
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(disabledOverlay.render(graphics.graphics()));
             disabledOverlay.renderItemOverlay(
                 graphics.graphics(),
                 ItemID.POH_TABLET_VARROCKTELEPORT,
@@ -224,14 +227,33 @@ final class ActionItemHighlightOverlayTest {
             assertTrue(graphics.outlines().isEmpty());
         }
 
-        disabledHarness.syncBank(Map.of(ItemID.COINS, 500));
-        disabledHarness.session.onGameTick();
+        activeHarness.session.setGuidancePaused(true);
+        ActionItemHighlightOverlay pausedOverlay = new ActionItemHighlightOverlay(
+            client,
+            HighlightTestSupport.config(true),
+            activeHarness.session);
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(pausedOverlay.render(graphics.graphics()));
+            pausedOverlay.renderItemOverlay(
+                graphics.graphics(),
+                ItemID.POH_TABLET_VARROCKTELEPORT,
+                widgetItem(ItemID.POH_TABLET_VARROCKTELEPORT));
+
+            assertTrue(graphics.fills().isEmpty());
+            assertTrue(graphics.outlines().isEmpty());
+        }
+
+        activeHarness.session.setGuidancePaused(false);
+        activeHarness.syncBank(Map.of(ItemID.COINS, 500));
+        activeHarness.session.onGameTick();
         ActionItemHighlightOverlay prepOverlay = new ActionItemHighlightOverlay(
             client,
             HighlightTestSupport.config(true),
-            disabledHarness.session);
+            activeHarness.session);
 
         try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNull(prepOverlay.render(graphics.graphics()));
             prepOverlay.renderItemOverlay(
                 graphics.graphics(),
                 ItemID.POH_TABLET_VARROCKTELEPORT,

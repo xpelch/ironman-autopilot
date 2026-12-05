@@ -4,23 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Proxy;
 import java.util.List;
-import net.runelite.api.Actor;
-import net.runelite.api.AmbientSoundEffect;
 import net.runelite.api.CollisionData;
 import net.runelite.api.CollisionDataFlag;
-import net.runelite.api.Deque;
-import net.runelite.api.GraphicsObject;
-import net.runelite.api.IndexedObjectSet;
-import net.runelite.api.NPC;
-import net.runelite.api.Player;
-import net.runelite.api.Projectile;
-import net.runelite.api.Projection;
-import net.runelite.api.Scene;
-import net.runelite.api.Tile;
-import net.runelite.api.WorldEntity;
 import net.runelite.api.WorldView;
-import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import org.junit.jupiter.api.Test;
 
@@ -178,9 +166,28 @@ final class ScenePathfinderTest {
     }
 
     @Test
+    void findPath_wallSeparatingAdjacentTileFromBlockedGoal_routesAroundWallToUnobstructedSide() {
+        int[][] flags = new int[GRID_SIZE][GRID_SIZE];
+        flags[5][3] = CollisionDataFlag.BLOCK_MOVEMENT_FULL;
+        // North-south wall along the east edge of column 4 from row 0..5, with a doorway at row 6.
+        for (int row = 0; row <= 5; row++) {
+            flags[4][row] |= CollisionDataFlag.BLOCK_MOVEMENT_EAST;
+            flags[5][row] |= CollisionDataFlag.BLOCK_MOVEMENT_WEST;
+        }
+
+        List<WorldPoint> path = pathfinder.findPath(world(3, 3), world(5, 3), BASE_X, BASE_Y, flags);
+
+        assertFalse(path.isEmpty());
+        WorldPoint endTile = path.get(path.size() - 1);
+        assertTrue(endTile.getX() >= BASE_X + 5, "Must not terminate on the far side of the wall at x=4");
+        assertEquals(1, Math.max(Math.abs(endTile.getX() - (BASE_X + 5)), Math.abs(endTile.getY() - (BASE_Y + 3))));
+        assertContinuousChebyshevSteps(path);
+    }
+
+    @Test
     void resolvePath_sameStartAndOnPathAdvance_reusesAndTrimsCacheWithoutRecomputing() {
         int[][] flags = new int[GRID_SIZE][GRID_SIZE];
-        StubWorldView worldView = new StubWorldView(BASE_X, BASE_Y, GROUND_PLANE, flags);
+        WorldView worldView = fakeWorldView(BASE_X, BASE_Y, GROUND_PLANE, flags);
         WorldPoint start = world(1, 2);
         WorldPoint goal = world(6, 2);
 
@@ -201,9 +208,9 @@ final class ScenePathfinderTest {
     }
 
     @Test
-    void resolvePath_offPathStepOrClearOrContextChange_recomputesPath() {
+    void resolvePath_offPathStepOrClear_recomputesPath() {
         int[][] flags = new int[GRID_SIZE][GRID_SIZE];
-        StubWorldView worldView = new StubWorldView(BASE_X, BASE_Y, GROUND_PLANE, flags);
+        WorldView worldView = fakeWorldView(BASE_X, BASE_Y, GROUND_PLANE, flags);
         WorldPoint start = world(1, 2);
         WorldPoint goal = world(6, 2);
 
@@ -225,6 +232,65 @@ final class ScenePathfinderTest {
         assertTrue(afterClear.stream().noneMatch(tile -> tile.getX() == BASE_X + 3 && tile.getY() < BASE_Y + 5));
     }
 
+    @Test
+    void resolvePath_basePlaneOrGoalChangeWithoutClear_invalidatesCacheAndRecomputes() {
+        int[][] flags = new int[GRID_SIZE][GRID_SIZE];
+        WorldView initialView = fakeWorldView(BASE_X, BASE_Y, GROUND_PLANE, flags);
+        WorldPoint start = world(2, 2);
+        WorldPoint goal = world(6, 2);
+
+        List<WorldPoint> initialPath = pathfinder.resolvePath(initialView, start, goal);
+        assertEquals(5, initialPath.size());
+
+        for (int row = 0; row < 5; row++) {
+            flags[4][row] = CollisionDataFlag.BLOCK_MOVEMENT_FULL;
+        }
+
+        // Changing baseX shifts scene coordinates; cache must invalidate and respect the live wall.
+        WorldView shiftedXView = fakeWorldView(BASE_X + 1, BASE_Y, GROUND_PLANE, flags);
+        List<WorldPoint> afterBaseXShift = pathfinder.resolvePath(shiftedXView, start, goal);
+        assertFalse(afterBaseXShift.isEmpty());
+        assertTrue(afterBaseXShift.stream().noneMatch(tile -> tile.getX() == BASE_X + 5 && tile.getY() < BASE_Y + 5));
+
+        // Changing baseY also invalidates cache.
+        WorldView shiftedYView = fakeWorldView(BASE_X, BASE_Y + 1, GROUND_PLANE, flags);
+        List<WorldPoint> afterBaseYShift = pathfinder.resolvePath(shiftedYView, start, goal);
+        assertFalse(afterBaseYShift.isEmpty());
+        assertTrue(afterBaseYShift.stream().noneMatch(tile -> tile.getX() == BASE_X + 4 && tile.getY() < BASE_Y + 6));
+
+        // Changing plane invalidates cache.
+        int[][] upperFlags = new int[GRID_SIZE][GRID_SIZE];
+        WorldView upperPlaneView = fakeWorldView(BASE_X, BASE_Y, 1, upperFlags);
+        WorldPoint upperStart = new WorldPoint(BASE_X + 2, BASE_Y + 2, 1);
+        WorldPoint upperGoal = new WorldPoint(BASE_X + 5, BASE_Y + 2, 1);
+        List<WorldPoint> upperPath = pathfinder.resolvePath(upperPlaneView, upperStart, upperGoal);
+        assertEquals(4, upperPath.size());
+        assertTrue(upperPath.stream().allMatch(tile -> tile.getPlane() == 1));
+
+        // Changing goal on the same world view invalidates cache.
+        WorldPoint newGoal = new WorldPoint(BASE_X + 2, BASE_Y + 5, 1);
+        List<WorldPoint> goalChangedPath = pathfinder.resolvePath(upperPlaneView, upperStart, newGoal);
+        assertEquals(newGoal, goalChangedPath.get(goalChangedPath.size() - 1));
+    }
+
+    @Test
+    void resolvePath_nullOrPlaneMismatchOrMissingCollisionMaps_returnsEmpty() {
+        int[][] flags = new int[GRID_SIZE][GRID_SIZE];
+        WorldView worldView = fakeWorldView(BASE_X, BASE_Y, GROUND_PLANE, flags);
+        WorldPoint start = world(1, 1);
+        WorldPoint goal = world(4, 1);
+        WorldPoint upperPlanePoint = new WorldPoint(BASE_X + 4, BASE_Y + 1, 1);
+
+        assertTrue(pathfinder.resolvePath(null, start, goal).isEmpty());
+        assertTrue(pathfinder.resolvePath(worldView, null, goal).isEmpty());
+        assertTrue(pathfinder.resolvePath(worldView, start, null).isEmpty());
+        assertTrue(pathfinder.resolvePath(worldView, upperPlanePoint, goal).isEmpty());
+        assertTrue(pathfinder.resolvePath(worldView, start, upperPlanePoint).isEmpty());
+
+        WorldView missingCollisionView = fakeWorldViewWithCollisionMaps(BASE_X, BASE_Y, GROUND_PLANE, null);
+        assertTrue(pathfinder.resolvePath(missingCollisionView, start, goal).isEmpty());
+    }
+
     private static WorldPoint world(int sceneX, int sceneY) {
         return new WorldPoint(BASE_X + sceneX, BASE_Y + sceneY, GROUND_PLANE);
     }
@@ -240,171 +306,63 @@ final class ScenePathfinderTest {
         }
     }
 
-    private static final class StubWorldView implements WorldView {
-        private final int baseX;
-        private final int baseY;
-        private final int plane;
-        private final CollisionData[] collisionMaps;
+    private static WorldView fakeWorldView(int baseX, int baseY, int plane, int[][] flags) {
+        CollisionData[] collisionMaps = new CollisionData[4];
+        collisionMaps[plane] = () -> flags;
+        return fakeWorldViewWithCollisionMaps(baseX, baseY, plane, collisionMaps);
+    }
 
-        private StubWorldView(int baseX, int baseY, int plane, int[][] flags) {
-            this.baseX = baseX;
-            this.baseY = baseY;
-            this.plane = plane;
-            this.collisionMaps = new CollisionData[4];
-            this.collisionMaps[plane] = () -> flags;
-        }
+    private static WorldView fakeWorldViewWithCollisionMaps(
+            int baseX, int baseY, int plane, CollisionData[] collisionMaps) {
+        return (WorldView) Proxy.newProxyInstance(
+            WorldView.class.getClassLoader(),
+            new Class<?>[] {WorldView.class},
+            (proxy, method, args) -> {
+                switch (method.getName()) {
+                    case "getId":
+                        return WorldView.TOPLEVEL;
+                    case "isTopLevel":
+                        return true;
+                    case "getBaseX":
+                        return baseX;
+                    case "getBaseY":
+                        return baseY;
+                    case "getSizeX":
+                    case "getSizeY":
+                        return GRID_SIZE;
+                    case "getPlane":
+                        return plane;
+                    case "getCollisionMaps":
+                        return collisionMaps;
+                    case "equals":
+                        return proxy == args[0];
+                    case "hashCode":
+                        return System.identityHashCode(proxy);
+                    default:
+                        return defaultValue(method.getReturnType());
+                }
+            });
+    }
 
-        @Override
-        public int getId() {
-            return TOPLEVEL;
-        }
-
-        @Override
-        public boolean isTopLevel() {
-            return true;
-        }
-
-        @Override
-        public Deque<AmbientSoundEffect> getAmbientSoundEffects() {
+    private static Object defaultValue(Class<?> returnType) {
+        if (!returnType.isPrimitive()) {
             return null;
         }
-
-        @Override
-        public Scene getScene() {
-            return null;
+        if (returnType == boolean.class) {
+            return Boolean.FALSE;
         }
-
-        @Override
-        public IndexedObjectSet<? extends Player> players() {
-            return null;
-        }
-
-        @Override
-        public IndexedObjectSet<? extends NPC> npcs() {
-            return null;
-        }
-
-        @Override
-        public IndexedObjectSet<? extends WorldEntity> worldEntities() {
-            return null;
-        }
-
-        @Override
-        public IndexedObjectSet<? extends WorldView> worldViews() {
-            return null;
-        }
-
-        @Override
-        public CollisionData[] getCollisionMaps() {
-            return collisionMaps;
-        }
-
-        @Override
-        public int getPlane() {
-            return plane;
-        }
-
-        @Override
-        public int[][][] getTileHeights() {
-            return null;
-        }
-
-        @Override
-        public byte[][][] getTileSettings() {
-            return null;
-        }
-
-        @Override
-        public int getSizeX() {
-            return GRID_SIZE;
-        }
-
-        @Override
-        public int getSizeY() {
-            return GRID_SIZE;
-        }
-
-        @Override
-        public int getBaseX() {
-            return baseX;
-        }
-
-        @Override
-        public int getBaseY() {
-            return baseY;
-        }
-
-        @Override
-        public Projectile createProjectile(
-                int id,
-                int plane,
-                int startX,
-                int startY,
-                int startZ,
-                int startCycle,
-                int endCycle,
-                int slope,
-                int startHeight,
-                int endHeight,
-                Actor target,
-                int targetX,
-                int targetY) {
-            return null;
-        }
-
-        @Override
-        public Deque<GraphicsObject> getGraphicsObjects() {
-            return null;
-        }
-
-        @Override
-        public Tile getSelectedSceneTile() {
-            return null;
-        }
-
-        @Override
-        public boolean isInstance() {
-            return false;
-        }
-
-        @Override
-        public int[][][] getInstanceTemplateChunks() {
-            return null;
-        }
-
-        @Override
-        public int[] getMapRegions() {
-            return new int[0];
-        }
-
-        @Override
-        public boolean contains(WorldPoint worldPoint) {
-            return true;
-        }
-
-        @Override
-        public boolean contains(LocalPoint localPoint) {
-            return true;
-        }
-
-        @Override
-        public Projection getMainWorldProjection() {
-            return null;
-        }
-
-        @Override
-        public Projection getCanvasProjection() {
-            return null;
-        }
-
-        @Override
-        public int getYellowClickAction() {
+        if (returnType == int.class) {
             return 0;
         }
-
-        @Override
-        public int getTileHeight(int localX, int localY, int plane) {
-            return 0;
+        if (returnType == long.class) {
+            return 0L;
         }
+        if (returnType == float.class) {
+            return 0.0f;
+        }
+        if (returnType == double.class) {
+            return 0.0d;
+        }
+        return (byte) 0;
     }
 }

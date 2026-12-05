@@ -14,7 +14,6 @@ import net.runelite.api.NPC;
 import net.runelite.api.Player;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
-import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 
 public final class HintArrowController {
@@ -60,7 +59,7 @@ public final class HintArrowController {
 
         area.flatMap(targetArea -> findObjectPoint(snapshot, targetArea))
             .or(() -> anchor)
-            .filter(point -> isInLoadedScene(worldView, point))
+            .filter(point -> LoadedSceneGuidance.isInLoadedScene(worldView, point))
             .ifPresentOrElse(this::setPoint, this::clear);
     }
 
@@ -73,12 +72,6 @@ public final class HintArrowController {
 
         return Optional.ofNullable(client.getLocalPlayer()).map(Player::getWorldLocation)
             .map(point -> new TargetArea(worldView, point, Integer.MAX_VALUE));
-    }
-
-    private static boolean isInLoadedScene(WorldView worldView, WorldPoint point) {
-        return point != null
-            && point.getPlane() == worldView.getPlane()
-            && LocalPoint.fromWorld(worldView, point.getX(), point.getY()) != null;
     }
 
     private Optional<NPC> findNpc(AutopilotSnapshot snapshot, TargetArea area) {
@@ -109,8 +102,10 @@ public final class HintArrowController {
         }
 
         private boolean contains(WorldView candidateWorld, WorldPoint point) {
-            return candidateWorld == worldView && point != null
-                && point.getPlane() == center.getPlane() && center.distanceTo(point) <= radius;
+            return candidateWorld == worldView
+                && LoadedSceneGuidance.isInLoadedScene(worldView, point)
+                && point.getPlane() == center.getPlane()
+                && center.distanceTo(point) <= radius;
         }
 
         private Comparator<WorldPoint> pointOrder() {

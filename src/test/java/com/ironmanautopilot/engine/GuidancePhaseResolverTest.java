@@ -3,6 +3,7 @@ package com.ironmanautopilot.engine;
 import static com.ironmanautopilot.TestFixtures.route;
 import static com.ironmanautopilot.TestFixtures.task;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.StepDefinition;
@@ -60,6 +61,26 @@ final class GuidancePhaseResolverTest {
             .resolveGuidancePhase());
         assertEquals(GuidancePhase.INACTIVE, new SessionViewSnapshot(SessionPhase.SYNCED, Optional.empty(), state)
             .resolveGuidancePhase());
+    }
+
+    @Test
+    void resolve_emptyActiveStep_returnsInactive() {
+        AutopilotSnapshot completedSnapshot = new AutopilotSnapshot.Builder(
+            route("route", "task"), List.of(), Optional.empty()).build();
+        SessionViewSnapshot view = new SessionViewSnapshot(
+            SessionPhase.SYNCED, Optional.of(completedSnapshot), AccountState.builder().build());
+
+        assertEquals(GuidancePhase.INACTIVE, GuidancePhaseResolver.resolve(view));
+        assertEquals(GuidancePhase.INACTIVE, GuidancePhaseResolver.resolve(view, target -> true));
+    }
+
+    @Test
+    void resolve_nullArguments_throwsNullPointerException() {
+        SessionViewSnapshot validView = view(TRAVEL_STEP, QuestHandoffMode.NONE, 0);
+
+        assertThrows(NullPointerException.class, () -> GuidancePhaseResolver.resolve(null));
+        assertThrows(NullPointerException.class, () -> GuidancePhaseResolver.resolve(null, target -> true));
+        assertThrows(NullPointerException.class, () -> GuidancePhaseResolver.resolve(validView, null));
     }
 
     private static SessionViewSnapshot view(StepDefinition step, QuestHandoffMode handoff, int bankQuantity) {

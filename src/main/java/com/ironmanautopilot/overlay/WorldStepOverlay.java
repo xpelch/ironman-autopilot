@@ -4,7 +4,6 @@ import com.google.inject.Inject;
 import com.ironmanautopilot.IronmanAutopilotConfig;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.GuidancePhase;
-import com.ironmanautopilot.engine.GuidancePhaseResolver;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.StepType;
 import com.ironmanautopilot.model.WorldLocation;
@@ -104,8 +103,7 @@ public final class WorldStepOverlay extends Overlay {
     @Override
     public Dimension render(Graphics2D graphics) {
         SessionViewSnapshot view = session.getViewSnapshot();
-        GuidancePhase phase = GuidancePhaseResolver.resolve(
-            view, target -> GuidancePhaseResolver.isInLoadedScene(client, target));
+        GuidancePhase phase = LoadedSceneGuidance.resolvePhase(client, view);
         if (phase == GuidancePhase.INACTIVE || phase == GuidancePhase.YIELDED_TO_QUEST_HELPER) {
             return null;
         }
@@ -141,7 +139,7 @@ public final class WorldStepOverlay extends Overlay {
             return;
         }
 
-        if (!GuidancePhaseResolver.isInLoadedScene(client, navigationTarget)
+        if (!LoadedSceneGuidance.isInLoadedScene(client, navigationTarget)
                 || !hasTileHeightData(worldView)) {
             return;
         }

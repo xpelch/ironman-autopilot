@@ -127,7 +127,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
                                 modelOutlineRenderer,
                                 started.pathfinder),
                         new BankItemOverlay(session),
-                        new StepHudOverlay(config, session),
+                        new StepHudOverlay(client, config, session),
                         new MinimapGuidanceOverlay(client, config, session, started.pathfinder),
                         new WorldMapLineOverlay(client, config, session),
                         new BankTabSummaryOverlay(client, started.bankTabController),
@@ -451,7 +451,8 @@ public final class IronmanAutopilotPlugin extends Plugin {
         }
     }
 
-    @Subscribe
+    // Run after built-in BankTagsPlugin (default priority 0) so our active filter tab wins getSearchingTagTab/bankSearchFilter.
+    @Subscribe(priority = -1)
     public void onScriptCallbackEvent(ScriptCallbackEvent event) {
         ActiveRuntime active = runtime;
 

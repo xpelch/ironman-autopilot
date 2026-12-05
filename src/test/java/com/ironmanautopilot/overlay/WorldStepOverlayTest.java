@@ -33,10 +33,12 @@ import net.runelite.api.Constants;
 import net.runelite.api.GameObject;
 import net.runelite.api.NPC;
 import net.runelite.api.Player;
+import net.runelite.api.Point;
 import net.runelite.api.Quest;
 import net.runelite.api.Scene;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
+import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
@@ -116,12 +118,74 @@ final class WorldStepOverlayTest {
                 .map(Polygon.class::cast)
                 .collect(Collectors.toList());
             assertEquals(2, polygons.size());
+            assertEquals(2, graphics.fills().size());
             Polygon tilePolygon = polygons.get(0);
             Polygon chevronPolygon = polygons.get(1);
             assertEquals(4, tilePolygon.npoints);
             assertTrue(tilePolygon.getBounds().width > 0 && tilePolygon.getBounds().height > 0);
             assertEquals(6, chevronPolygon.npoints);
             assertTrue(graphics.text().contains("Go here"));
+        }
+    }
+
+    @Test
+    void render_primaryNpcWithProjectionData_drawsFloatingActionLabelAndBouncingChevron() {
+        StepDefinition step = StepDefinition.builder(StepType.TALK_TO_NPC, "Talk to Two-pints")
+            .npcIds(List.of(NPC_ID))
+            .action("Claim")
+            .build();
+        OverlaySessionFixture fixture = activeStep(step);
+        SceneTargetTracker tracker = new SceneTargetTracker(fixture.catalog);
+        NPC targetNpc = npc(world, GROUND_PLANE, new Rectangle(20, 30, 20, 40));
+        LocalPoint npcLocal = LocalPoint.fromWorld(world, BASE_X + 3, BASE_Y + 4);
+        when(targetNpc.getLocalLocation()).thenReturn(npcLocal);
+        when(targetNpc.getLogicalHeight()).thenReturn(160);
+        when(targetNpc.getCanvasTextLocation(any(), eq("Claim"), eq(200))).thenReturn(new Point(120, 90));
+        tracker.onNpcSpawned(targetNpc);
+        WorldStepOverlay overlay = new WorldStepOverlay(client, fixture.session, tracker);
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+
+            assertTrue(graphics.text().contains("Claim"));
+            assertTrue(graphics.outlines().stream()
+                .filter(Polygon.class::isInstance)
+                .map(Polygon.class::cast)
+                .anyMatch(polygon -> polygon.npoints == 6));
+            assertTrue(graphics.fills().stream()
+                .filter(Polygon.class::isInstance)
+                .map(Polygon.class::cast)
+                .anyMatch(polygon -> polygon.npoints == 6));
+        }
+    }
+
+    @Test
+    void render_primaryObjectWithProjectionData_drawsFloatingActionLabelAndBouncingChevron() {
+        StepDefinition step = StepDefinition.builder(StepType.INTERACT_OBJECT, "Use bank booth")
+            .objectIds(List.of(OBJECT_ID))
+            .action("Bank")
+            .build();
+        OverlaySessionFixture fixture = activeStep(step);
+        SceneTargetTracker tracker = new SceneTargetTracker(fixture.catalog);
+        TileObject targetObject = object(world, GROUND_PLANE, new Rectangle(50, 60, 35, 20));
+        LocalPoint objectLocal = LocalPoint.fromWorld(world, BASE_X + 3, BASE_Y + 4);
+        when(targetObject.getLocalLocation()).thenReturn(objectLocal);
+        when(targetObject.getCanvasTextLocation(any(), eq("Bank"), eq(120))).thenReturn(new Point(140, 100));
+        tracker.onTileObjectSpawned(targetObject);
+        WorldStepOverlay overlay = new WorldStepOverlay(client, fixture.session, tracker);
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+
+            assertTrue(graphics.text().contains("Bank"));
+            assertTrue(graphics.outlines().stream()
+                .filter(Polygon.class::isInstance)
+                .map(Polygon.class::cast)
+                .anyMatch(polygon -> polygon.npoints == 6));
+            assertTrue(graphics.fills().stream()
+                .filter(Polygon.class::isInstance)
+                .map(Polygon.class::cast)
+                .anyMatch(polygon -> polygon.npoints == 6));
         }
     }
 
