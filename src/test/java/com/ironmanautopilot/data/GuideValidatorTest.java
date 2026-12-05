@@ -41,13 +41,23 @@ import org.junit.jupiter.params.provider.ValueSource;
 public final class GuideValidatorTest {
     @ParameterizedTest
     @ValueSource(strings = {"", "  ", "\t"})
-    void validate_blankSummaryAndTip_rejectsMetadata(String blank) {
-        TaskDefinition task = task("first").summary(blank)
+    void validate_blankSummary_rejectsMetadata(String blank) {
+        TaskDefinition task = task("first").summary(blank).build();
+
+        GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
+
+        assertErrorsContain(result, "summary must not be blank");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  ", "\t"})
+    void validate_blankTip_rejectsMetadata(String blank) {
+        TaskDefinition task = task("first")
             .steps(List.of(step(StepType.NOTE).tips(List.of(blank)).build())).build();
 
         GuideValidationResult result = GuideValidator.validate(List.of(task), List.of());
 
-        assertErrorsContain(result, "summary must not be blank", "tips must not contain blank strings");
+        assertErrorsContain(result, "tips must not contain blank strings");
     }
 
     @ParameterizedTest

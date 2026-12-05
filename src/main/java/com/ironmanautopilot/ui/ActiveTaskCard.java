@@ -6,7 +6,7 @@ import static com.ironmanautopilot.ui.theme.OsrsTheme.*;
 import com.ironmanautopilot.ui.model.ActiveTaskViewModel;
 import com.ironmanautopilot.ui.model.ItemChecklistRow;
 import com.ironmanautopilot.ui.model.PrerequisiteRow;
-import com.ironmanautopilot.ui.model.QuestHandoffMode;
+import com.ironmanautopilot.engine.QuestHandoffMode;
 import com.ironmanautopilot.ui.model.SkillProgressViewModel;
 import com.ironmanautopilot.ui.model.StepRowStatus;
 import com.ironmanautopilot.ui.model.StepRowViewModel;
@@ -104,13 +104,12 @@ final class ActiveTaskCard extends JPanel {
         meta.add(Box.createHorizontalStrut(ICON_GAP));
         meta.add(small("~" + task.getEstimatedMinutes() + "m · "
             + task.getCompletedStepCount() + "/" + task.getTotalStepCount() + " steps", OSRS_MUTED));
-        if (task.isQuestHelperHandoff()) {
-            meta.add(Box.createHorizontalStrut(ICON_GAP));
-            meta.add(new OsrsTagBadge("QUEST HELPER", OsrsTagBadge.Variant.QUEST_HELPER));
-        }
-
         header.add(Box.createVerticalStrut(ROW_GAP));
         header.add(meta);
+        if (task.isQuestHelperHandoff()) {
+            header.add(Box.createVerticalStrut(ROW_GAP));
+            header.add(new OsrsTagBadge("QUEST HELPER", OsrsTagBadge.Variant.QUEST_HELPER));
+        }
         task.getSummary().ifPresent(summary -> {
             header.add(Box.createVerticalStrut(ROW_GAP));
             header.add(wrapped(summary, small("", OSRS_TEXT), CARD_WIDTH - 2));
@@ -361,7 +360,7 @@ final class ActiveTaskCard extends JPanel {
         bar.add(Box.createHorizontalGlue());
         bar.add(button("Skip", Variant.STONE, () -> actions.skip(task.getTaskId(), task.getTitle())));
         if (task.isCanRewindSteps()) {
-            JButton rewind = button("", Variant.STONE,
+            JButton rewind = button("", Variant.CHIP,
                 () -> actions.run(actions -> actions.rewindSteps(task.getTaskId())));
             rewind.setIcon(OsrsIcons.rewind(OSRS_TEXT));
             rewind.setToolTipText("Rewind steps");
@@ -379,10 +378,13 @@ final class ActiveTaskCard extends JPanel {
         footer.setBackground(STONE_UP_NEXT);
         footer.setBorder(new EmptyBorder(3, 3, 3, 3));
 
-        OsrsShadowLabel title = small("Up next: " + next.getTitle(), OSRS_MUTED);
-        title.setToolTipText(HtmlText.wrap(title.getText(), CARD_WIDTH, title.getFontMetrics(title.getFont())));
+        OsrsShadowLabel duration = small("~" + next.getEstimatedMinutes() + "m", OSRS_MUTED);
+        String caption = "Up next: " + next.getTitle();
+        OsrsShadowLabel title = wrapped(caption, small("", OSRS_MUTED),
+            CARD_WIDTH - duration.getPreferredSize().width - ICON_GAP - 6);
+        title.setToolTipText(HtmlText.wrap(caption, CARD_WIDTH, title.getFontMetrics(title.getFont())));
         footer.add(title, BorderLayout.CENTER);
-        footer.add(small("~" + next.getEstimatedMinutes() + "m", OSRS_MUTED), BorderLayout.EAST);
+        footer.add(duration, BorderLayout.EAST);
         return footer;
     }
 }

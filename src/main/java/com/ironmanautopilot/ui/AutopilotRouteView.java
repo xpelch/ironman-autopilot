@@ -208,9 +208,23 @@ final class AutopilotRouteView extends JPanel {
         if (isPinnable(task)) {
             row.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             MouseAdapter pinListener = new MouseAdapter() {
+                private boolean suppressFocus;
+
+                @Override
+                public void mousePressed(MouseEvent event) {
+                    suppressFocus = isContextGesture(event);
+                }
+
+                @Override
+                public void mouseReleased(MouseEvent event) {
+                    suppressFocus |= isContextGesture(event);
+                }
+
                 @Override
                 public void mouseClicked(MouseEvent event) {
-                    if (SwingUtilities.isLeftMouseButton(event) && !event.isPopupTrigger()) {
+                    boolean shouldFocus = !suppressFocus && !isContextGesture(event);
+                    suppressFocus = false;
+                    if (shouldFocus) {
                         actions.focus(task.getTaskId());
                     }
                 }
@@ -221,6 +235,10 @@ final class AutopilotRouteView extends JPanel {
         }
 
         return row;
+    }
+
+    private static boolean isContextGesture(MouseEvent event) {
+        return event.isPopupTrigger() || event.isControlDown() || !SwingUtilities.isLeftMouseButton(event);
     }
 
     private static boolean isPinnable(RouteTaskRowViewModel task) {

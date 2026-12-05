@@ -45,8 +45,7 @@
     "recommendedItems": [
       {"itemId": 2347, "quantity": 1, "label": "Hammer"},
       {"itemId": 8794, "quantity": 1, "label": "Saw"},
-      {"itemId": 2353, "quantity": 3, "label": "Steel bars"},
-      {"itemId": 960, "quantity": 10, "label": "Planks (beginner contracts)"}
+      {"itemId": 2353, "quantity": 3, "label": "Steel bars"}
     ],
     "steps": [
       {
@@ -55,7 +54,7 @@
         "npcIds": [6439, 7417],
         "locationHint": "Falador teleport -> Amy, south of the park",
         "tips": [
-          "Choose a contract tier whose plank cost you can sustain.",
+          "Bring enough matching planks for a contract tier you can sustain.",
           "Bring a hammer, saw and steel bars for furniture repairs."
         ],
         "description": "Take contracts from Amy, repair the assigned furniture and spend 350 points on the sack."
@@ -80,7 +79,6 @@
       ]
     },
     "recommendedItems": [
-      {"itemId": 1269, "quantity": 1, "label": "Steel pickaxe (or better)"},
       {"itemId": 2347, "quantity": 1, "label": "Hammer"},
       {"itemId": 12012, "quantity": 100, "label": "Golden nuggets"}
     ],
@@ -90,10 +88,7 @@
         "worldPoint": {"x": 3116, "y": 9698, "plane": 0},
         "npcIds": [6562],
         "locationHint": "Dwarven Mine -> Motherlode Mine, Prospector Percy",
-        "tips": [
-          "Keep the nuggets from washed pay-dirt until you have enough.",
-          "Bring a hammer in case the waterwheel struts need repairing."
-        ],
+        "tips": ["Keep the nuggets from washed pay-dirt until you have enough.", "Bring your best pickaxe and a hammer for the waterwheel."],
         "description": "Mine pay-dirt and trade 100 golden nuggets for a coal bag at Motherlode Mine."
       }
     ]
@@ -153,7 +148,6 @@
       ]
     },
     "recommendedItems": [
-      {"itemId": 1269, "quantity": 1, "label": "Steel pickaxe (or better)"},
       {"itemId": 12012, "quantity": 100, "label": "Golden nuggets"}
     ],
     "steps": [
@@ -163,7 +157,7 @@
         "npcIds": [6562],
         "locationHint": "Dwarven Mine -> Motherlode Mine, Prospector Percy",
         "tips": [
-          "Save the golden nuggets until you can afford the bag.",
+          "Bring your best pickaxe and save 100 golden nuggets.",
           "After buying it, open the bag to collect eligible gems automatically."
         ],
         "description": "Trade 100 golden nuggets at Motherlode Mine for a gem bag."
@@ -253,9 +247,6 @@
         {"type": "ITEM_OWNED", "itemId": 27509, "quantity": 1}
       ]
     },
-    "recommendedItems": [
-      {"itemId": 24587, "quantity": 1, "label": "Rune pouch note (if owned)"}
-    ],
     "steps": [
       {
         "type": "NOTE",
@@ -314,7 +305,6 @@
       ]
     },
     "recommendedItems": [
-      {"itemId": 1269, "quantity": 1, "label": "Steel pickaxe (or better)"},
       {"itemId": 12012, "quantity": 180, "label": "Golden nuggets"}
     ],
     "steps": [
@@ -324,7 +314,7 @@
         "npcIds": [6562],
         "locationHint": "Dwarven Mine -> Motherlode Mine, Prospector Percy",
         "tips": [
-          "Budget 180 golden nuggets for the entire outfit.",
+          "Bring your best pickaxe and budget 180 golden nuggets.",
           "Save the pieces you earn for future Mining training."
         ],
         "description": "Spend golden nuggets on all four pieces of Prospector gear at Motherlode Mine."
@@ -375,8 +365,7 @@
       ]
     },
     "recommendedItems": [
-      {"itemId": 946, "quantity": 1, "label": "Knife"},
-      {"itemId": 379, "quantity": 10, "label": "Lobsters (or better food)"}
+      {"itemId": 946, "quantity": 1, "label": "Knife"}
     ],
     "steps": [
       {
@@ -385,7 +374,7 @@
         "objectIds": [23275, 23277],
         "locationHint": "Burgh de Rott -> Temple Trekking start, north gate",
         "tips": [
-          "Pack a knife and food for the trekking encounters.",
+          "Pack a knife and ten lobsters or other suitable food.",
           "Keep each new outfit piece until you have collected the full set."
         ],
         "description": "Use Temple Trekking and defeat the undead lumberjacks in the bridge encounter for outfit pieces."
@@ -538,9 +527,6 @@
         }
       ]
     },
-    "recommendedItems": [
-      {"itemId": 1333, "quantity": 1, "label": "Rune scimitar (if using melee)"}
-    ],
     "steps": [
       {
         "type": "NOTE",
@@ -582,9 +568,7 @@
       ]
     },
     "recommendedItems": [
-      {"itemId": 28585, "quantity": 1, "label": "Warped sceptre (or other magic weapon)"},
       {"itemId": 2446, "quantity": 2, "label": "Antipoison (4)"},
-      {"itemId": 379, "quantity": 10, "label": "Lobsters (or better food)"},
       {"itemId": 954, "quantity": 1, "label": "Rope"}
     ],
     "steps": [
@@ -594,7 +578,7 @@
         "npcIds": [2267],
         "locationHint": "Rellekka boat -> Waterbirth Island Dungeon, Kings' lair",
         "tips": [
-          "Take poison protection, food and enough magic supplies for the trip.",
+          "Bring a magic weapon, poison protection and ten pieces of suitable food.",
           "Check the route through Waterbirth Dungeon before entering."
         ],
         "description": "Take a powered magic weapon and antipoison into Waterbirth Dungeon, then isolate Rex for the drop."
@@ -738,8 +722,7 @@
     },
     "recommendedItems": [
       {"itemId": 8923, "quantity": 1, "label": "Witchwood icon"},
-      {"itemId": 4550, "quantity": 1, "label": "Lit bullseye lantern"},
-      {"itemId": 379, "quantity": 10, "label": "Lobsters (or better food)"}
+      {"itemId": 4550, "quantity": 1, "label": "Lit bullseye lantern"}
     ],
     "steps": [
       {
@@ -747,10 +730,7 @@
         "worldPoint": {"x": 3774, "y": 9412, "plane": 0},
         "npcIds": [1047, 1048, 1049, 1050, 1051],
         "locationHint": "Mos Le'Harmless -> cave east of the town",
-        "tips": [
-          "Equip the witchwood icon and check that your light source is lit.",
-          "Stock food for an extended trip away from the island bank."
-        ],
+        "tips": ["Equip the witchwood icon and check that your light source is lit.", "Bring ten lobsters or other suitable food for the trip."],
         "description": "Take a light source and a witchwood icon to Mos Le'Harmless and kill cave horrors for a mask."
       }
     ]
@@ -812,9 +792,7 @@
     },
     "recommendedItems": [
       {"itemId": 952, "quantity": 1, "label": "Spade"},
-      {"itemId": 12658, "quantity": 1, "label": "Iban's staff (u) or other magic weapon"},
-      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"},
-      {"itemId": 379, "quantity": 10, "label": "Lobsters (or better food)"}
+      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"}
     ],
     "steps": [
       {
@@ -823,7 +801,7 @@
         "objectIds": [20723, 20724, 20973],
         "locationHint": "Barrows teleport -> burial mounds, then tunnels and chest",
         "tips": [
-          "Bring magic supplies, food and a spade for the burial mounds.",
+          "Bring a magic weapon, ten pieces of suitable food and a spade.",
           "Keep repair costs in mind once you start wearing degraded gear."
         ],
         "description": "Open Barrows chests after defeating the brothers until you have Dharok's, Guthan's or Torag's platebody. Repair it if it has degraded."
@@ -898,8 +876,7 @@
     "completion": {"type": "ITEM_OWNED", "itemId": 3142, "quantity": 100},
     "recommendedItems": [
       {"itemId": 3157, "quantity": 1, "label": "Karambwan vessel"},
-      {"itemId": 3150, "quantity": 100, "label": "Raw karambwanji"},
-      {"itemId": 772, "quantity": 1, "label": "Dramen staff (if required)"}
+      {"itemId": 3150, "quantity": 100, "label": "Raw karambwanji"}
     ],
     "steps": [
       {
@@ -908,7 +885,7 @@
         "npcIds": [4712, 4713],
         "locationHint": "Fairy ring DKP -> Karambwan fishing spot",
         "tips": [
-          "Stock plenty of raw karambwanji before starting the fishing trip.",
+          "Stock raw karambwanji; bring a Dramen staff if fairy rings require one.",
           "Use a nearby bank between loads so you can build a larger stockpile."
         ],
         "description": "Gather 100 raw karambwan using a vessel filled with karambwanji. Fairy rings shorten the trip. On an Ultimate Ironman, gather them in batches and mark the task complete after catching 100."
@@ -935,8 +912,7 @@
       ]
     },
     "recommendedItems": [
-      {"itemId": 1269, "quantity": 1, "label": "Steel pickaxe (or better)"},
-      {"itemId": 25527, "quantity": 2000, "label": "Stardust (to redeem)"}
+      {"itemId": 25527, "quantity": 2000, "label": "Stardust"}
     ],
     "steps": [
       {
@@ -945,7 +921,7 @@
         "npcIds": [10630, 10631],
         "locationHint": "Variable star sites; redeem stardust at Dusuri in Falador",
         "tips": [
-          "Check a current star location and choose a tier you can mine.",
+          "Bring your best pickaxe to a star tier you can mine.",
           "The ring's invisible Mining boost works even without charges."
         ],
         "description": "Find a crashed star, mine layers your level allows and trade 2,000 stardust for the celestial ring."
@@ -969,10 +945,6 @@
       ]
     },
     "completion": {"type": "SKILL", "skill": "RANGED", "level": 70},
-    "recommendedItems": [
-      {"itemId": 849, "quantity": 1, "label": "Willow shortbow (or better)"},
-      {"itemId": 886, "quantity": 500, "label": "Steel arrows (or better)"}
-    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
@@ -980,7 +952,7 @@
         "npcIds": [7799, 7800],
         "locationHint": "Digsite pendant -> Fossil Island, north coast",
         "tips": [
-          "Choose inexpensive ammunition and bring enough for the session.",
+          "Bring a suitable bow and at least 500 affordable compatible arrows.",
           "Bank fossils to use later for museum displays and experience."
         ],
         "description": "Take an affordable ranged setup to Fossil Island and train to 70 Ranged. Step away to reset aggression when needed.",
@@ -1075,9 +1047,6 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4539, "minValue": 1},
-    "recommendedItems": [
-      {"itemId": 995, "quantity": 105000, "label": "Coins (easy diary; more for higher tiers)"}
-    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1140,8 +1109,7 @@
     "impactWeight": 55,
     "completion": {"type": "ITEM_OWNED", "itemId": 315, "quantity": 15},
     "recommendedItems": [
-      {"itemId": 303, "quantity": 1, "label": "Small fishing net"},
-      {"itemId": 590, "quantity": 1, "label": "Tinderbox (if cooking on a fire)"}
+      {"itemId": 303, "quantity": 1, "label": "Small fishing net"}
     ],
     "steps": [
       {
@@ -1150,7 +1118,7 @@
         "npcIds": [1530],
         "locationHint": "Lumbridge teleport -> swamp coast, south of the castle",
         "tips": [
-          "Bring a small fishing net and cook the catch before banking.",
+          "Bring a small net and a tinderbox if cooking on a fire.",
           "Fish a few extra shrimp to account for burns at low Cooking."
         ],
         "description": "Net shrimp near Lumbridge, cook them on a range or fire and save fifteen for early quest fights."
@@ -1204,9 +1172,6 @@
     "estimatedMinutes": 12,
     "impactWeight": 55,
     "completion": {"type": "SKILL", "skill": "WOODCUTTING", "level": 15},
-    "recommendedItems": [
-      {"itemId": 1351, "quantity": 1, "label": "Bronze axe (or better)"}
-    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
@@ -1262,9 +1227,6 @@
     "estimatedMinutes": 10,
     "impactWeight": 54,
     "completion": {"type": "SKILL", "skill": "MINING", "level": 10},
-    "recommendedItems": [
-      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe (or better)"}
-    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",

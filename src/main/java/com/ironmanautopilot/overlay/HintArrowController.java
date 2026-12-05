@@ -1,16 +1,22 @@
 package com.ironmanautopilot.overlay;
 
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.state.SessionViewSnapshot;
+import java.util.Comparator;
 import java.util.Objects;
+import java.util.Optional;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.HintArrowType;
 import net.runelite.api.NPC;
+import net.runelite.api.Player;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.WorldPoint;
 
 public final class HintArrowController {
+    private static final int MIN_ANCHOR_RADIUS = 24;
     private final Client client;
     private final SceneTargetTracker targets;
     private NPC ownedNpc;
@@ -23,68 +29,81 @@ public final class HintArrowController {
 
     public void sync(SessionViewSnapshot view, boolean enabled) {
         AutopilotSnapshot snapshot = view.getAutopilotSnapshot().orElse(null);
-        if (!enabled || !view.isLoggedIn() || snapshot == null || client.getGameState() != GameState.LOGGED_IN) {
+        if (!enabled || view.isGuidancePaused() || !view.isLoggedIn() || snapshot == null
+                || client.getGameState() != GameState.LOGGED_IN) {
             clear();
             return;
         }
 
+        if (client.hasHintArrow() && !ownsCurrentArrow()) {
+            dropOwnership();
+            return;
+        }
+
+        Optional<WorldPoint> anchor = snapshot.getNavigationTarget()
+            .map(target -> new WorldPoint(target.getWorldX(), target.getWorldY(), target.getPlane()));
+        Optional<TargetArea> area = targetArea(snapshot, anchor);
+        Optional<NPC> npc = area.flatMap(targetArea -> findNpc(snapshot, targetArea));
+        if (npc.isPresent()) {
+            setNpc(npc.get());
+            return;
+        }
+
+        area.flatMap(targetArea -> findObjectPoint(snapshot, targetArea))
+            .or(() -> anchor).ifPresentOrElse(this::setPoint, this::clear);
+    }
+
+    private Optional<TargetArea> targetArea(AutopilotSnapshot snapshot, Optional<WorldPoint> anchor) {
         WorldView worldView = client.getTopLevelWorldView();
-        NPC npc = findNpc(snapshot, worldView);
-        if (npc != null) {
-            setNpc(npc);
-            return;
+        if (worldView == null) {
+            return Optional.empty();
         }
 
-        WorldPoint point = findObjectPoint(snapshot, worldView);
-        if (point == null) {
-            point = snapshot.getNavigationTarget()
-                .map(target -> new WorldPoint(target.getWorldX(), target.getWorldY(), target.getPlane()))
-                .orElse(null);
+        if (anchor.isPresent()) {
+            int radius = snapshot.getActiveStep().map(StepDefinition::getRadius).orElse(0);
+            return Optional.of(new TargetArea(worldView, anchor.get(), Math.max(radius, MIN_ANCHOR_RADIUS)));
         }
 
-        if (point == null) {
-            clear();
-        } else {
-            setPoint(point);
-        }
+        return Optional.ofNullable(client.getLocalPlayer()).map(Player::getWorldLocation)
+            .map(point -> new TargetArea(worldView, point, Integer.MAX_VALUE));
     }
 
-    private NPC findNpc(AutopilotSnapshot snapshot, WorldView worldView) {
-        if (worldView == null) {
-            return null;
-        }
-
-        NPC fallback = null;
-        for (NPC npc : targets.findNpcs(snapshot.getHighlightNpcIds())) {
-            if (npc.getWorldView() != worldView) {
-                continue;
-            }
-
-            WorldPoint location = npc.getWorldLocation();
-            if (location != null && location.getPlane() == worldView.getPlane()) {
-                return npc;
-            }
-            if (fallback == null) {
-                fallback = npc;
-            }
-        }
-        return fallback;
+    private Optional<NPC> findNpc(AutopilotSnapshot snapshot, TargetArea area) {
+        return targets.findNpcs(snapshot.getHighlightNpcIds()).stream()
+            .filter(npc -> area.contains(npc.getWorldView(), npc.getWorldLocation()))
+            .min(Comparator.comparing(NPC::getWorldLocation, area.pointOrder())
+                .thenComparingInt(NPC::getId).thenComparingInt(NPC::getIndex));
     }
 
-    private WorldPoint findObjectPoint(AutopilotSnapshot snapshot, WorldView worldView) {
-        if (worldView == null) {
-            return null;
+    private Optional<WorldPoint> findObjectPoint(AutopilotSnapshot snapshot, TargetArea area) {
+        return targets.findObjects(snapshot.getHighlightObjectIds()).stream()
+            .filter(object -> object.getPlane() == area.center.getPlane())
+            .filter(object -> area.contains(object.getWorldView(), object.getWorldLocation()))
+            .min(Comparator.comparing(TileObject::getWorldLocation, area.pointOrder())
+                .thenComparingInt(TileObject::getId))
+            .map(TileObject::getWorldLocation);
+    }
+
+    private static final class TargetArea {
+        private final WorldView worldView;
+        private final WorldPoint center;
+        private final int radius;
+
+        private TargetArea(WorldView worldView, WorldPoint center, int radius) {
+            this.worldView = worldView;
+            this.center = center;
+            this.radius = radius;
         }
 
-        for (TileObject object : targets.findObjects(snapshot.getHighlightObjectIds())) {
-            if (object.getWorldView() == worldView && object.getPlane() == worldView.getPlane()) {
-                WorldPoint location = object.getWorldLocation();
-                if (location != null) {
-                    return location;
-                }
-            }
+        private boolean contains(WorldView candidateWorld, WorldPoint point) {
+            return candidateWorld == worldView && point != null
+                && point.getPlane() == center.getPlane() && center.distanceTo(point) <= radius;
         }
-        return null;
+
+        private Comparator<WorldPoint> pointOrder() {
+            return Comparator.<WorldPoint>comparingInt(center::distanceTo)
+                .thenComparingInt(WorldPoint::getX).thenComparingInt(WorldPoint::getY);
+        }
     }
 
     private void setNpc(NPC npc) {
@@ -118,11 +137,23 @@ public final class HintArrowController {
             return;
         }
 
-        if (client.hasHintArrow() && ((ownedNpc != null && client.getHintArrowNpc() == ownedNpc)
-                || (ownedPoint != null && ownedPoint.equals(client.getHintArrowPoint())))) {
+        if (ownsCurrentArrow()) {
             client.clearHintArrow();
         }
         dropOwnership();
+    }
+
+    private boolean ownsCurrentArrow() {
+        if (!client.hasHintArrow()) {
+            return false;
+        }
+
+        // The native arrow exposes a target, not a writer; identical-target replacements are indistinguishable.
+        if (ownedNpc != null) {
+            NPC current = client.getHintArrowNpc();
+            return current == ownedNpc || (current == null && client.getHintArrowType() == HintArrowType.NPC);
+        }
+        return ownedPoint != null && ownedPoint.equals(client.getHintArrowPoint());
     }
 
     private void dropOwnership() {

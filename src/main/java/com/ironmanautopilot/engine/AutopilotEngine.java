@@ -51,21 +51,27 @@ public final class AutopilotEngine {
             int stepIndex = findActiveStepIndex(task.getSteps(), startIndex, evaluation);
 
             snapshot.activeStepIndex(stepIndex)
-                .guidanceYieldedToQuestHelper(isGuidanceYieldedToQuestHelper(task, stepIndex, state))
+                .questHandoffMode(questHandoffMode(task, stepIndex, state))
                 .missingItems(findMissingItems(AutopilotSnapshot.requiredItems(task, stepIndex), state));
         }
 
         return snapshot.build();
     }
 
-    private static boolean isGuidanceYieldedToQuestHelper(TaskDefinition task, int stepIndex, AccountState state) {
+    private static QuestHandoffMode questHandoffMode(TaskDefinition task, int stepIndex, AccountState state) {
         if (stepIndex == AutopilotSnapshot.NO_ACTIVE_STEP) {
-            return false;
+            return QuestHandoffMode.NONE;
         }
 
         StepDefinition step = task.getSteps().get(stepIndex);
-        return step.getType() == StepType.DO_QUEST
-            && state.getQuestState(step.getQuest().orElseThrow()) != QuestState.NOT_STARTED;
+        if (step.getType() != StepType.DO_QUEST) {
+            return QuestHandoffMode.NONE;
+        }
+
+        boolean hasStart = step.getWorldPoint().isPresent() || step.getLocationHint().isPresent()
+            || !step.getNpcIds().isEmpty() || !step.getObjectIds().isEmpty();
+        return hasStart && state.getQuestState(step.getQuest().orElseThrow()) == QuestState.NOT_STARTED
+            ? QuestHandoffMode.GO_TO_START : QuestHandoffMode.IN_PROGRESS_HANDOFF;
     }
 
     private Optional<TaskDefinition> findNextTask(RouteDefinition route, RequirementEvaluator.Evaluation evaluation) {

@@ -10,6 +10,7 @@ import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.engine.AutopilotEngine;
 import com.ironmanautopilot.engine.AutopilotRequest;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.QuestHandoffMode;
 import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.engine.RouteTaskStatus;
 import com.ironmanautopilot.engine.TaskStepCursor;
@@ -63,33 +64,58 @@ final class AutopilotPanelStateTest {
         .build();
 
     @ParameterizedTest
-    @CsvSource({"NOT_STARTED,true,false,GO_TO_START", "NOT_STARTED,false,true,GO_TO_START",
-        "NOT_STARTED,false,false,IN_PROGRESS_HANDOFF", "IN_PROGRESS,true,true,IN_PROGRESS_HANDOFF"})
-    void from_questMetadata_exposesNotesAndHandoffMode(QuestState questState, boolean worldPoint,
-        boolean locationHint, QuestHandoffMode expected) {
-        StepDefinition.Builder step = StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest")
-            .quest(Quest.WATERFALL_QUEST).tips(List.of("Check supplies", "Bring coins"));
-        if (worldPoint) {
-            step.worldPoint(new WorldLocation(3200, 3200, 0));
-        }
-        if (locationHint) {
-            step.locationHint("West bank");
-        }
+    @MethodSource("handoffCases")
+    void from_questMetadata_exposesNotesAndHandoffMode(HandoffCase testCase) {
+        StepDefinition step = testCase.step;
         String wikiUrl = "https://oldschool.runescape.wiki/w/Waterfall_Quest";
         TaskDefinition task = task(FIRST_TASK).summary("Unlocks experience").wikiUrl(wikiUrl)
-            .steps(List.of(step.build(), NOTE)).build();
+            .steps(List.of(step, NOTE)).build();
         GuideCatalog catalog = GuideCatalog.of(List.of(task), List.of(route(ROUTE_ID, FIRST_TASK)));
-        AccountState state = AccountState.builder().questStates(Map.of(Quest.WATERFALL_QUEST, questState)).build();
+        AccountState state = AccountState.builder().questStates(Map.of(Quest.WATERFALL_QUEST, testCase.questState)).build();
 
         ActiveTaskViewModel active = panel(catalog, AutopilotRequest.builder(ROUTE_ID, state)).getActiveTask().orElseThrow();
 
         assertEquals(Optional.of("Unlocks experience"), active.getSummary());
         assertEquals(Optional.of(wikiUrl), active.getWikiUrl());
         StepRowViewModel row = active.getSteps().get(0);
-        assertEquals(expected, row.getQuestHandoffMode());
-        assertEquals(locationHint ? Optional.of("West bank") : Optional.empty(), row.getLocationHint());
+        assertEquals(testCase.expected, row.getQuestHandoffMode());
+        assertEquals(step.getLocationHint(), row.getLocationHint());
         assertEquals(List.of("Check supplies", "Bring coins"), row.getTips());
         assertEquals(QuestHandoffMode.NONE, active.getSteps().get(1).getQuestHandoffMode());
+    }
+
+    private static Stream<HandoffCase> handoffCases() {
+        StepDefinition.Builder step = StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest")
+            .quest(Quest.WATERFALL_QUEST).tips(List.of("Check supplies", "Bring coins"));
+        StepDefinition noLocation = step.build();
+        StepDefinition hint = step.locationHint("West bank").build();
+        StepDefinition both = step.worldPoint(new WorldLocation(3200, 3200, 0)).build();
+        StepDefinition point = StepDefinition.builder(StepType.DO_QUEST, "Finish Waterfall Quest")
+            .quest(Quest.WATERFALL_QUEST).tips(List.of("Check supplies", "Bring coins"))
+            .worldPoint(new WorldLocation(3200, 3200, 0)).build();
+        return Stream.of(
+            new HandoffCase(QuestState.NOT_STARTED, point, QuestHandoffMode.GO_TO_START),
+            new HandoffCase(QuestState.NOT_STARTED, hint, QuestHandoffMode.GO_TO_START),
+            new HandoffCase(QuestState.NOT_STARTED, noLocation, QuestHandoffMode.IN_PROGRESS_HANDOFF),
+            new HandoffCase(QuestState.IN_PROGRESS, both, QuestHandoffMode.IN_PROGRESS_HANDOFF));
+    }
+
+    private static final class HandoffCase {
+        private final QuestState questState;
+        private final StepDefinition step;
+        private final QuestHandoffMode expected;
+
+        private HandoffCase(QuestState questState, StepDefinition step, QuestHandoffMode expected) {
+            this.questState = questState;
+            this.step = step;
+            this.expected = expected;
+        }
+
+        @Override
+        public String toString() {
+            return questState + ", world point " + step.getWorldPoint().isPresent()
+                + ", location hint " + step.getLocationHint().isPresent() + ": " + expected;
+        }
     }
 
     @Test

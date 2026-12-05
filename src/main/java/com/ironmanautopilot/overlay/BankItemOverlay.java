@@ -4,6 +4,7 @@ import com.google.inject.Inject;
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.MissingItem;
 import com.ironmanautopilot.state.AutopilotSession;
+import com.ironmanautopilot.state.SessionViewSnapshot;
 
 import net.runelite.api.widgets.WidgetItem;
 import net.runelite.client.ui.FontManager;
@@ -30,7 +31,12 @@ public final class BankItemOverlay extends WidgetItemOverlay {
 
     @Override
     public void renderItemOverlay(Graphics2D graphics, int itemId, WidgetItem widgetItem) {
-        AutopilotSnapshot snapshot = session.getLatestSnapshot().orElse(null);
+        SessionViewSnapshot view = session.getViewSnapshot();
+        if (view.isGuidancePaused()) {
+            return;
+        }
+
+        AutopilotSnapshot snapshot = view.getAutopilotSnapshot().orElse(null);
 
         if (snapshot == null) {
             return;

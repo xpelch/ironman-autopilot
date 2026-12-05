@@ -27,11 +27,13 @@ import net.runelite.api.gameval.ItemID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public final class StepHudModelTest {
     private static final String ROUTE_ID = "route";
@@ -47,21 +49,49 @@ public final class StepHudModelTest {
     private static final ItemRequirement COINS = new ItemRequirement(ItemID.COINS, 100, "Coins");
 
     @ParameterizedTest
-    @CsvSource({"3205,3203,0,0,5 tiles away,AWAY", "3202,3201,0,0,Arrived,ARRIVED",
-        "3204,3204,0,4,Arrived,ARRIVED", "3200,3200,1,4,Different plane,DIFFERENT_PLANE"})
-    void from_navigationTarget_showsFirstTipAndTileDistance(int playerX, int playerY, int plane, int radius,
-        String text, StepHudModel.DistanceStatus status) {
+    @MethodSource("distanceCases")
+    void from_navigationTarget_showsFirstTipAndTileDistance(DistanceCase testCase) {
         StepDefinition step = StepDefinition.builder(StepType.DO_QUEST, "Finish quest")
-            .quest(Quest.WATERFALL_QUEST).worldPoint(new WorldLocation(3200, 3200, 0)).radius(radius)
+            .quest(Quest.WATERFALL_QUEST).worldPoint(new WorldLocation(3200, 3200, 0)).radius(testCase.radius)
             .locationHint("West bank").tips(List.of("Check supplies", "Bring coins")).build();
         TaskDefinition task = task(TASK_ID).steps(List.of(step)).build();
-        AccountState state = AccountState.builder().playerLocation(new WorldLocation(playerX, playerY, plane)).build();
+        AccountState state = AccountState.builder().playerLocation(testCase.player).build();
 
         StepHudModel model = model(task, state);
 
         assertEquals(Optional.of("West bank"), model.getLocationHint());
         assertEquals(Optional.of("Check supplies"), model.getFirstTip());
-        assertEquals(Optional.of(new StepHudModel.DistanceReadout(text, status)), model.getDistanceReadout());
+        assertEquals(Optional.of(testCase.expected), model.getDistanceReadout());
+        assertEquals(Optional.of("Head to quest start, then follow in Quest Helper"), model.getHintLine());
+    }
+
+    private static Stream<DistanceCase> distanceCases() {
+        return Stream.of(
+            new DistanceCase(new WorldLocation(3205, 3203, 0), 0,
+                new StepHudModel.DistanceReadout("5 tiles away", StepHudModel.DistanceStatus.AWAY)),
+            new DistanceCase(new WorldLocation(3202, 3201, 0), 0,
+                new StepHudModel.DistanceReadout("Arrived", StepHudModel.DistanceStatus.ARRIVED)),
+            new DistanceCase(new WorldLocation(3204, 3204, 0), 4,
+                new StepHudModel.DistanceReadout("Arrived", StepHudModel.DistanceStatus.ARRIVED)),
+            new DistanceCase(new WorldLocation(3200, 3200, 1), 4,
+                new StepHudModel.DistanceReadout("Different plane", StepHudModel.DistanceStatus.DIFFERENT_PLANE)));
+    }
+
+    private static final class DistanceCase {
+        private final WorldLocation player;
+        private final int radius;
+        private final StepHudModel.DistanceReadout expected;
+
+        private DistanceCase(WorldLocation player, int radius, StepHudModel.DistanceReadout expected) {
+            this.player = player;
+            this.radius = radius;
+            this.expected = expected;
+        }
+
+        @Override
+        public String toString() {
+            return player + ", radius " + radius + ": " + expected;
+        }
     }
 
     @Test

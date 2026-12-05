@@ -8,11 +8,13 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 
 import java.awt.Graphics2D;
+import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public final class RecordingGraphics implements AutoCloseable {
     private final Graphics2D delegate = new BufferedImage(320, 240, BufferedImage.TYPE_INT_ARGB).createGraphics();
@@ -20,6 +22,7 @@ public final class RecordingGraphics implements AutoCloseable {
     private final List<Shape> outlines = new ArrayList<>();
     private final List<Shape> fills = new ArrayList<>();
     private final List<String> text = new ArrayList<>();
+    private final List<Map.Entry<Color, String>> coloredText = new ArrayList<>();
 
     public RecordingGraphics() {
         doAnswer(invocation -> {
@@ -44,6 +47,7 @@ public final class RecordingGraphics implements AutoCloseable {
         doAnswer(invocation -> {
             String label = invocation.getArgument(0);
             text.add(label);
+            coloredText.add(Map.entry(delegate.getColor(), label));
             delegate.drawString(label, invocation.<Integer>getArgument(1), invocation.<Integer>getArgument(2));
             return null;
         }).when(graphics).drawString(anyString(), anyInt(), anyInt());
@@ -71,6 +75,10 @@ public final class RecordingGraphics implements AutoCloseable {
 
     public List<String> text() {
         return List.copyOf(text);
+    }
+
+    public List<Map.Entry<Color, String>> coloredText() {
+        return List.copyOf(coloredText);
     }
 
     @Override

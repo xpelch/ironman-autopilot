@@ -338,7 +338,6 @@
     "completion": {"type": "SKILL", "skill": "FIREMAKING", "level": 85},
     "recommendedItems": [
       {"itemId": 590, "quantity": 1, "label": "Tinderbox"},
-      {"itemId": 1353, "quantity": 1, "label": "Steel axe"},
       {"itemId": 2347, "quantity": 1, "label": "Hammer"},
       {"itemId": 946, "quantity": 1, "label": "Knife"}
     ],
@@ -355,7 +354,7 @@
         "type": "SKILL_UNTIL",
         "description": "Wear warm gear and play Wintertodt rounds until 85 Firemaking.",
         "locationHint": "Games necklace to Wintertodt Camp",
-        "tips": ["Wear four warm items and bank supplies before entering."],
+        "tips": ["Wear four warm items and bank supplies before entering.", "Bring an axe appropriate for your Woodcutting level."],
         "worldPoint": {"x": 1630, "y": 3965, "plane": 0},
         "objectIds": [29322],
         "skill": "FIREMAKING",

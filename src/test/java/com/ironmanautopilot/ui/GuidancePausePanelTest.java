@@ -96,10 +96,10 @@ final class GuidancePausePanelTest {
         if (phase == SessionPhase.SYNCED) {
             AutopilotEngine engine = new AutopilotEngine(catalog, new RequirementEvaluator(catalog));
             return new SessionViewSnapshot(phase,
-                Optional.of(engine.evaluate(AutopilotRequest.builder("route", account).build())), account, paused);
+                Optional.of(engine.evaluate(AutopilotRequest.builder("route", account).build())), account).withGuidancePaused(paused);
         }
 
-        return new SessionViewSnapshot(phase, Optional.empty(), account, paused);
+        return new SessionViewSnapshot(phase, Optional.empty(), account).withGuidancePaused(paused);
     }
 
     private static boolean hasToggle(AutopilotPanel panel, String text) {

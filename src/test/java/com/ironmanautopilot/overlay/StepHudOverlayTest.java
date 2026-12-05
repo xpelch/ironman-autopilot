@@ -8,9 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.ironmanautopilot.IronmanAutopilotConfig;
@@ -65,12 +63,13 @@ final class StepHudOverlayTest {
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             overlay.render(graphics.graphics());
             assertEquals(List.of("Ironman Autopilot", "Task quest", "Finish quest", "West bank",
-                "Check supplies", "5 tiles away", "Follow in Quest Helper"), renderedLines(graphics));
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_ORANGE);
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_YELLOW);
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_QUEST_BLUE);
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_TEXT);
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_MUTED);
+                "Check supplies", "5 tiles away", "Head to quest start, then follow in Quest Helper"), renderedLines(graphics));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_ORANGE, "Ironman Autopilot")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_ORANGE, "Task quest")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_YELLOW, "Finish quest")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_QUEST_BLUE, "West bank")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_TEXT, "Check supplies")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_MUTED, "5 tiles away")));
         }
 
         when(session.getCurrentAccountState()).thenReturn(AccountState.builder().playerLocation(target).build());
@@ -78,7 +77,7 @@ final class StepHudOverlayTest {
             overlay.render(graphics.graphics());
             assertTrue(renderedLines(graphics).contains("Arrived"));
             assertFalse(renderedLines(graphics).contains("5 tiles away"));
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_GREEN);
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_GREEN, "Arrived")));
         }
 
         when(session.getCurrentAccountState()).thenReturn(
@@ -87,7 +86,7 @@ final class StepHudOverlayTest {
             overlay.render(graphics.graphics());
             assertTrue(renderedLines(graphics).contains("Different plane"));
             assertFalse(renderedLines(graphics).contains("Arrived"));
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_AMBER);
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_AMBER, "Different plane")));
         }
 
         when(session.getCurrentAccountState()).thenReturn(AccountState.builder().build());
@@ -123,8 +122,8 @@ final class StepHudOverlayTest {
             assertEquals(List.of("Ironman Autopilot", "Task supplies", INITIAL_STEP,
                 "Progress: 1 / 10 Mining", "Coins: 40/100 (bank: 0)", "Open bank to sync"),
                 renderedLines(graphics));
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_RED);
-            verify(graphics.graphics(), atLeastOnce()).setColor(OSRS_AMBER);
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_RED, "Coins: 40/100 (bank: 0)")));
+            assertTrue(graphics.coloredText().contains(Map.entry(OSRS_AMBER, "Open bank to sync")));
         }
     }
 

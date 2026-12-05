@@ -1,4 +1,4 @@
-package com.ironmanautopilot.ui.model;
+package com.ironmanautopilot.engine;
 
 public enum QuestHandoffMode {
     NONE,

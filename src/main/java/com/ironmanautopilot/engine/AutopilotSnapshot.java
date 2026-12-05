@@ -25,7 +25,7 @@ public final class AutopilotSnapshot {
     private final boolean usingFocusedTask;
     private final Optional<StepDefinition> activeStep;
     private final int activeStepIndex;
-    private final boolean guidanceYieldedToQuestHelper;
+    private final QuestHandoffMode questHandoffMode;
 
     /** Feed this cursor into the next request. The task's step count marks the end. */
     private final Optional<TaskStepCursor> nextStepCursor;
@@ -42,7 +42,7 @@ public final class AutopilotSnapshot {
         activeTask = builder.activeTask;
         usingFocusedTask = builder.usingFocusedTask;
         activeStepIndex = builder.activeStepIndex;
-        guidanceYieldedToQuestHelper = builder.guidanceYieldedToQuestHelper;
+        questHandoffMode = builder.questHandoffMode;
         activeStep = activeTask.filter(task -> activeStepIndex != NO_ACTIVE_STEP)
             .map(task -> task.getSteps().get(activeStepIndex));
         nextStepCursor = activeTask.map(task -> new TaskStepCursor(
@@ -81,15 +81,19 @@ public final class AutopilotSnapshot {
     }
 
     public Optional<WorldLocation> getNavigationTarget() {
-        return guidanceYieldedToQuestHelper ? Optional.empty() : activeStep.flatMap(StepDefinition::getWorldPoint);
+        return isGuidanceYieldedToQuestHelper() ? Optional.empty() : activeStep.flatMap(StepDefinition::getWorldPoint);
+    }
+
+    public boolean isGuidanceYieldedToQuestHelper() {
+        return questHandoffMode == QuestHandoffMode.IN_PROGRESS_HANDOFF;
     }
 
     public Set<Integer> getHighlightNpcIds() {
-        return guidanceYieldedToQuestHelper ? Set.of() : activeStep.map(StepDefinition::getNpcIds).orElseGet(Set::of);
+        return isGuidanceYieldedToQuestHelper() ? Set.of() : activeStep.map(StepDefinition::getNpcIds).orElseGet(Set::of);
     }
 
     public Set<Integer> getHighlightObjectIds() {
-        return guidanceYieldedToQuestHelper ? Set.of() : activeStep.map(StepDefinition::getObjectIds).orElseGet(Set::of);
+        return isGuidanceYieldedToQuestHelper() ? Set.of() : activeStep.map(StepDefinition::getObjectIds).orElseGet(Set::of);
     }
 
     private int countEntries(RouteTaskStatus status) {
@@ -101,7 +105,7 @@ public final class AutopilotSnapshot {
         private final List<RouteTaskEntry> routeEntries;
         private final Optional<TaskDefinition> activeTask;
         private boolean usingFocusedTask;
-        private boolean guidanceYieldedToQuestHelper;
+        private QuestHandoffMode questHandoffMode = QuestHandoffMode.NONE;
         private int activeStepIndex = NO_ACTIVE_STEP;
         private List<MissingItem> missingItems = List.of();
 
@@ -121,8 +125,8 @@ public final class AutopilotSnapshot {
             return this;
         }
 
-        Builder guidanceYieldedToQuestHelper(boolean guidanceYieldedToQuestHelper) {
-            this.guidanceYieldedToQuestHelper = guidanceYieldedToQuestHelper;
+        Builder questHandoffMode(QuestHandoffMode questHandoffMode) {
+            this.questHandoffMode = questHandoffMode;
             return this;
         }
 

@@ -454,15 +454,12 @@
         {"type": "ITEM_OWNED", "itemId": 30303, "quantity": 1}
       ]
     },
-    "recommendedItems": [
-      {"itemId": 1163, "quantity": 1, "label": "Defensive helm"}
-    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Defeat the Penance Queen and earn 375 points in each role. Spend the points on the fighter torso.",
         "locationHint": "Barbarian Outpost, Barbarian Assault",
-        "tips": ["Each of the four roles has its own points balance and progress."],
+        "tips": ["Each of the four roles has its own points balance and progress.", "Wear suitable defensive gear for your role."],
         "worldPoint": {"x": 2532, "y": 3577, "plane": 0},
         "npcIds": [1656]
       }
@@ -551,8 +548,7 @@
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_defender_of_varrock"},
     "completion": {"type": "ITEM_OWNED", "itemId": 28810, "quantity": 1},
     "recommendedItems": [
-      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
-      {"itemId": 379, "quantity": 10, "label": "Food"}
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"}
     ],
     "steps": [
       {
@@ -566,7 +562,7 @@
           ]
         },
         "locationHint": "Armoured zombie dungeon under the Wilderness",
-        "tips": ["The broken axe drop must be repaired before it can be equipped."],
+        "tips": ["The broken axe drop must be repaired before it can be equipped.", "Pack at least ten pieces of suitable food."],
         "worldPoint": {"x": 3343, "y": 3515, "plane": 0},
         "npcIds": [12720]
       },
@@ -721,10 +717,10 @@
         "type": "DO_QUEST",
         "description": "Twilight's Promise. Resolve the trouble in Civitas illa Fortis and unlock the quetzal network.",
         "quest": "TWILIGHTS_PROMISE",
-        "locationHint": "Varrock east gate, quetzal keeper",
-        "tips": ["The quest introduces the quetzal transport network across Varlamore."],
-        "worldPoint": {"x": 3281, "y": 3413, "plane": 0},
-        "npcIds": [12883]
+        "locationHint": "Ennius Tullus in Varlamore; first travel via Varrock east gate",
+        "tips": ["If new to Varlamore, speak to Regulus Cento outside Varrock east gate.", "The quest introduces the quetzal transport network across Varlamore."],
+        "worldPoint": {"x": 1687, "y": 3141, "plane": 0},
+        "npcIds": [12892]
       },
       {
         "type": "DO_QUEST",
@@ -1172,8 +1168,7 @@
     },
     "completion": {"type": "VARBIT", "varbitId": 4529, "minValue": 1},
     "recommendedItems": [
-      {"itemId": 952, "quantity": 1, "label": "Spade"},
-      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+      {"itemId": 952, "quantity": 1, "label": "Spade"}
     ],
     "steps": [
       {
@@ -1208,7 +1203,7 @@
         "description": "Use the Morytania diary checklist through Hard, from the Slayer Tower to the Harmony Island patch.",
         "completion": {"type": "VARBIT", "varbitId": 4489, "minValue": 1},
         "locationHint": "Morytania region, diary checklist",
-        "tips": ["Bring the task-specific equipment listed for each diary activity."]
+        "tips": ["Bring the task-specific equipment listed for each diary activity.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
         "type": "TALK_TO_NPC",
@@ -1342,9 +1337,6 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1},
-    "recommendedItems": [
-      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
-    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1387,7 +1379,7 @@
         "description": "For Medium, catch an impling in Puro-Puro and bring a mith grapple you made or looted in the Ancient Cavern. Finish the Medium and Hard checklists.",
         "completion": {"type": "VARBIT", "varbitId": 4497, "minValue": 1},
         "locationHint": "Puro-Puro, Ancient Cavern and Lumbridge region",
-        "tips": ["Consult the diary checklist for the exact impling and grapple tasks."]
+        "tips": ["Consult the diary checklist for the exact impling and grapple tasks.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
         "type": "TALK_TO_NPC",
@@ -1444,16 +1436,13 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1},
-    "recommendedItems": [
-      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
-    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Finish the Kandarin tiers through Hard, including the barbarian skills and Piety tasks.",
         "completion": {"type": "VARBIT", "varbitId": 4477, "minValue": 1},
         "locationHint": "Seers' Village, Barbarian Outpost and Kandarin",
-        "tips": ["Complete earlier diary tiers before claiming the hard-tier reward."]
+        "tips": ["Complete earlier diary tiers before claiming the hard-tier reward.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
         "type": "TALK_TO_NPC",
@@ -1642,9 +1631,6 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1},
-    "recommendedItems": [
-      {"itemId": 1275, "quantity": 1, "label": "Pickaxe"}
-    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1687,7 +1673,7 @@
         "description": "Clear Falador through Hard. For the 140 mind-rune task, use 56 Runecraft or 42 with at least three Raiments of the Eye.",
         "completion": {"type": "VARBIT", "varbitId": 4464, "minValue": 1},
         "locationHint": "Falador, White Knights' Castle and surrounding region",
-        "tips": ["The exact mind rune target is listed in the hard diary checklist."]
+        "tips": ["The exact mind rune target is listed in the hard diary checklist.", "Bring any suitable pickaxe for the mining tasks."]
       },
       {
         "type": "TALK_TO_NPC",
@@ -1825,9 +1811,6 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "MY_ARMS_BIG_ADVENTURE", "state": "FINISHED"},
-    "recommendedItems": [
-      {"itemId": 1359, "quantity": 1, "label": "Axe for jungle cleanup"}
-    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1840,7 +1823,7 @@
           ]
         },
         "locationHint": "Tai Bwo Wannai Cleanup activity",
-        "tips": ["Check the village cleanup progress before returning to the quest."]
+        "tips": ["Check the village cleanup progress before returning to the quest.", "Bring a suitable axe for jungle cleanup."]
       },
       {
         "type": "DO_QUEST",
@@ -2030,8 +2013,6 @@
       ]
     },
     "recommendedItems": [
-      {"itemId": 1275, "quantity": 1, "label": "Pickaxe"},
-      {"itemId": 1359, "quantity": 1, "label": "Axe"},
       {"itemId": 2347, "quantity": 1, "label": "Hammer"},
       {"itemId": 952, "quantity": 1, "label": "Spade"}
     ],
@@ -2082,7 +2063,7 @@
         "skill": "MINING",
         "targetLevel": 70,
         "locationHint": "Mining Guild, Motherlode Mine or shooting stars",
-        "tips": ["Bank useful ores when they can support your later Smithing training."]
+        "tips": ["Bank useful ores when they can support your later Smithing training.", "Use your best available pickaxe and axe for training."]
       },
       {
         "type": "SKILL_UNTIL",
@@ -2183,16 +2164,13 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4501, "minValue": 1},
-    "recommendedItems": [
-      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
-    ],
     "steps": [
       {
         "type": "NOTE",
         "description": "Complete Ardougne Medium and Hard. Ultimate Ironmen fill a bucket at Bert's sandpit in place of claiming a delivery.",
         "completion": {"type": "VARBIT", "varbitId": 4460, "minValue": 1},
         "locationHint": "Ardougne and surrounding Kandarin region",
-        "tips": ["Check both the medium and hard tasks before visiting the reward NPC."]
+        "tips": ["Check both the medium and hard tasks before visiting the reward NPC.", "Bring a Dramen staff if fairy rings require one."]
       },
       {
         "type": "TALK_TO_NPC",

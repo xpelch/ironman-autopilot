@@ -2,6 +2,7 @@ package com.ironmanautopilot.overlay;
 
 import com.ironmanautopilot.engine.AutopilotSnapshot;
 import com.ironmanautopilot.engine.MissingItem;
+import com.ironmanautopilot.engine.QuestHandoffMode;
 import com.ironmanautopilot.model.ItemRequirement;
 import com.ironmanautopilot.model.StepDefinition;
 import com.ironmanautopilot.model.TaskDefinition;
@@ -42,7 +43,7 @@ public final class StepHudModel {
                                 hasActiveTask
                                         ? "All steps done — mark complete"
                                         : "All tasks finished");
-        hintLine = activeStep.flatMap(step -> getHint(step, accountState));
+        hintLine = activeStep.flatMap(step -> getHint(step, accountState, snapshot.getQuestHandoffMode()));
         locationHint = activeStep.flatMap(StepDefinition::getLocationHint);
         firstTip = activeStep.flatMap(step -> step.getTips().stream().findFirst());
         distanceReadout = snapshot.getNavigationTarget().flatMap(target ->
@@ -82,10 +83,11 @@ public final class StepHudModel {
         DistanceStatus status;
     }
 
-    private static Optional<String> getHint(StepDefinition step, AccountState accountState) {
+    private static Optional<String> getHint(StepDefinition step, AccountState accountState, QuestHandoffMode handoffMode) {
         switch (step.getType()) {
             case DO_QUEST:
-                return Optional.of("Follow in Quest Helper");
+                return Optional.of(handoffMode == QuestHandoffMode.GO_TO_START
+                    ? "Head to quest start, then follow in Quest Helper" : "Follow in Quest Helper");
             case SKILL_UNTIL:
                 return step.getSkill()
                         .map(

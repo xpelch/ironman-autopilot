@@ -84,6 +84,12 @@ import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.NPC;
+import net.runelite.api.NPCComposition;
+import net.runelite.api.GameObject;
+import net.runelite.api.WallObject;
+import net.runelite.api.DecorativeObject;
+import net.runelite.api.GroundObject;
+import net.runelite.api.TileObject;
 import net.runelite.api.Quest;
 import net.runelite.api.QuestState;
 import net.runelite.api.Scene;
@@ -95,12 +101,23 @@ import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
 import net.runelite.api.events.NpcDespawned;
+import net.runelite.api.events.NpcChanged;
+import net.runelite.api.events.GameObjectSpawned;
+import net.runelite.api.events.GameObjectDespawned;
+import net.runelite.api.events.WallObjectSpawned;
+import net.runelite.api.events.WallObjectDespawned;
+import net.runelite.api.events.DecorativeObjectSpawned;
+import net.runelite.api.events.DecorativeObjectDespawned;
+import net.runelite.api.events.GroundObjectSpawned;
+import net.runelite.api.events.GroundObjectDespawned;
 import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.StatChanged;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
+import net.runelite.api.gameval.ObjectID;
+import net.runelite.api.widgets.WidgetItem;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.config.ConfigManager;
@@ -210,53 +227,11 @@ final class IronmanAutopilotPluginLifecycleTest {
 
     @Test
     void guidanceLifecycle_questBeginsAndFinishes_yieldsAndRestoresEveryChannel() {
-        String taskId = "quest-start";
-        WorldLocation questStart = new WorldLocation(CLOAK_DESTINATION.getX(), CLOAK_DESTINATION.getY(), 0);
-        WorldLocation nextDestination = new WorldLocation(3200, 3200, 0);
-        TaskDefinition questTask = task(taskId).steps(List.of(
-            StepDefinition.builder(StepType.DO_QUEST, "Start the quest")
-                .quest(Quest.WATERFALL_QUEST).worldPoint(questStart)
-                .npcIds(List.of(NpcID.ARDY_TWOPINTS_DIARY)).build(),
-            StepDefinition.builder(StepType.GO_TO, "Continue the route").worldPoint(nextDestination).build())).build();
-        GuideCatalog catalog = GuideCatalog.of(List.of(questTask), List.of(route(TEST_ROUTE_ID, taskId)));
-        client.gameState = GameState.LOGGED_IN;
-        start(catalog);
-        clientThread.drain();
-        NPC targetNpc = client.mockClient.getTopLevelWorldView().npcs().byIndex(4);
+        NPC targetNpc = startQuestGuidance();
         assertSame(targetNpc, client.hintNpc);
         assertEquals(CLOAK_DESTINATION, mapPins.get(0).getWorldPoint());
         assertEquals(CLOAK_DESTINATION, shortestPath.target);
-
-        eventBus.post(new NpcDespawned(targetNpc));
-        assertEquals(CLOAK_DESTINATION, client.hintPoint);
-        eventBus.post(new NpcSpawned(targetNpc));
-        assertSame(targetNpc, client.hintNpc);
-        changeGameState(GameState.LOADING);
-        assertNull(client.hintNpc);
-        changeGameState(GameState.LOGGED_IN);
-        assertSame(targetNpc, client.hintNpc);
-
-        config.hintArrow = false;
-        postConfig(CONFIG_GROUP, KEY_SHOW_HINT_ARROW);
-        assertSame(targetNpc, client.hintNpc);
-        clientThread.drain();
-        assertNull(client.hintNpc);
-        assertEquals(1, mapPins.size());
-        config.hintArrow = true;
-        postConfig(CONFIG_GROUP, KEY_SHOW_HINT_ARROW);
-        clientThread.drain();
-        assertSame(targetNpc, client.hintNpc);
-
-        config.worldMapPin = false;
-        postConfig(CONFIG_GROUP, KEY_SHOW_WORLD_MAP_PIN);
-        assertEquals(1, mapPins.size());
-        clientThread.drain();
-        assertTrue(mapPins.isEmpty());
-        assertSame(targetNpc, client.hintNpc);
-        config.worldMapPin = true;
-        postConfig(CONFIG_GROUP, KEY_SHOW_WORLD_MAP_PIN);
-        clientThread.drain();
-        assertEquals(1, mapPins.size());
+        assertEquals(List.of(client.hull), worldOutlines());
 
         client.questInProgress = true;
         eventBus.post(new VarbitChanged());
@@ -285,7 +260,80 @@ final class IronmanAutopilotPluginLifecycleTest {
         assertEquals(nextPoint, client.hintPoint);
         assertEquals(nextPoint, mapPins.get(0).getWorldPoint());
         assertEquals(nextPoint, shortestPath.target);
+    }
 
+    private NPC startQuestGuidance() {
+        String taskId = "quest-start";
+        WorldLocation questStart = new WorldLocation(CLOAK_DESTINATION.getX(), CLOAK_DESTINATION.getY(), 0);
+        WorldLocation nextDestination = new WorldLocation(3200, 3200, 0);
+        TaskDefinition questTask = task(taskId).steps(List.of(
+            StepDefinition.builder(StepType.DO_QUEST, "Start the quest")
+                .quest(Quest.WATERFALL_QUEST).worldPoint(questStart)
+                .npcIds(List.of(NpcID.ARDY_TWOPINTS_DIARY)).build(),
+            StepDefinition.builder(StepType.GO_TO, "Continue the route").worldPoint(nextDestination).build())).build();
+        GuideCatalog catalog = GuideCatalog.of(List.of(questTask), List.of(route(TEST_ROUTE_ID, taskId)));
+        client.gameState = GameState.LOGGED_IN;
+        start(catalog);
+        clientThread.drain();
+        return client.mockClient.getTopLevelWorldView().npcs().byIndex(4);
+    }
+
+    @Test
+    void guidanceLifecycle_npcDespawnAndSpawn_refreshesArrow() {
+        NPC targetNpc = startQuestGuidance();
+        eventBus.post(new NpcDespawned(targetNpc));
+        assertEquals(CLOAK_DESTINATION, client.hintPoint);
+        eventBus.post(new NpcSpawned(targetNpc));
+        assertSame(targetNpc, client.hintNpc);
+    }
+
+    @Test
+    void guidanceLifecycle_regionReload_restoresNpcArrow() {
+        NPC targetNpc = startQuestGuidance();
+        changeGameState(GameState.LOADING);
+        assertNull(client.hintNpc);
+        changeGameState(GameState.LOGGED_IN);
+        assertSame(targetNpc, client.hintNpc);
+    }
+
+    @Test
+    void guidanceLifecycle_hintArrowConfig_togglesOnlyArrow() {
+        NPC targetNpc = startQuestGuidance();
+        config.hintArrow = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_HINT_ARROW);
+        assertSame(targetNpc, client.hintNpc);
+        clientThread.drain();
+        assertNull(client.hintNpc);
+        assertEquals(1, mapPins.size());
+        config.hintArrow = true;
+        postConfig(CONFIG_GROUP, KEY_SHOW_HINT_ARROW);
+        clientThread.drain();
+        assertSame(targetNpc, client.hintNpc);
+    }
+
+    @Test
+    void guidanceLifecycle_mapPinConfig_togglesOnlyMapPin() {
+        NPC targetNpc = startQuestGuidance();
+        config.worldMapPin = false;
+        postConfig(CONFIG_GROUP, KEY_SHOW_WORLD_MAP_PIN);
+        assertEquals(1, mapPins.size());
+        clientThread.drain();
+        assertTrue(mapPins.isEmpty());
+        assertSame(targetNpc, client.hintNpc);
+        config.worldMapPin = true;
+        postConfig(CONFIG_GROUP, KEY_SHOW_WORLD_MAP_PIN);
+        clientThread.drain();
+        assertEquals(1, mapPins.size());
+    }
+
+    @Test
+    void guidanceLifecycle_logoutAndLogin_restoresNextDestination() {
+        startQuestGuidance();
+        client.questsFinished = true;
+        eventBus.post(new VarbitChanged());
+        tick();
+        clientThread.drain();
+        WorldPoint nextPoint = new WorldPoint(3200, 3200, 0);
         changeGameState(GameState.LOGIN_SCREEN);
         clientThread.drain();
         assertNull(client.hintPoint);
@@ -296,9 +344,14 @@ final class IronmanAutopilotPluginLifecycleTest {
         clientThread.drain();
         assertEquals(nextPoint, client.hintPoint);
         assertEquals(1, mapPins.size());
+    }
 
+    @Test
+    void guidanceLifecycle_shutdown_clearsGuidance() {
+        startQuestGuidance();
         stop();
         clientThread.drain();
+        assertNull(client.hintNpc);
         assertNull(client.hintPoint);
         assertTrue(mapPins.isEmpty());
         assertNull(shortestPath.target);
@@ -307,12 +360,15 @@ final class IronmanAutopilotPluginLifecycleTest {
     @Test
     void guidancePause_sidebarToggle_mutesAndRestoresVisualsWhileAccountSyncStaysLive() throws Exception {
         startAtCloakClaim();
+        eventBus.post(new ItemContainerChanged(InventoryID.INV, itemContainer()));
+        tick();
         AutopilotPanel panel = panel();
         NPC targetNpc = client.hintNpc;
         assertNotNull(targetNpc);
         assertEquals(CLOAK_DESTINATION, shortestPath.target);
         assertEquals(1, mapPins.size());
         assertEquals(List.of(client.hull), worldOutlines());
+        assertBankHighlight(true);
         StepHudOverlay hud = (StepHudOverlay) registered.get(2);
         hud.setPreferredSize(new Dimension(280, 0));
         try (RecordingGraphics graphics = new RecordingGraphics()) {
@@ -328,6 +384,7 @@ final class IronmanAutopilotPluginLifecycleTest {
         assertTrue(mapPins.isEmpty());
         assertNull(shortestPath.target);
         assertTrue(worldOutlines().isEmpty());
+        assertBankHighlight(false);
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             assertNull(hud.render(graphics.graphics()));
             assertTrue(graphics.text().isEmpty());
@@ -356,18 +413,157 @@ final class IronmanAutopilotPluginLifecycleTest {
         assertEquals(CLOAK_DESTINATION, mapPins.get(0).getWorldPoint());
         assertEquals(CLOAK_DESTINATION, shortestPath.target);
         assertEquals(List.of(client.hull), worldOutlines());
+        assertBankHighlight(true);
         try (RecordingGraphics graphics = new RecordingGraphics()) {
             assertNotNull(hud.render(graphics.graphics()));
         }
+    }
 
-        flushEdt();
+    @Test
+    void guidancePause_restartWhilePaused_restoresDefaultGuidance() throws Exception {
+        startAtCloakClaim();
+        AutopilotPanel panel = panel();
         clickAndDrain(panel, "Pause");
         AutopilotSession stopped = session();
+        assertTrue(stopped.isGuidancePaused());
         stop();
         clientThread.drain();
         assertFalse(stopped.isGuidancePaused());
         assertTrue(mapPins.isEmpty());
         assertNull(shortestPath.target);
+        startAtCloakClaim();
+        flushEdt();
+        assertNotSame(stopped, session());
+        assertFalse(session().isGuidancePaused());
+        assertNotNull(client.hintNpc);
+        assertEquals(CLOAK_DESTINATION, shortestPath.target);
+        assertEquals(1, mapPins.size());
+        SwingUtilities.invokeAndWait(() -> assertNotNull(button(latestPanel(), "Pause")));
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            registered.get(registered.size() - 3).render(graphics.graphics());
+            assertEquals(List.of(client.hull), graphics.outlines());
+        }
+    }
+
+    private void assertBankHighlight(boolean visible) {
+        BankItemOverlay bank = registered.stream().filter(BankItemOverlay.class::isInstance)
+            .map(BankItemOverlay.class::cast).findFirst().orElseThrow();
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            bank.renderItemOverlay(graphics.graphics(), ItemID.COINS,
+                new WidgetItem(ItemID.COINS, DIARY_COINS, new Rectangle(20, 30, 32, 28), null, null));
+            assertEquals(visible ? List.of(new Rectangle(20, 30, 31, 27)) : List.of(), graphics.outlines());
+            assertEquals(visible ? List.of("x500", "x500") : List.of(), graphics.text());
+        }
+    }
+
+    @Test
+    void onNpcChanged_transformation_refreshesArrowWithoutNewSnapshot() {
+        startAtCloakClaim();
+        NPC target = client.hintNpc;
+        AutopilotSnapshot before = snapshot();
+        NPCComposition previous = mock(NPCComposition.class);
+        when(previous.getId()).thenReturn(NpcID.ARDY_TWOPINTS_DIARY);
+        when(target.getId()).thenReturn(NpcID.HANS);
+
+        eventBus.post(new NpcChanged(target, previous));
+
+        assertSame(before, snapshot());
+        assertEquals(CLOAK_DESTINATION, client.hintPoint);
+        assertNull(client.hintNpc);
+
+        when(previous.getId()).thenReturn(NpcID.HANS);
+        when(target.getId()).thenReturn(NpcID.ARDY_TWOPINTS_DIARY);
+        eventBus.post(new NpcChanged(target, previous));
+
+        assertSame(before, snapshot());
+        assertSame(target, client.hintNpc);
+    }
+
+    @ParameterizedTest
+    @EnumSource(ObjectEventType.class)
+    void objectSceneEvents_matchingObject_refreshArrowWithoutNewSnapshot(ObjectEventType type) {
+        TaskDefinition destination = task("object").steps(List.of(
+            StepDefinition.builder(StepType.INTERACT_OBJECT, "Find the object")
+                .worldPoint(new WorldLocation(CLOAK_DESTINATION.getX(), CLOAK_DESTINATION.getY(), 0))
+                .objectIds(List.of(ObjectID.WELL)).build())).build();
+        client.gameState = GameState.LOGGED_IN;
+        start(GuideCatalog.of(List.of(destination), List.of(route(TEST_ROUTE_ID, destination.getId()))));
+        clientThread.drain();
+        AutopilotSnapshot before = snapshot();
+        TileObject object = type.create();
+        WorldView world = client.mockClient.getTopLevelWorldView();
+        when(object.getWorldView()).thenReturn(world);
+        when(object.getWorldLocation()).thenReturn(NPC_LOCATION);
+        when(object.getId()).thenReturn(ObjectID.WELL);
+        assertEquals(CLOAK_DESTINATION, client.hintPoint);
+
+        eventBus.post(type.spawn(object));
+
+        assertSame(before, snapshot());
+        assertEquals(NPC_LOCATION, client.hintPoint);
+
+        eventBus.post(type.despawn(object));
+
+        assertSame(before, snapshot());
+        assertEquals(CLOAK_DESTINATION, client.hintPoint);
+    }
+
+    private enum ObjectEventType {
+        GAME, WALL, DECORATIVE, GROUND;
+
+        TileObject create() {
+            switch (this) {
+                case GAME: return mock(GameObject.class);
+                case WALL: return mock(WallObject.class);
+                case DECORATIVE: return mock(DecorativeObject.class);
+                case GROUND: return mock(GroundObject.class);
+                default: throw new IllegalStateException(name());
+            }
+        }
+
+        Object spawn(TileObject object) {
+            switch (this) {
+                case GAME:
+                    GameObjectSpawned game = new GameObjectSpawned();
+                    game.setGameObject((GameObject) object);
+                    return game;
+                case WALL:
+                    WallObjectSpawned wall = new WallObjectSpawned();
+                    wall.setWallObject((WallObject) object);
+                    return wall;
+                case DECORATIVE:
+                    DecorativeObjectSpawned decorative = new DecorativeObjectSpawned();
+                    decorative.setDecorativeObject((DecorativeObject) object);
+                    return decorative;
+                case GROUND:
+                    GroundObjectSpawned ground = new GroundObjectSpawned();
+                    ground.setGroundObject((GroundObject) object);
+                    return ground;
+                default: throw new IllegalStateException(name());
+            }
+        }
+
+        Object despawn(TileObject object) {
+            switch (this) {
+                case GAME:
+                    GameObjectDespawned game = new GameObjectDespawned();
+                    game.setGameObject((GameObject) object);
+                    return game;
+                case WALL:
+                    WallObjectDespawned wall = new WallObjectDespawned();
+                    wall.setWallObject((WallObject) object);
+                    return wall;
+                case DECORATIVE:
+                    DecorativeObjectDespawned decorative = new DecorativeObjectDespawned();
+                    decorative.setDecorativeObject((DecorativeObject) object);
+                    return decorative;
+                case GROUND:
+                    GroundObjectDespawned ground = new GroundObjectDespawned();
+                    ground.setGroundObject((GroundObject) object);
+                    return ground;
+                default: throw new IllegalStateException(name());
+            }
+        }
     }
 
     @Test
@@ -1105,6 +1301,12 @@ final class IronmanAutopilotPluginLifecycleTest {
         ArgumentCaptor<NavigationButton> capture = ArgumentCaptor.forClass(NavigationButton.class);
         verify(toolbar).addNavigation(capture.capture());
         return capture.getValue();
+    }
+
+    private AutopilotPanel latestPanel() {
+        ArgumentCaptor<NavigationButton> capture = ArgumentCaptor.forClass(NavigationButton.class);
+        verify(toolbar, org.mockito.Mockito.times(2)).addNavigation(capture.capture());
+        return (AutopilotPanel) capture.getValue().getPanel();
     }
 
     private AutopilotPanel panel() throws Exception {

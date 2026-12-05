@@ -288,7 +288,7 @@ public final class AutopilotSession {
 
     private void publishViewSnapshot(Optional<AutopilotSnapshot> snapshot) {
         SessionViewSnapshot published = new SessionViewSnapshot(
-            phase, snapshot, tracker.getCurrentState(), guidancePaused);
+            phase, snapshot, tracker.getCurrentState()).withGuidancePaused(guidancePaused);
         viewSnapshot = published;
 
         try {

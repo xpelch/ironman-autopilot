@@ -27,10 +27,7 @@
     "summary": "A fire cape supplies a lasting melee strength upgrade for future PvM.",
     "wikiUrl": "https://oldschool.runescape.wiki/w/TzHaar_Fight_Cave",
     "recommendedItems": [
-      {"itemId": 9185, "quantity": 1, "label": "Rune crossbow"},
-      {"itemId": 11875, "quantity": 1000, "label": "Broad bolts"},
-      {"itemId": 2434, "quantity": 12, "label": "Prayer potion (4)"},
-      {"itemId": 385, "quantity": 12, "label": "Shark"}
+      {"itemId": 2434, "quantity": 12, "label": "Prayer potion (4)"}
     ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
@@ -69,7 +66,7 @@
         "type": "NOTE",
         "description": "Bring ranged gear, food and prayer restoration into the Fight Caves and defeat Jad.",
         "locationHint": "Fight Pit minigame teleport; cave entrance in Mor Ul Rek",
-        "tips": ["Pack enough ammunition, food and restoration for the full run."],
+        "tips": ["Pack enough ammunition, food and restoration for the full run.", "A rune crossbow, broad bolts and sharks are one possible setup."],
         "worldPoint": {"x": 2438, "y": 5167, "plane": 0},
         "objectIds": [11833]
       }
@@ -253,8 +250,7 @@
     "summary": "A zenyte shard leads to powerful jewellery for each combat style.",
     "wikiUrl": "https://oldschool.runescape.wiki/w/Demonic_gorilla",
     "recommendedItems": [
-      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
-      {"itemId": 385, "quantity": 12, "label": "Shark"}
+      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"}
     ],
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
@@ -285,7 +281,7 @@
         "type": "NOTE",
         "description": "Fight demonic gorillas in the crash site cavern on a black demon task or off task until a shard drops.",
         "locationHint": "Gnome Stronghold; opening in the fence north of the Grand Tree",
-        "tips": ["Bring two combat styles and bank before resuming the shard grind."],
+        "tips": ["Bring two combat styles and bank before resuming the shard grind.", "Bring sharks or other suitable food."],
         "worldPoint": {"x": 2436, "y": 3520, "plane": 0},
         "objectIds": [28656]
       }
@@ -380,8 +376,7 @@
     "wikiUrl": "https://oldschool.runescape.wiki/w/Tanzanite_fang",
     "recommendedItems": [
       {"itemId": 5952, "quantity": 2, "label": "Antidote++ (4)"},
-      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"},
-      {"itemId": 385, "quantity": 10, "label": "Shark"}
+      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"}
     ],
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
@@ -403,7 +398,7 @@
         "type": "NOTE",
         "description": "For first access, speak to Priestess Zul-Gwenwynig in Zul-Andra. Farm a tanzanite fang and use a chisel at 53 Fletching to make the blowpipe.",
         "locationHint": "Fairy ring BJS with 76 Agility or charter to Port Tyras",
-        "tips": ["Speak to the priestess before your first boat trip to Zulrah.", "Keep a chisel ready for crafting the fang into a blowpipe."],
+        "tips": ["Speak to the priestess before your first boat trip to Zulrah.", "Keep a chisel and bring sharks or other suitable food."],
         "worldPoint": {"x": 2212, "y": 3057, "plane": 0},
         "npcIds": [1617, 2033]
       }
@@ -416,8 +411,7 @@
     "wikiUrl": "https://oldschool.runescape.wiki/w/Magic_fang",
     "recommendedItems": [
       {"itemId": 5952, "quantity": 2, "label": "Antidote++ (4)"},
-      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"},
-      {"itemId": 385, "quantity": 10, "label": "Shark"}
+      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"}
     ],
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
@@ -455,7 +449,7 @@
         "type": "NOTE",
         "description": "For first access, speak to Priestess Zul-Gwenwynig in Zul-Andra. Farm a magic fang and attach it to a trident of the seas at 59 Crafting.",
         "locationHint": "Fairy ring BJS with 76 Agility or charter to Port Tyras",
-        "tips": ["Keep an uncharged or charged trident for the magic fang upgrade."],
+        "tips": ["Keep an uncharged or charged trident for the magic fang upgrade.", "Bring sharks or other suitable food."],
         "worldPoint": {"x": 2212, "y": 3057, "plane": 0},
         "npcIds": [1617, 2033]
       }
@@ -670,7 +664,6 @@
     "wikiUrl": "https://oldschool.runescape.wiki/w/Alchemical_Hydra",
     "recommendedItems": [
       {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
-      {"itemId": 385, "quantity": 12, "label": "Shark"},
       {"itemId": 23037, "quantity": 1, "label": "Boots of stone"}
     ],
     "category": "SKILL",
@@ -684,7 +677,7 @@
         "type": "SKILL_UNTIL",
         "description": "Reach 95 Slayer and use Konar for a Hydra assignment at Mount Karuulm.",
         "locationHint": "Fairy ring CIR; Konar atop Mount Karuulm",
-        "tips": ["Obtain the Hydra assignment from Konar before visiting the dungeon."],
+        "tips": ["Obtain the Hydra assignment from Konar before visiting the dungeon.", "Bring sharks or other suitable food."],
         "worldPoint": {"x": 1309, "y": 3785, "plane": 0},
         "npcIds": [8623],
         "skill": "SLAYER",
@@ -1568,8 +1561,7 @@
     "summary": "The elite diary notes Dagannoth Kings bones, making longer trips practical.",
     "wikiUrl": "https://oldschool.runescape.wiki/w/Fremennik_Diary",
     "recommendedItems": [
-      {"itemId": 2434, "quantity": 6, "label": "Prayer potion (4)"},
-      {"itemId": 385, "quantity": 12, "label": "Shark"}
+      {"itemId": 2434, "quantity": 6, "label": "Prayer potion (4)"}
     ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
@@ -1619,7 +1611,7 @@
         "type": "NOTE",
         "description": "Finish Fremennik diary tiers through Elite and claim the noted Dagannoth Kings bones perk.",
         "locationHint": "Waterbirth Island; Dagannoth Kings lair and other diary locations",
-        "tips": ["Plan the kings trip and check off every remaining elite diary task."],
+        "tips": ["Plan the kings trip and check off every remaining elite diary task.", "Bring sharks or other suitable food for the trip."],
         "worldPoint": {"x": 2634, "y": 9667, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4494, "minValue": 1}
       },
@@ -1641,8 +1633,7 @@
     "wikiUrl": "https://oldschool.runescape.wiki/w/Kourend_%26_Kebos_Diary",
     "recommendedItems": [
       {"itemId": 23037, "quantity": 1, "label": "Boots of stone"},
-      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
-      {"itemId": 385, "quantity": 10, "label": "Shark"}
+      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"}
     ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
@@ -1693,7 +1684,7 @@
         "type": "NOTE",
         "description": "Finish Kourend & Kebos Medium through Elite, including a Hydra kill and the high-level skilling tasks.",
         "locationHint": "Fairy ring CIR; Konar atop Mount Karuulm for a Hydra task",
-        "tips": ["Finish the lower tiers and reserve a Hydra task for the elite checklist."],
+        "tips": ["Finish the lower tiers and reserve a Hydra task for the elite checklist.", "Bring sharks or other suitable food."],
         "worldPoint": {"x": 1309, "y": 3785, "plane": 0},
         "npcIds": [8623],
         "completion": {"type": "VARBIT", "varbitId": 7928, "minValue": 1}
@@ -1716,8 +1707,7 @@
     "wikiUrl": "https://oldschool.runescape.wiki/w/Chambers_of_Xeric",
     "recommendedItems": [
       {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
-      {"itemId": 3024, "quantity": 4, "label": "Super restore (4)"},
-      {"itemId": 385, "quantity": 12, "label": "Shark"}
+      {"itemId": 3024, "quantity": 4, "label": "Super restore (4)"}
     ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
@@ -1830,7 +1820,7 @@
         "type": "NOTE",
         "description": "Set up melee, ranged and magic switches and take them into raids. Bring a Bow of faerdhinen or twisted bow, plus a powered staff.",
         "locationHint": "Xeric's Honour; Chambers of Xeric lobby on Mount Quidamortem",
-        "tips": ["Check ammunition, charges and the equipment for all three styles."],
+        "tips": ["Check ammunition, charges and the equipment for all three styles.", "Bring sharks or other suitable food."],
         "worldPoint": {"x": 1245, "y": 3557, "plane": 0},
         "completion": {
           "type": "ALL_OF",

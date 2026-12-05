@@ -6,6 +6,7 @@ import static com.ironmanautopilot.testsupport.SwingTestComponents.button;
 import static com.ironmanautopilot.testsupport.SwingTestComponents.find;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -36,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.swing.JLabel;
+import javax.swing.JComponent;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
@@ -66,7 +68,14 @@ final class AutopilotRouteViewInteractionTest {
     @EnumSource(RowTarget.class)
     void click_incompleteTask_focusesTask(RowTarget target) throws Exception {
         withRuneLiteLookAndFeel(() -> {
-            Component component = target.component(chapterTask(WIKI_TASK));
+            JLabel title = chapterTask(WIKI_TASK);
+            Component component = target.component(title);
+            JPopupMenu menu = ((JComponent) component).getComponentPopupMenu();
+            assertSame(((JComponent) title.getParent()).getComponentPopupMenu(), menu);
+            assertTrue(Arrays.stream(menu.getComponents()).map(JMenuItem.class::cast)
+                .anyMatch(item -> "Open Wiki".equals(item.getText())));
+            assertTrue(Arrays.stream(menu.getComponents()).map(JMenuItem.class::cast)
+                .anyMatch(item -> "Pin task".equals(item.getText())));
             assertEquals(Cursor.HAND_CURSOR, component.getCursor().getType());
 
             click(component, MouseEvent.BUTTON1, false);
@@ -88,19 +97,36 @@ final class AutopilotRouteViewInteractionTest {
         });
     }
 
-    @Test
-    void click_leftButtonPopupTrigger_doesNotFocusTask() throws Exception {
+    @ParameterizedTest
+    @CsvSource({"true,false,false", "false,true,false", "false,false,true"})
+    void click_leftButtonPopupTrigger_doesNotFocusTask(boolean pressPopup, boolean releasePopup, boolean control) throws Exception {
         withRuneLiteLookAndFeel(() -> {
             JLabel title = chapterTask(WIKI_TASK);
 
-            click(title, MouseEvent.BUTTON1, true);
+            int modifiers = control ? MouseEvent.CTRL_DOWN_MASK : 0;
+            for (MouseListener listener : title.getMouseListeners()) {
+                listener.mousePressed(new MouseEvent(title, MouseEvent.MOUSE_PRESSED, 0L, modifiers,
+                    1, 1, 1, pressPopup, MouseEvent.BUTTON1));
+                listener.mouseReleased(new MouseEvent(title, MouseEvent.MOUSE_RELEASED, 0L, 0,
+                    1, 1, 1, releasePopup, MouseEvent.BUTTON1));
+                listener.mouseClicked(new MouseEvent(title, MouseEvent.MOUSE_CLICKED, 0L, 0,
+                    1, 1, 1, false, MouseEvent.BUTTON1));
+            }
 
             verifyNoInteractions(actions);
         });
     }
 
+    @Test
+    void click_leftButtonClickPopupTrigger_doesNotFocusTask() throws Exception {
+        withRuneLiteLookAndFeel(() -> {
+            click(chapterTask(WIKI_TASK), MouseEvent.BUTTON1, true);
+            verifyNoInteractions(actions);
+        });
+    }
+
     @ParameterizedTest
-    @CsvSource({"completed, ROW", "completed, TITLE", "completed, ICON", "skipped, ROW", "skipped, TITLE"})
+    @CsvSource({"completed, ROW", "completed, TITLE", "completed, ICON", "skipped, ROW", "skipped, TITLE", "skipped, ICON"})
     void click_nonPinnableTask_doesNotFocusTask(String taskId, RowTarget target) throws Exception {
         withRuneLiteLookAndFeel(() -> {
             Component component = target.component(chapterTask(taskId));

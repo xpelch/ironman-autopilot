@@ -238,7 +238,11 @@ public final class GuideRepositoryTest {
         TaskDefinition task = BUNDLED.getTask(taskId);
         assertFalse(task.getTitle().isBlank(), taskId + " title");
         assertTrue(task.getSummary().filter(summary -> !summary.isBlank()).isPresent(), taskId + " summary");
-        assertTrue(task.getWikiUrl().filter(url -> url.startsWith("https://oldschool.runescape.wiki/w/")).isPresent(),
+        String wikiPrefix = "https://oldschool.runescape.wiki/w/";
+        assertTrue(task.getWikiUrl().filter(url -> url.startsWith(wikiPrefix)
+            && url.length() > wikiPrefix.length()
+            && url.codePoints().noneMatch(character -> Character.isWhitespace(character)
+                || Character.isSpaceChar(character))).isPresent(),
             taskId + " wikiUrl");
         assertFalse(task.getSteps().isEmpty(), taskId + " steps");
         assertTrue(task.getRecommendedItems().stream().allMatch(item -> item.getItemId() >= 0),
@@ -265,10 +269,19 @@ public final class GuideRepositoryTest {
         assertTrue(step.getTips().stream().noneMatch(String::isBlank), context + "blank tip");
         if (step.getType() == StepType.DO_QUEST) {
             assertTrue(step.getWorldPoint().isPresent(), context + "quest start worldPoint");
+            assertTrue(!step.getNpcIds().isEmpty() || !step.getObjectIds().isEmpty(), context + "quest start entity");
         }
         assertTrue(step.getNpcIds().stream().allMatch(npcId -> npcId >= 0), context + "npcIds");
         assertTrue(step.getObjectIds().stream().allMatch(objectId -> objectId >= 0), context + "objectIds");
         assertTrue(step.getItems().stream().allMatch(item -> item.getItemId() >= 0), context + "items.itemId");
+    }
+
+    @Test
+    void loadFromClasspath_bundledCatalog_hasEnrichedCoverage() {
+        assertEquals(145, BUNDLED.getAllTasks().size());
+        assertEquals(297, taskSteps().count());
+        assertEquals(173, BUNDLED.getAllTasks().stream().flatMap(task -> task.getSteps().stream())
+            .filter(step -> step.getType() == StepType.DO_QUEST).count());
     }
 
     private static Stream<Arguments> taskSteps() {
@@ -455,7 +468,9 @@ public final class GuideRepositoryTest {
     @Test
     void of_mutableInputs_preservesTaskAndRouteSnapshots() {
         Set<TaskTag> tags = new HashSet<>(Set.of(TaskTag.ACTIVE));
-        List<StepDefinition> steps = new ArrayList<>(List.of(StepDefinition.builder(StepType.NOTE, "Continue").build()));
+        List<String> tips = new ArrayList<>(List.of("Bring supplies"));
+        List<StepDefinition> steps = new ArrayList<>(List.of(
+            StepDefinition.builder(StepType.NOTE, "Continue").tips(tips).build()));
         List<Requirement> conditions = new ArrayList<>(List.of(new VarbitRequirement(10, 1)));
         TaskDefinition task = task("first").tags(tags).steps(steps).prerequisites(new AllOfRequirement(conditions)).build();
         List<TaskDefinition> tasks = new ArrayList<>(List.of(task));
@@ -465,13 +480,16 @@ public final class GuideRepositoryTest {
         List<RouteDefinition> routes = new ArrayList<>(List.of(route));
         GuideCatalog catalog = GuideRepository.of(tasks, routes);
 
-        List.of(tags, steps, conditions, tasks, chapterTaskIds, chapters, routes).forEach(collection -> collection.clear());
+        List.of(tags, steps, conditions, tasks, chapterTaskIds, chapters, routes, tips)
+            .forEach(collection -> collection.clear());
 
         assertEquals(List.of(task), catalog.getAllTasks());
         assertEquals(List.of(route), catalog.getAllRoutes());
         assertEquals(List.of("first"), route.getOrderedTaskIds());
         assertEquals(Set.of(TaskTag.ACTIVE), task.getTags());
         assertEquals(1, task.getSteps().size());
+        assertEquals(List.of("Bring supplies"), task.getSteps().get(0).getTips());
+        assertThrows(UnsupportedOperationException.class, () -> task.getSteps().get(0).getTips().clear());
         assertEquals(1, task.getPrerequisites().getConditions().size());
     }
 
