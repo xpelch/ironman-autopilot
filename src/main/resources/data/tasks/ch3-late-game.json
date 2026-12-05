@@ -2,6 +2,8 @@
   {
     "id": "unlock_slayer_helmet",
     "title": "Buy the Slayer helmet unlock",
+    "summary": "The unlock lets you combine Slayer gear with the black mask's task bonuses.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Slayer_helmet",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 90,
@@ -11,13 +13,25 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Spend 400 Slayer reward points on Malevolent Masquerade. Craft the helmet separately at 55 Crafting."
+        "description": "Spend 400 Slayer reward points on Malevolent Masquerade. Craft the helmet separately at 55 Crafting.",
+        "locationHint": "Tree Gnome Stronghold; Slayer master by the cave",
+        "tips": ["Buy the unlock first; the helmet itself requires 55 Crafting."],
+        "worldPoint": {"x": 2432, "y": 3425, "plane": 0},
+        "npcIds": [6797, 6798]
       }
     ]
   },
   {
     "id": "unlock_fire_cape",
     "title": "Clear the Fight Caves for a fire cape",
+    "summary": "A fire cape supplies a lasting melee strength upgrade for future PvM.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/TzHaar_Fight_Cave",
+    "recommendedItems": [
+      {"itemId": 9185, "quantity": 1, "label": "Rune crossbow"},
+      {"itemId": 11875, "quantity": 1000, "label": "Broad bolts"},
+      {"itemId": 2434, "quantity": 12, "label": "Prayer potion (4)"},
+      {"itemId": 385, "quantity": 12, "label": "Shark"}
+    ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 110,
@@ -53,13 +67,28 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Bring ranged gear, food and prayer restoration into the Fight Caves and defeat Jad."
+        "description": "Bring ranged gear, food and prayer restoration into the Fight Caves and defeat Jad.",
+        "locationHint": "Fight Pit minigame teleport; cave entrance in Mor Ul Rek",
+        "tips": ["Pack enough ammunition, food and restoration for the full run."],
+        "worldPoint": {"x": 2438, "y": 5167, "plane": 0},
+        "objectIds": [11833]
       }
     ]
   },
   {
     "id": "quest_mage_arena_ii",
     "title": "Imbue a Mage Arena god cape",
+    "summary": "Imbued god capes improve magic damage for bossing and difficult quests.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Mage_Arena_II",
+    "recommendedItems": [
+      {"itemId": 2415, "quantity": 1, "label": "Saradomin staff"},
+      {"itemId": 2416, "quantity": 1, "label": "Guthix staff"},
+      {"itemId": 2417, "quantity": 1, "label": "Zamorak staff"},
+      {"itemId": 565, "quantity": 600, "label": "Blood runes"},
+      {"itemId": 554, "quantity": 700, "label": "Fire runes"},
+      {"itemId": 556, "quantity": 900, "label": "Air runes"},
+      {"itemId": 946, "quantity": 1, "label": "Knife"}
+    ],
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 65,
@@ -118,6 +147,10 @@
       {
         "type": "NOTE",
         "description": "Cast Saradomin Strike, Claws of Guthix and Flames of Zamorak 100 times each inside the Mage Arena.",
+        "locationHint": "Deep Wilderness; lever to the Mage Arena bank",
+        "tips": ["Bring low-risk equipment and runes for all three god spells."],
+        "worldPoint": {"x": 3090, "y": 3956, "plane": 0},
+        "objectIds": [5959],
         "completion": {
           "type": "ALL_OF",
           "conditions": [
@@ -130,11 +163,19 @@
       {
         "type": "DO_QUEST",
         "description": "Mage Arena II. Finish Kolodion's Wilderness hunt once all three god spells are unlocked.",
+        "locationHint": "Mage Arena bank; lever north of the Wilderness arena",
+        "tips": ["Speak to Kolodion after unlocking all three spells outside the arena."],
+        "worldPoint": {"x": 2539, "y": 4716, "plane": 0},
+        "npcIds": [1603],
         "quest": "MAGE_ARENA_II"
       },
       {
         "type": "NOTE",
         "description": "Take the collected components to Kolodion to imbue a cape.",
+        "locationHint": "Mage Arena bank; return to Kolodion",
+        "tips": ["Keep valuables banked on the return trip through deep Wilderness."],
+        "worldPoint": {"x": 2539, "y": 4716, "plane": 0},
+        "npcIds": [1603],
         "completion": {
           "type": "ANY_OF",
           "conditions": [
@@ -170,6 +211,8 @@
   {
     "id": "quest_monkey_madness_ii",
     "title": "Open the demonic gorilla cavern",
+    "summary": "The quest opens demonic gorillas and grants access to the royal seed pod.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Monkey_Madness_II",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 165,
@@ -196,6 +239,10 @@
       {
         "type": "DO_QUEST",
         "description": "Monkey Madness II. Stop Glough and open the crash site cavern for demonic gorillas.",
+        "locationHint": "Spirit tree to Gnome Stronghold; inside the Grand Tree",
+        "tips": ["Confirm the stronghold balloon route is unlocked before visiting the king."],
+        "worldPoint": {"x": 2465, "y": 3496, "plane": 0},
+        "npcIds": [8019],
         "quest": "MONKEY_MADNESS_II"
       }
     ]
@@ -203,6 +250,12 @@
   {
     "id": "gather_zenyte",
     "title": "Get a zenyte from demonic gorillas",
+    "summary": "A zenyte shard leads to powerful jewellery for each combat style.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Demonic_gorilla",
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
+      {"itemId": 385, "quantity": 12, "label": "Shark"}
+    ],
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 240,
@@ -230,13 +283,19 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Fight demonic gorillas in the crash site cavern on a black demon task or off task until a shard drops."
+        "description": "Fight demonic gorillas in the crash site cavern on a black demon task or off task until a shard drops.",
+        "locationHint": "Gnome Stronghold; opening in the fence north of the Grand Tree",
+        "tips": ["Bring two combat styles and bank before resuming the shard grind."],
+        "worldPoint": {"x": 2436, "y": 3520, "plane": 0},
+        "objectIds": [28656]
       }
     ]
   },
   {
     "id": "clear_gauntlet",
     "title": "Finish a Gauntlet run",
+    "summary": "A regular Gauntlet clear unlocks its harder version and crystal rewards.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/The_Gauntlet",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 80,
@@ -269,13 +328,19 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Learn the regular Gauntlet and defeat Hunllef to open the Corrupted Gauntlet."
+        "description": "Learn the regular Gauntlet and defeat Hunllef to open the Corrupted Gauntlet.",
+        "locationHint": "Prifddinas; Gauntlet portal in the north-west",
+        "tips": ["Enter without gear or supplies; everything is collected inside."],
+        "worldPoint": {"x": 3228, "y": 6116, "plane": 0},
+        "objectIds": [36081]
       }
     ]
   },
   {
     "id": "unlock_bowfa",
     "title": "Make a Bow of faerdhinen",
+    "summary": "The bow provides a versatile ranged weapon for bosses and raids.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Bow_of_faerdhinen",
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 3200,
@@ -300,13 +365,24 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Farm Corrupted Gauntlet for an enhanced seed. Drop time varies. Craft at a singing bowl with 82 Crafting and Smithing, or pay an elf extra shards."
+        "description": "Farm Corrupted Gauntlet for an enhanced seed. Drop time varies. Craft at a singing bowl with 82 Crafting and Smithing, or pay an elf extra shards.",
+        "locationHint": "Prifddinas; Gauntlet portal in the north-west",
+        "tips": ["Leave your gear banked and save crystal shards for crafting the bow."],
+        "worldPoint": {"x": 3228, "y": 6116, "plane": 0},
+        "objectIds": [36081]
       }
     ]
   },
   {
     "id": "gather_zulrah_blowpipe",
     "title": "Get Zulrah's tanzanite fang",
+    "summary": "The fang becomes a blowpipe, a rapid ranged weapon useful across PvM.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Tanzanite_fang",
+    "recommendedItems": [
+      {"itemId": 5952, "quantity": 2, "label": "Antidote++ (4)"},
+      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"},
+      {"itemId": 385, "quantity": 10, "label": "Shark"}
+    ],
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 360,
@@ -325,13 +401,24 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "For first access, speak to Priestess Zul-Gwenwynig in Zul-Andra. Farm a tanzanite fang and use a chisel at 53 Fletching to make the blowpipe."
+        "description": "For first access, speak to Priestess Zul-Gwenwynig in Zul-Andra. Farm a tanzanite fang and use a chisel at 53 Fletching to make the blowpipe.",
+        "locationHint": "Fairy ring BJS with 76 Agility or charter to Port Tyras",
+        "tips": ["Speak to the priestess before your first boat trip to Zulrah.", "Keep a chisel ready for crafting the fang into a blowpipe."],
+        "worldPoint": {"x": 2212, "y": 3057, "plane": 0},
+        "npcIds": [1617, 2033]
       }
     ]
   },
   {
     "id": "gather_zulrah_magic_fang",
     "title": "Get Zulrah's magic fang",
+    "summary": "The magic fang upgrades a powered trident for stronger magic damage.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Magic_fang",
+    "recommendedItems": [
+      {"itemId": 5952, "quantity": 2, "label": "Antidote++ (4)"},
+      {"itemId": 2434, "quantity": 2, "label": "Prayer potion (4)"},
+      {"itemId": 385, "quantity": 10, "label": "Shark"}
+    ],
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 360,
@@ -366,13 +453,19 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "For first access, speak to Priestess Zul-Gwenwynig in Zul-Andra. Farm a magic fang and attach it to a trident of the seas at 59 Crafting."
+        "description": "For first access, speak to Priestess Zul-Gwenwynig in Zul-Andra. Farm a magic fang and attach it to a trident of the seas at 59 Crafting.",
+        "locationHint": "Fairy ring BJS with 76 Agility or charter to Port Tyras",
+        "tips": ["Keep an uncharged or charged trident for the magic fang upgrade."],
+        "worldPoint": {"x": 2212, "y": 3057, "plane": 0},
+        "npcIds": [1617, 2033]
       }
     ]
   },
   {
     "id": "slayer_85",
     "title": "Reach 85 Slayer for abyssal demons",
+    "summary": "Level 85 unlocks abyssal demons and the chance to obtain an abyssal whip.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Slayer_training",
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 2200,
@@ -382,6 +475,10 @@
       {
         "type": "SKILL_UNTIL",
         "description": "Build a task list around useful drops and train to 85 Slayer.",
+        "locationHint": "Slayer master; Gnome Stronghold is one option",
+        "tips": ["Prioritise assignments that build experience and useful supply drops."],
+        "worldPoint": {"x": 2432, "y": 3425, "plane": 0},
+        "npcIds": [6797, 6798],
         "skill": "SLAYER",
         "targetLevel": 85
       }
@@ -391,6 +488,8 @@
   {
     "id": "gather_abyssal_whip",
     "title": "Get an abyssal whip",
+    "summary": "The abyssal whip is a durable melee upgrade for Slayer and bossing.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Abyssal_whip",
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 240,
@@ -410,13 +509,19 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Fight abyssal demons for the whip, or use the Abyssal Sire if you have a suitable task. Use Mark complete if you used up your last whip in a tentacle."
+        "description": "Fight abyssal demons for the whip, or use the Abyssal Sire if you have a suitable task. Use Mark complete if you used up your last whip in a tentacle.",
+        "locationHint": "Canifis; upper floor of the Slayer Tower",
+        "tips": ["Bring combat supplies and choose a location suited to your assignment."],
+        "worldPoint": {"x": 3417, "y": 3571, "plane": 2},
+        "npcIds": [415]
       }
     ]
   },
   {
     "id": "slayer_87",
     "title": "Reach 87 Slayer for cave kraken",
+    "summary": "Level 87 opens cave kraken tasks for obtaining your first powered staff.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Slayer_training",
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 600,
@@ -427,6 +532,10 @@
       {
         "type": "SKILL_UNTIL",
         "description": "Train to 87 Slayer, then ask an eligible master for cave kraken.",
+        "locationHint": "Tree Gnome Stronghold; eligible Slayer master by the cave",
+        "tips": ["Keep useful tasks unblocked as you approach the cave kraken unlock."],
+        "worldPoint": {"x": 2432, "y": 3425, "plane": 0},
+        "npcIds": [6797, 6798],
         "skill": "SLAYER",
         "targetLevel": 87
       }
@@ -435,6 +544,8 @@
   {
     "id": "gather_trident",
     "title": "Get a trident of the seas",
+    "summary": "The trident adds a self-powered magic weapon for repeatable boss trips.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Trident_of_the_seas",
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 120,
@@ -492,13 +603,19 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Kill ordinary cave kraken on assignment for an uncharged trident, or fight the Kraken boss for a charged one."
+        "description": "Kill ordinary cave kraken on assignment for an uncharged trident, or fight the Kraken boss for a charged one.",
+        "locationHint": "Fairy ring AKQ; Kraken Cove north-east of the ring",
+        "tips": ["Confirm the cave kraken assignment before making the journey."],
+        "worldPoint": {"x": 2278, "y": 3611, "plane": 0},
+        "objectIds": [30177]
       }
     ]
   },
   {
     "id": "slayer_93",
     "title": "Reach 93 Slayer for smoke devils",
+    "summary": "Level 93 enables smoke devil assignments and the occult necklace grind.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Slayer_training",
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 1800,
@@ -509,6 +626,10 @@
       {
         "type": "SKILL_UNTIL",
         "description": "Build up to 93 Slayer for smoke devil assignments.",
+        "locationHint": "Slayer master; Gnome Stronghold is one option",
+        "tips": ["Make the most of assignments that also supply herbs and combat gear."],
+        "worldPoint": {"x": 2432, "y": 3425, "plane": 0},
+        "npcIds": [6797, 6798],
         "skill": "SLAYER",
         "targetLevel": 93
       }
@@ -517,6 +638,8 @@
   {
     "id": "gather_occult_necklace",
     "title": "Get an occult necklace",
+    "summary": "An occult necklace improves magic damage for encounters across the game.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Occult_necklace",
     "category": "GATHER",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 150,
@@ -532,13 +655,24 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Kill smoke devils or the Thermonuclear Smoke Devil on task for an occult necklace."
+        "description": "Kill smoke devils or the Thermonuclear Smoke Devil on task for an occult necklace.",
+        "locationHint": "Castle Wars teleport; cave south-west of the arena",
+        "tips": ["Bring a face mask or Slayer helmet and confirm a smoke devil task."],
+        "worldPoint": {"x": 2412, "y": 3061, "plane": 0},
+        "objectIds": [30176]
       }
     ]
   },
   {
     "id": "slayer_95_hydra",
     "title": "Reach 95 Slayer for Alchemical Hydra",
+    "summary": "Level 95 opens Hydra assignments for powerful late-game upgrades.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Alchemical_Hydra",
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
+      {"itemId": 385, "quantity": 12, "label": "Shark"},
+      {"itemId": 23037, "quantity": 1, "label": "Boots of stone"}
+    ],
     "category": "SKILL",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 1000,
@@ -549,6 +683,10 @@
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 95 Slayer and use Konar for a Hydra assignment at Mount Karuulm.",
+        "locationHint": "Fairy ring CIR; Konar atop Mount Karuulm",
+        "tips": ["Obtain the Hydra assignment from Konar before visiting the dungeon."],
+        "worldPoint": {"x": 1309, "y": 3785, "plane": 0},
+        "npcIds": [8623],
         "skill": "SLAYER",
         "targetLevel": 95
       }
@@ -557,6 +695,8 @@
   {
     "id": "quest_dragon_slayer_ii",
     "title": "Unlock Vorkath and the Myths' Guild",
+    "summary": "The quest unlocks Vorkath, the Myths' Guild and Ava's assembler upgrade.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Dragon_Slayer_II",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 210,
@@ -593,16 +733,28 @@
       {
         "type": "NOTE",
         "description": "Finish Otto's bow firemaking lesson, then ask him about pyre ships to unlock the Ancient Cavern.",
+        "locationHint": "Barbarian Outpost teleport; Otto's hut by Baxtorian Falls",
+        "tips": ["Bring a bow and logs for Otto's firemaking lesson."],
+        "worldPoint": {"x": 2500, "y": 3488, "plane": 0},
+        "npcIds": [2914],
         "completion": {"type": "VARBIT", "varbitId": 3764, "minValue": 1}
       },
       {
         "type": "DO_QUEST",
         "description": "A Tail of Two Cats. Locate Bob and investigate his past with a catspeak amulet.",
+        "locationHint": "Games necklace to Burthorpe; Unferth's house north-east",
+        "tips": ["Bring a cat and catspeak amulet to begin Bob's investigation."],
+        "worldPoint": {"x": 2919, "y": 3559, "plane": 0},
+        "npcIds": [4237],
         "quest": "A_TAIL_OF_TWO_CATS"
       },
       {
         "type": "DO_QUEST",
         "description": "Dragon Slayer II. Build the dragon key and finish the journey to Lithkren.",
+        "locationHint": "Spirit tree to Feldip Hills; outside the Myths' Guild",
+        "tips": ["Keep a pickaxe and travel supplies ready for the first investigation."],
+        "worldPoint": {"x": 2458, "y": 2869, "plane": 0},
+        "npcIds": [7950],
         "quest": "DRAGON_SLAYER_II"
       }
     ]
@@ -610,6 +762,13 @@
   {
     "id": "unlock_avas_assembler",
     "title": "Upgrade Ava's device to an assembler",
+    "summary": "The assembler improves ranged strength and ammunition recovery.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Ava%27s_assembler",
+    "recommendedItems": [
+      {"itemId": 888, "quantity": 75, "label": "Mithril arrows"},
+      {"itemId": 21907, "quantity": 1, "label": "Vorkath's head"},
+      {"itemId": 10499, "quantity": 1, "label": "Ava's accumulator"}
+    ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 150,
@@ -652,13 +811,19 @@
     "steps": [
       {
         "type": "NOTE",
-        "description": "Get Vorkath's head and bring it with 75 mithril arrows and an accumulator or 4,999 coins to Ava."
+        "description": "Get Vorkath's head and bring it with 75 mithril arrows and an accumulator or 4,999 coins to Ava.",
+        "locationHint": "Rellekka; sail to Ungael for Vorkath, then visit Ava",
+        "tips": ["After obtaining the head, take the arrows and accumulator to Ava."],
+        "worldPoint": {"x": 3093, "y": 3357, "plane": 0},
+        "npcIds": [4407]
       }
     ]
   },
   {
     "id": "quest_a_kingdom_divided",
     "title": "Unlock Arceuus combat spells and thralls",
+    "summary": "This quest completes the Kourend storyline and expands the Arceuus spellbook.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/A_Kingdom_Divided",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 165,
@@ -691,21 +856,37 @@
       {
         "type": "DO_QUEST",
         "description": "The Ascent of Arceuus. Investigate the disruptions in Arceuus.",
+        "locationHint": "Arceuus; Mori in the south-west of the district",
+        "tips": ["Speak to Mori first and bring food for the later investigation."],
+        "worldPoint": {"x": 1698, "y": 3742, "plane": 0},
+        "npcIds": [8501],
         "quest": "THE_ASCENT_OF_ARCEUUS"
       },
       {
         "type": "DO_QUEST",
         "description": "The Forsaken Tower. Recover the Wintertodt's power source for Lovakengj.",
+        "locationHint": "Lovakengj minecart; Lady Vulcana in the south",
+        "tips": ["Bring teleport options for the tower and Wintertodt camp visits."],
+        "worldPoint": {"x": 1483, "y": 3747, "plane": 0},
+        "npcIds": [11035],
         "quest": "THE_FORSAKEN_TOWER"
       },
       {
         "type": "DO_QUEST",
         "description": "Tale of the Righteous. Follow Phileas around the Shayzien encampment.",
+        "locationHint": "Shayzien; house west of the Cloak and Stagger tavern",
+        "tips": ["Keep space for quest items before following Phileas's investigation."],
+        "worldPoint": {"x": 1542, "y": 3570, "plane": 0},
+        "npcIds": [7999],
         "quest": "TALE_OF_THE_RIGHTEOUS"
       },
       {
         "type": "DO_QUEST",
         "description": "A Kingdom Divided. Investigate the council and finish the Kourend storyline.",
+        "locationHint": "Xeric's Heart teleport; east of Kourend Castle",
+        "tips": ["Talk to Martin Holt to open the investigation of the council."],
+        "worldPoint": {"x": 1664, "y": 3670, "plane": 0},
+        "npcIds": [10890],
         "quest": "A_KINGDOM_DIVIDED"
       }
     ]
@@ -713,6 +894,8 @@
   {
     "id": "quest_beneath_cursed_sands",
     "title": "Open the Tombs of Amascut",
+    "summary": "Completing the desert storyline unlocks entry to the Tombs of Amascut.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Beneath_Cursed_Sands",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 115,
@@ -738,16 +921,28 @@
       {
         "type": "DO_QUEST",
         "description": "Prince Ali Rescue. Help free Prince Ali from his captors near the Al Kharid gate.",
+        "locationHint": "Amulet of glory to Al Kharid; inside the palace",
+        "tips": ["Speak with Hassan and collect the rescue supplies before travelling."],
+        "worldPoint": {"x": 3298, "y": 3163, "plane": 0},
+        "npcIds": [4285],
         "quest": "PRINCE_ALI_RESCUE"
       },
       {
         "type": "DO_QUEST",
         "description": "Contact!. Help the high priest of Sophanem and navigate the tunnels under the city.",
+        "locationHint": "Sophanem; High Priest in the south-west part of town",
+        "tips": ["Pack a light source and food for the dungeon beneath Sophanem."],
+        "worldPoint": {"x": 3281, "y": 2772, "plane": 0},
+        "npcIds": [4206],
         "quest": "CONTACT"
       },
       {
         "type": "DO_QUEST",
         "description": "Beneath Cursed Sands. Work with Maisa to regain access to the necropolis and open the raid.",
+        "locationHint": "Sophanem; Jamila's market stall near the eastern gate",
+        "tips": ["Begin with Jamila, then keep travel water for the desert journey."],
+        "worldPoint": {"x": 3311, "y": 2779, "plane": 0},
+        "npcIds": [3892],
         "quest": "BENEATH_CURSED_SANDS"
       }
     ]
@@ -755,6 +950,8 @@
   {
     "id": "quest_into_the_tombs",
     "title": "Finish the Tombs of Amascut introduction",
+    "summary": "A first raid clear teaches the layout and unlocks the miniquest reward.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Into_the_Tombs",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 100,
@@ -765,6 +962,11 @@
       {
         "type": "DO_QUEST",
         "description": "Into the Tombs. Clear the raid on Entry Mode or above and finish the follow-up conversations.",
+        "locationHint": "Necropolis; enter Jaltevas Pyramid and speak to Maisa",
+        "tips": ["Start with Entry Mode and remember to finish the follow-up dialogue."],
+        "worldPoint": {"x": 3351, "y": 2720, "plane": 0},
+        "npcIds": [11807, 11836],
+        "objectIds": [44010],
         "quest": "INTO_THE_TOMBS"
       }
     ]
@@ -772,6 +974,8 @@
   {
     "id": "quest_secrets_of_the_north",
     "title": "Unlock the Phantom Muspah",
+    "summary": "The investigation unlocks the Phantom Muspah and prepares you for DT2.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Secrets_of_the_North",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 160,
@@ -820,26 +1024,46 @@
       {
         "type": "DO_QUEST",
         "description": "Hazeel Cult. Investigate the cult under East Ardougne.",
+        "locationHint": "Ardougne teleport; Carnillean Mansion north of the Clock Tower",
+        "tips": ["Speak to Ceril and choose the desired outcome during the quest."],
+        "worldPoint": {"x": 2569, "y": 3275, "plane": 0},
+        "npcIds": [12085],
         "quest": "HAZEEL_CULT"
       },
       {
         "type": "DO_QUEST",
         "description": "Curse of the Empty Lord. Trace the ghostly robes through the desert and Wilderness.",
+        "locationHint": "Glarial's Tomb; south-east of Baxtorian Falls",
+        "tips": ["Wear the ring of visibility and bring a way to speak to ghosts."],
+        "worldPoint": {"x": 2556, "y": 3445, "plane": 0},
+        "npcIds": [3452],
         "quest": "CURSE_OF_THE_EMPTY_LORD"
       },
       {
         "type": "DO_QUEST",
         "description": "Devious Minds. Help the monk near the Paterdomus crossing.",
+        "locationHint": "Salve Graveyard teleport; monk at Paterdomus",
+        "tips": ["Bring the required mithril two-handed sword and large pouch."],
+        "worldPoint": {"x": 3406, "y": 3494, "plane": 0},
+        "npcIds": [4563],
         "quest": "DEVIOUS_MINDS"
       },
       {
         "type": "DO_QUEST",
         "description": "The General's Shadow. Use the ghostly equipment to investigate General Khazard.",
+        "locationHint": "Rellekka; woods south-east of the village",
+        "tips": ["Equip ghostly robes and bring the ring of visibility to find Khazard."],
+        "worldPoint": {"x": 2718, "y": 3628, "plane": 0},
+        "npcIds": [3510],
         "quest": "THE_GENERALS_SHADOW"
       },
       {
         "type": "DO_QUEST",
         "description": "Secrets of the North. Follow the clues to Weiss and investigate Ghorrock Dungeon.",
+        "locationHint": "Battlefield spirit tree; guard outside Carnillean Mansion",
+        "tips": ["Start with the guard and keep space for evidence from the investigation."],
+        "worldPoint": {"x": 2570, "y": 3276, "plane": 0},
+        "npcIds": [12087],
         "quest": "SECRETS_OF_THE_NORTH"
       }
     ]
@@ -847,6 +1071,8 @@
   {
     "id": "quest_desert_treasure_ii",
     "title": "Finish the Fallen Empire story",
+    "summary": "The quest unlocks four repeatable bosses and their unique equipment drops.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Desert_Treasure_II_-_The_Fallen_Empire",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 360,
@@ -882,21 +1108,37 @@
       {
         "type": "DO_QUEST",
         "description": "Enakhra's Lament. Explore the temple under the quarry and resolve the curse.",
+        "locationHint": "Desert Quarry; Lazim north-east of the mine",
+        "tips": ["Bring a chisel, pickaxe and desert travel supplies to speak to Lazim."],
+        "worldPoint": {"x": 3190, "y": 2925, "plane": 0},
+        "npcIds": [3580],
         "quest": "ENAKHRAS_LAMENT"
       },
       {
         "type": "DO_QUEST",
         "description": "The Garden of Death. Decipher the tablets found around the abandoned gardens.",
+        "locationHint": "Kebos Lowlands; campsite east of the southern chasm",
+        "tips": ["Search the tent for the journal and keep room for translation notes."],
+        "worldPoint": {"x": 1314, "y": 3470, "plane": 0},
+        "objectIds": [46324],
         "quest": "THE_GARDEN_OF_DEATH"
       },
       {
         "type": "DO_QUEST",
         "description": "His Faithful Servants. Speak to the strange old man and open the Barrows chest after defeating all six brothers.",
+        "locationHint": "Barrows teleport; Strange Old Man among the burial mounds",
+        "tips": ["Complete the chest run after defeating all six brothers for the miniquest."],
+        "worldPoint": {"x": 3564, "y": 3294, "plane": 0},
+        "npcIds": [1671],
         "quest": "HIS_FAITHFUL_SERVANTS"
       },
       {
         "type": "DO_QUEST",
         "description": "Desert Treasure II - The Fallen Empire. Prepare supplies for the four encounters and investigate the ancient vault.",
+        "locationHint": "Nardah teleport; Ancient Vault north-east of town",
+        "tips": ["Switch to Ancient Magicks before attempting to enter the vault."],
+        "worldPoint": {"x": 3511, "y": 2971, "plane": 0},
+        "objectIds": [46743],
         "quest": "DESERT_TREASURE_II__THE_FALLEN_EMPIRE"
       }
     ]
@@ -904,6 +1146,8 @@
   {
     "id": "quest_while_guthix_sleeps",
     "title": "Open the Ancient Guthixian Temple",
+    "summary": "The quest opens tormented demons and their powerful weapon upgrades.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/While_Guthix_Sleeps",
     "category": "QUEST",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 200,
@@ -966,6 +1210,8 @@
       {
         "type": "NOTE",
         "description": "Finish The Hand in the Sand and Tears of Guthix before starting While Guthix Sleeps.",
+        "locationHint": "Yanille for The Hand in the Sand; Lumbridge Swamp for Tears of Guthix",
+        "tips": ["Check both prerequisite quests in your quest list before starting."],
         "completion": {
           "type": "ALL_OF",
           "conditions": [
@@ -977,6 +1223,10 @@
       {
         "type": "DO_QUEST",
         "description": "While Guthix Sleeps. Follow the hunt for Lucien and finish the expedition beneath the temple.",
+        "locationHint": "Taverley teleport; Ivy Sophista south of the witch's house",
+        "tips": ["Speak to Ivy first and keep equipment ready for later encounters."],
+        "worldPoint": {"x": 2907, "y": 3450, "plane": 0},
+        "npcIds": [13510],
         "quest": "WHILE_GUTHIX_SLEEPS"
       }
     ]
@@ -984,6 +1234,8 @@
   {
     "id": "quest_a_night_at_the_theatre",
     "title": "Complete the Theatre of Blood story",
+    "summary": "The quest introduces the Theatre of Blood and counts toward the quest cape.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/A_Night_at_the_Theatre",
     "category": "QUEST",
     "tags": ["ACTIVE"],
     "estimatedMinutes": 100,
@@ -994,6 +1246,10 @@
       {
         "type": "DO_QUEST",
         "description": "A Night at the Theatre. Speak to the Mysterious Stranger and complete the Theatre's Entry Mode and quest wrap-up.",
+        "locationHint": "Drakan's medallion; Ver Sinhaza by the Theatre entrance",
+        "tips": ["Speak to the Mysterious Stranger before entering the Theatre."],
+        "worldPoint": {"x": 3673, "y": 3223, "plane": 0},
+        "npcIds": [10875],
         "quest": "A_NIGHT_AT_THE_THEATRE"
       }
     ]
@@ -1001,6 +1257,11 @@
   {
     "id": "unlock_quest_cape",
     "title": "Claim the quest point cape",
+    "summary": "Finishing the quest catalogue grants a cape and a convenient guild teleport.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Quest_point_cape",
+    "recommendedItems": [
+      {"itemId": 995, "quantity": 99000, "label": "Coins"}
+    ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 1200,
@@ -1020,11 +1281,17 @@
       {
         "type": "NOTE",
         "description": "Finish any remaining quests in the in-game quest list.",
+        "locationHint": "Quest list; use each unfinished quest's own start point",
+        "tips": ["Review unfinished quests and clear their remaining skill requirements."],
         "completion": {"type": "ALL_QUESTS"}
       },
       {
         "type": "NOTE",
         "description": "Buy the quest point cape from the Wise Old Man in Draynor.",
+        "locationHint": "Amulet of glory to Draynor; house north of the bank",
+        "tips": ["Bring 99,000 coins when you visit the Wise Old Man."],
+        "worldPoint": {"x": 3089, "y": 3256, "plane": 0},
+        "npcIds": [2108],
         "completion": {
           "type": "ANY_OF",
           "conditions": [
@@ -1038,6 +1305,14 @@
   {
     "id": "diary_lumbridge_elite",
     "title": "Claim the Lumbridge elite diary reward",
+    "summary": "Elite completion frees up the inventory slot normally used by a fairy staff.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Lumbridge_%26_Draynor_Diary",
+    "recommendedItems": [
+      {"itemId": 5509, "quantity": 1, "label": "Small essence pouch"},
+      {"itemId": 5510, "quantity": 1, "label": "Medium essence pouch"},
+      {"itemId": 5512, "quantity": 1, "label": "Large essence pouch"},
+      {"itemId": 7936, "quantity": 28, "label": "Pure essence"}
+    ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 170,
@@ -1270,11 +1545,17 @@
       {
         "type": "NOTE",
         "description": "Use the quest cape emote at the Wise Old Man. Craft 140 water runes at 76 Runecraft, 57 with three Raiments or two and a magic-log Abyssal lantern, or 38 with all four and a lucky roll.",
+        "locationHint": "Amulet of glory to Draynor; Wise Old Man north of the bank",
+        "tips": ["Wear the quest cape for its emote and check your rune multiplier."],
+        "worldPoint": {"x": 3089, "y": 3256, "plane": 0},
+        "npcIds": [2108],
         "completion": {"type": "VARBIT", "varbitId": 4498, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Mikasi to collect the elite reward.",
+        "locationHint": "Lumbridge Castle teleport; Mikasi east of the castle",
+        "tips": ["Finish every earlier tier before asking Mikasi for the elite ring."],
         "npcIds": [16804],
         "worldPoint": {"x": 3233, "y": 3214, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4538, "minValue": 1}
@@ -1284,6 +1565,12 @@
   {
     "id": "diary_fremennik_elite",
     "title": "Claim the Fremennik elite diary reward",
+    "summary": "The elite diary notes Dagannoth Kings bones, making longer trips practical.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Fremennik_Diary",
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 6, "label": "Prayer potion (4)"},
+      {"itemId": 385, "quantity": 12, "label": "Shark"}
+    ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 195,
@@ -1331,11 +1618,16 @@
       {
         "type": "NOTE",
         "description": "Finish Fremennik diary tiers through Elite and claim the noted Dagannoth Kings bones perk.",
+        "locationHint": "Waterbirth Island; Dagannoth Kings lair and other diary locations",
+        "tips": ["Plan the kings trip and check off every remaining elite diary task."],
+        "worldPoint": {"x": 2634, "y": 9667, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4494, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Thorodin to collect the elite reward.",
+        "locationHint": "Rellekka; Thorodin near the market",
+        "tips": ["Check the elite checklist and collect the reward from Thorodin."],
         "npcIds": [5526],
         "worldPoint": {"x": 2659, "y": 3627, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 4534, "minValue": 1}
@@ -1345,6 +1637,13 @@
   {
     "id": "diary_kourend_elite",
     "title": "Claim the Kourend elite diary reward",
+    "summary": "The elite blessing improves Mount Karuulm access and Kourend travel.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Kourend_%26_Kebos_Diary",
+    "recommendedItems": [
+      {"itemId": 23037, "quantity": 1, "label": "Boots of stone"},
+      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
+      {"itemId": 385, "quantity": 10, "label": "Shark"}
+    ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 180,
@@ -1393,11 +1692,17 @@
       {
         "type": "NOTE",
         "description": "Finish Kourend & Kebos Medium through Elite, including a Hydra kill and the high-level skilling tasks.",
+        "locationHint": "Fairy ring CIR; Konar atop Mount Karuulm for a Hydra task",
+        "tips": ["Finish the lower tiers and reserve a Hydra task for the elite checklist."],
+        "worldPoint": {"x": 1309, "y": 3785, "plane": 0},
+        "npcIds": [8623],
         "completion": {"type": "VARBIT", "varbitId": 7928, "minValue": 1}
       },
       {
         "type": "TALK_TO_NPC",
         "description": "Speak to Elise to collect the elite reward.",
+        "locationHint": "Xeric's Heart; Elise east of Kourend Castle",
+        "tips": ["Claim the elite blessing once every listed objective is checked."],
         "npcIds": [8538],
         "worldPoint": {"x": 1648, "y": 3665, "plane": 0},
         "completion": {"type": "VARBIT", "varbitId": 7932, "minValue": 1}
@@ -1407,6 +1712,13 @@
   {
     "id": "prepare_endgame_raids",
     "title": "Build an endgame raid kit",
+    "summary": "A flexible three-style kit and raid potion skills open endgame team PvM.",
+    "wikiUrl": "https://oldschool.runescape.wiki/w/Chambers_of_Xeric",
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 4, "label": "Prayer potion (4)"},
+      {"itemId": 3024, "quantity": 4, "label": "Super restore (4)"},
+      {"itemId": 385, "quantity": 12, "label": "Shark"}
+    ],
     "category": "UNLOCK",
     "tags": ["ACTIVE", "MILESTONE"],
     "estimatedMinutes": 300,
@@ -1501,18 +1813,25 @@
       {
         "type": "SKILL_UNTIL",
         "description": "Reach the higher raid potion tier for Chambers of Xeric.",
+        "locationHint": "Bank with stored herbs; Farming Guild is a convenient option",
+        "tips": ["Use your saved herbs and secondaries to reach the raid potion tier."],
         "skill": "HERBLORE",
         "targetLevel": 78
       },
       {
         "type": "SKILL_UNTIL",
         "description": "Reach 77 Prayer so Rigour and Augury are usable once unlocked.",
+        "locationHint": "Player-owned house altar or another preferred Prayer training method",
+        "tips": ["Save bones for efficient training and keep track of remaining experience."],
         "skill": "PRAYER",
         "targetLevel": 77
       },
       {
         "type": "NOTE",
         "description": "Set up melee, ranged and magic switches and take them into raids. Bring a Bow of faerdhinen or twisted bow, plus a powered staff.",
+        "locationHint": "Xeric's Honour; Chambers of Xeric lobby on Mount Quidamortem",
+        "tips": ["Check ammunition, charges and the equipment for all three styles."],
+        "worldPoint": {"x": 1245, "y": 3557, "plane": 0},
         "completion": {
           "type": "ALL_OF",
           "conditions": [

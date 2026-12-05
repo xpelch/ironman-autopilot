@@ -237,6 +237,9 @@ public final class GuideRepositoryTest {
     void loadFromClasspath_bundledTask_hasActionableStepsAndValidIds(String taskId) {
         TaskDefinition task = BUNDLED.getTask(taskId);
         assertFalse(task.getTitle().isBlank(), taskId + " title");
+        assertTrue(task.getSummary().filter(summary -> !summary.isBlank()).isPresent(), taskId + " summary");
+        assertTrue(task.getWikiUrl().filter(url -> url.startsWith("https://oldschool.runescape.wiki/w/")).isPresent(),
+            taskId + " wikiUrl");
         assertFalse(task.getSteps().isEmpty(), taskId + " steps");
         assertTrue(task.getRecommendedItems().stream().allMatch(item -> item.getItemId() >= 0),
             taskId + " recommendedItems.itemId");
@@ -256,6 +259,13 @@ public final class GuideRepositoryTest {
     void loadFromClasspath_bundledStep_hasDescriptionAndValidIds(String taskId, int index, StepDefinition step) {
         String context = taskId + " step " + index + " ";
         assertFalse(step.getDescription().isBlank(), context + "description");
+        assertTrue(step.getLocationHint().filter(hint -> !hint.isBlank()).isPresent(), context + "locationHint");
+        assertFalse(step.getTips().isEmpty(), context + "tips");
+        assertTrue(step.getTips().size() <= 2, context + "tips max 2");
+        assertTrue(step.getTips().stream().noneMatch(String::isBlank), context + "blank tip");
+        if (step.getType() == StepType.DO_QUEST) {
+            assertTrue(step.getWorldPoint().isPresent(), context + "quest start worldPoint");
+        }
         assertTrue(step.getNpcIds().stream().allMatch(npcId -> npcId >= 0), context + "npcIds");
         assertTrue(step.getObjectIds().stream().allMatch(objectId -> objectId >= 0), context + "objectIds");
         assertTrue(step.getItems().stream().allMatch(item -> item.getItemId() >= 0), context + "items.itemId");
