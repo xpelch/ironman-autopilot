@@ -25,28 +25,35 @@ final class MinimapArrowGeometryTest {
         "3210, 3200, 0,     0.0",
         "3200, 3190, 0,     1.5707963267948966",
         "3190, 3200, 0,     3.141592653589793",
-        "3200, 3210, 512,   0.0",
-        "3190, 3200, 512,  -1.5707963267948966",
-        "3200, 3190, 1024, -1.5707963267948966",
-        "3210, 3200, 1536, -1.5707963267948966"
+        "3200, 3210, 2048, -0.7853981633974483",
+        "3200, 3210, 4096,  0.0",
+        "3190, 3200, 4096, -1.5707963267948966",
+        "3200, 3210, 6144,  0.7853981633974483",
+        "3190, 3200, 6144, -0.7853981633974483",
+        "3200, 3190, 8192, -1.5707963267948966",
+        "3190, 3200, 8192,  0.0",
+        "3200, 3210, 10240, 2.356194490192345",
+        "3210, 3200, 12288, -1.5707963267948966",
+        "3190, 3200, 12288,  1.5707963267948966",
+        "3200, 3210, 14336, -2.356194490192345"
     })
     void computeBearingRadians_cardinalTargetsAndCameraYaws_matchesMinimapScreenAxes(
-            int targetX, int targetY, int cameraYaw, double expectedAngle) {
+            int targetX, int targetY, int cameraYawTarget, double expectedAngle) {
         WorldPoint target = new WorldPoint(targetX, targetY, 0);
 
-        Optional<Double> bearing = MinimapArrowGeometry.computeBearingRadians(ORIGIN, target, cameraYaw);
+        Optional<Double> bearing = MinimapArrowGeometry.computeBearingRadians(ORIGIN, target, cameraYawTarget);
 
         assertTrue(bearing.isPresent());
         assertEquals(expectedAngle, bearing.orElseThrow(), ANGLE_TOLERANCE);
     }
 
     @Test
-    void computeBearingRadians_negativeOrOverflowYaw_normalizesModulo2048() {
+    void computeBearingRadians_negativeOrOverflowYaw_normalizesModulo16384() {
         WorldPoint targetNorth = new WorldPoint(3200, 3220, 0);
 
-        double baseBearing = MinimapArrowGeometry.computeBearingRadians(ORIGIN, targetNorth, 512).orElseThrow();
-        double wrappedPositive = MinimapArrowGeometry.computeBearingRadians(ORIGIN, targetNorth, 512 + 2048).orElseThrow();
-        double wrappedNegative = MinimapArrowGeometry.computeBearingRadians(ORIGIN, targetNorth, 512 - 2048).orElseThrow();
+        double baseBearing = MinimapArrowGeometry.computeBearingRadians(ORIGIN, targetNorth, 4096).orElseThrow();
+        double wrappedPositive = MinimapArrowGeometry.computeBearingRadians(ORIGIN, targetNorth, 4096 + 16384).orElseThrow();
+        double wrappedNegative = MinimapArrowGeometry.computeBearingRadians(ORIGIN, targetNorth, 4096 - 16384).orElseThrow();
 
         assertEquals(baseBearing, wrappedPositive, ANGLE_TOLERANCE);
         assertEquals(baseBearing, wrappedNegative, ANGLE_TOLERANCE);

@@ -265,7 +265,7 @@ public final class MinimapGuidanceOverlay extends Overlay {
             return;
         }
 
-        MinimapArrowGeometry.computeBearingRadians(playerPoint, targetPoint, client.getCameraYaw())
+        MinimapArrowGeometry.computeBearingRadians(playerPoint, targetPoint, client.getCameraYawTarget())
             .ifPresent(angle -> {
                 Line2D.Double shaft = MinimapArrowGeometry.createRimArrowShaft(minimapBounds, angle);
                 BufferedImage cacheArrow = resolveHintArrowSprite();
@@ -296,7 +296,7 @@ public final class MinimapGuidanceOverlay extends Overlay {
         double centerY = (shaft.y1 + shaft.y2) / 2.0;
         AffineTransform previousTransform = graphics.getTransform();
         try {
-            // OSRS HEADICONS_HINT (archive 441, file 0) points downward (+pi/2); rotate to match screen bearing.
+            // The hint sprite points down (+pi/2); subtract that angle to align its tip with the bearing.
             graphics.translate(centerX, centerY);
             graphics.rotate(screenAngleRadians - Math.PI / 2.0);
             graphics.drawImage(

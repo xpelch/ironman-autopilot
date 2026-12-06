@@ -9,7 +9,7 @@ import net.runelite.api.Point;
 import net.runelite.api.coords.WorldPoint;
 
 public final class MinimapArrowGeometry {
-    private static final int CAMERA_YAW_MODULUS = 2048;
+    private static final int CAMERA_YAW_MODULUS = 16384;
     private static final double FULL_CIRCLE_RADIANS = Math.PI * 2.0;
     private static final double RIM_INSET_PIXELS = 5.0;
     private static final double MIN_RIM_RADIUS_PIXELS = 4.0;
@@ -24,7 +24,7 @@ public final class MinimapArrowGeometry {
     public static Optional<Double> computeBearingRadians(
             WorldPoint playerLocation,
             WorldPoint targetLocation,
-            int cameraYaw) {
+            int cameraYawTarget) {
         if (playerLocation == null || targetLocation == null) {
             return Optional.empty();
         }
@@ -35,8 +35,8 @@ public final class MinimapArrowGeometry {
             return Optional.empty();
         }
 
-        // Matches Perspective.localToMinimap: yaw 0 faces North (screen -Y) and East is +X.
-        double yawRadians = Math.floorMod(cameraYaw, CAMERA_YAW_MODULUS)
+        // Perspective.localToMinimap uses the 14-bit camera yaw target, with North up at zero.
+        double yawRadians = Math.floorMod(cameraYawTarget, CAMERA_YAW_MODULUS)
             * FULL_CIRCLE_RADIANS
             / CAMERA_YAW_MODULUS;
         double cosYaw = Math.cos(yawRadians);

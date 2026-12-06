@@ -34,6 +34,7 @@ import java.awt.RenderingHints;
 import java.awt.Stroke;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Proxy;
 import java.time.Clock;
 import java.time.Instant;
@@ -114,6 +115,30 @@ final class MinimapGuidanceOverlayTest {
                 RenderingHints.VALUE_ANTIALIAS_OFF,
                 graphics.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
         }
+    }
+
+    @Test
+    void render_offSceneWestTargetWithDiagonalCameraYawTarget_drawsArrowAtTopRightRim() {
+        WorldLocation westTarget = new WorldLocation(3000, 3200, GROUND_PLANE);
+        SessionHarness harness = new SessionHarness(goToTask(westTarget))
+            .playerLocation(PLAYER_LOCATION);
+        harness.startAndSync();
+        WorldView worldView = fakeWorldView(BASE_X, BASE_Y, GROUND_PLANE);
+        Widget minimapWidget = fakeMinimapWidget(MINIMAP_BOUNDS, false);
+        Client client = fakeClient(worldView, fakePlayer(worldView, PLAYER_POINT), minimapWidget, 6144);
+        MinimapGuidanceOverlay overlay = new MinimapGuidanceOverlay(
+            client, config(true, true), harness.session, new ScenePathfinder());
+        BufferedImage image = new BufferedImage(320, 240, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+
+        try {
+            assertNull(overlay.render(graphics));
+        } finally {
+            graphics.dispose();
+        }
+
+        assertEquals(new Color(0, 217, 255).getRGB(), image.getRGB(240, 70));
+        assertEquals(0, image.getRGB(130, 115));
     }
 
     @Test
@@ -385,6 +410,10 @@ final class MinimapGuidanceOverlayTest {
     }
 
     private static Client fakeClient(WorldView worldView, Player player, Widget minimapWidget) {
+        return fakeClient(worldView, player, minimapWidget, 0);
+    }
+
+    private static Client fakeClient(WorldView worldView, Player player, Widget minimapWidget, int cameraYawTarget) {
         return (Client) Proxy.newProxyInstance(
             Client.class.getClassLoader(),
             new Class<?>[] {Client.class},
@@ -400,8 +429,9 @@ final class MinimapGuidanceOverlayTest {
                     case "isResized":
                         return false;
                     case "getCameraYaw":
-                    case "getCameraYawTarget":
                         return 0;
+                    case "getCameraYawTarget":
+                        return cameraYawTarget;
                     case "getWidget":
                         if (args != null && args.length == 1) {
                             if (args[0] instanceof Integer) {
