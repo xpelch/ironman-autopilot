@@ -261,6 +261,27 @@ public final class StepHudModelTest {
         assertEquals(NOTE.getDescription(), model.getStepText());
     }
 
+    @Test
+    void from_travelPhase_formatsFirstTwoNonBlankInstructions() {
+        AutopilotSnapshot snapshot = engine(task(TASK_ID).steps(List.of(NOTE)).build())
+            .evaluate(AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE).build());
+
+        StepHudModel model = StepHudModel.from(snapshot, EMPTY_STATE, GuidancePhase.TRAVEL,
+            List.of(" ", " Boat ", "Gate", "Portal"));
+
+        assertEquals(Optional.of("Route: Boat -> Gate"), model.getRouteSummaryLine());
+    }
+
+    @Test
+    void from_executePhase_hidesRouteInstructions() {
+        AutopilotSnapshot snapshot = engine(task(TASK_ID).steps(List.of(NOTE)).build())
+            .evaluate(AutopilotRequest.builder(ROUTE_ID, EMPTY_STATE).build());
+
+        StepHudModel model = StepHudModel.from(snapshot, EMPTY_STATE, GuidancePhase.EXECUTE, List.of("Boat"));
+
+        assertTrue(model.getRouteSummaryLine().isEmpty());
+    }
+
     private static StepHudModel model(TaskDefinition task, AccountState accountState) {
         AutopilotEngine engine = engine(task);
         AutopilotSnapshot snapshot =

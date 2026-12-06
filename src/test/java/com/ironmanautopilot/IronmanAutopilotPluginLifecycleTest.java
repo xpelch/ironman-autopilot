@@ -96,6 +96,7 @@ import net.runelite.api.GameState;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.NPC;
+import net.runelite.api.Player;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.GameObject;
 import net.runelite.api.WallObject;
@@ -1538,6 +1539,27 @@ final class IronmanAutopilotPluginLifecycleTest {
         clientThread.drain();
     }
 
+    @Test
+    void shortestPathResult_travelPhase_rendersRouteSummary() {
+        Player player = mock(Player.class);
+        when(player.getWorldLocation()).thenReturn(new WorldPoint(3200, 3200, 0));
+        when(client.mockClient.getLocalPlayer()).thenReturn(player);
+        WorldView world = client.mockClient.getTopLevelWorldView();
+        when(world.getBaseX()).thenReturn(3190);
+        when(world.getBaseY()).thenReturn(3190);
+        startAtCloakClaim();
+        tick();
+        clientThread.drain();
+        StepHudOverlay hud = (StepHudOverlay) registered.get(2);
+        hud.setPreferredSize(new Dimension(280, 0));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            assertNotNull(hud.render(graphics.graphics()));
+            assertTrue(graphics.text().contains("Route: Boat -> Gate"));
+        }
+        assertFalse(shortestPath.routeQueries.isEmpty());
+    }
+
     private void startAtCloakClaim() {
         prepareCloakClaim();
         start();
@@ -1756,6 +1778,7 @@ final class IronmanAutopilotPluginLifecycleTest {
 
     private static final class ShortestPathPeer {
         private final List<String> messages = new ArrayList<>();
+        private final List<PluginMessage> routeQueries = new ArrayList<>();
         private WorldPoint target;
 
         private ShortestPathPeer(EventBus eventBus, ClientThread clientThread) {
@@ -1764,6 +1787,16 @@ final class IronmanAutopilotPluginLifecycleTest {
                     return;
                 }
 
+                if ("query".equals(message.getName())) {
+                    routeQueries.add(message);
+                    clientThread.invokeLater(() -> eventBus.post(new PluginMessage(
+                        SHORTEST_PATH, "result", Map.of("id", message.getData().get("id"),
+                            "transports", List.of(Map.of("displayInfo", "Boat"), Map.of("displayInfo", "Gate"))))));
+                    return;
+                }
+                if ("result".equals(message.getName())) {
+                    return;
+                }
                 messages.add(message.getName());
                 switch (message.getName()) {
                     case "path":

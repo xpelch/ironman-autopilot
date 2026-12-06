@@ -21,16 +21,21 @@ import net.runelite.client.ui.overlay.components.TitleComponent;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public final class StepHudOverlay extends OverlayPanel {
+    private static final Color ROUTE_COLOR = new Color(125, 224, 255);
     private final Client client;
     private final IronmanAutopilotConfig config;
     private final AutopilotSession session;
     private AutopilotSnapshot renderedSnapshot;
     private Optional<WorldLocation> renderedLocation = Optional.empty();
     private GuidancePhase renderedPhase;
+    private final Supplier<List<String>> routeInstructionsSupplier;
+    private List<String> renderedRouteInstructions = List.of();
 
     public StepHudOverlay(IronmanAutopilotConfig config, AutopilotSession session) {
         this(null, config, session);
@@ -38,7 +43,13 @@ public final class StepHudOverlay extends OverlayPanel {
 
     @Inject
     public StepHudOverlay(Client client, IronmanAutopilotConfig config, AutopilotSession session) {
+        this(client, config, session, List::of);
+    }
+
+    public StepHudOverlay(Client client, IronmanAutopilotConfig config, AutopilotSession session,
+            Supplier<List<String>> routeInstructionsSupplier) {
         this.client = client;
+        this.routeInstructionsSupplier = Objects.requireNonNull(routeInstructionsSupplier, "routeInstructionsSupplier");
         this.config = Objects.requireNonNull(config, "config");
         this.session = Objects.requireNonNull(session, "session");
 
@@ -68,12 +79,15 @@ public final class StepHudOverlay extends OverlayPanel {
 
         AccountState accountState = view.getAccountState();
         Optional<WorldLocation> location = accountState.getPlayerLocation();
-        if (snapshot != renderedSnapshot || !location.equals(renderedLocation) || guidancePhase != renderedPhase) {
-            StepHudModel model = StepHudModel.from(snapshot, accountState, guidancePhase);
+        List<String> routeInstructions = routeInstructionsSupplier.get();
+        if (snapshot != renderedSnapshot || !location.equals(renderedLocation) || guidancePhase != renderedPhase
+                || !routeInstructions.equals(renderedRouteInstructions)) {
+            StepHudModel model = StepHudModel.from(snapshot, accountState, guidancePhase, routeInstructions);
             renderModel(model);
             renderedSnapshot = snapshot;
             renderedLocation = location;
             renderedPhase = guidancePhase;
+            renderedRouteInstructions = List.copyOf(routeInstructions);
         }
 
         return super.render(graphics);
@@ -102,6 +116,7 @@ public final class StepHudOverlay extends OverlayPanel {
             default:
                 throw new IllegalArgumentException("Unsupported guidance phase: " + model.getGuidancePhase());
         }
+        model.getRouteSummaryLine().ifPresent(text -> addLine(text, ROUTE_COLOR));
         model.getLocationHint().ifPresent(text -> addLine(text, OSRS_QUEST_BLUE));
         model.getFirstTip().ifPresent(text -> addLine(text, OSRS_TEXT));
         model.getDistanceReadout().ifPresent(readout -> addLine(readout.getText(), distanceColor(readout.getStatus())));

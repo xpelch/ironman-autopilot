@@ -3,6 +3,7 @@ package com.ironmanautopilot.overlay;
 import com.google.inject.Inject;
 import com.ironmanautopilot.model.WorldLocation;
 import com.ironmanautopilot.state.NavigationTargetSink;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -21,6 +22,14 @@ public final class ShortestPathBridge implements NavigationTargetSink {
     private static final String KEY_REQUEST_ID = "id";
     private static final String KEY_TARGET_SET = "set";
     private static final String KEY_TARGET = "target";
+
+    private static final int QUERY_DISTANCE = 8;
+    private static final int MAX_TRANSPORT_INSTRUCTIONS = 2;
+
+    private WorldLocation lastQueriedStart;
+    private WorldLocation lastQueriedTarget;
+    private Object activeQueryId;
+    private volatile List<String> transportInstructions = List.of();
 
     private final EventBus eventBus;
     private final ClientThread clientThread;
@@ -49,6 +58,7 @@ public final class ShortestPathBridge implements NavigationTargetSink {
 
     @Override
     public void clear() {
+        clearRouteInstructions();
         if (lastSentTarget.isEmpty()) {
             return;
         }
@@ -80,14 +90,85 @@ public final class ShortestPathBridge implements NavigationTargetSink {
 
     @Override
     public void onTargetConsumerUnavailable() {
+        clearRouteInstructions();
         consumerAvailable = false;
         invalidateTarget();
     }
 
     @Override
     public void onTargetConsumerAvailable() {
+        clearRouteInstructions();
         consumerAvailable = true;
         invalidateTarget();
+    }
+
+    public synchronized void syncRouteQuery(WorldLocation startLocation, WorldLocation targetLocation, boolean enabled) {
+        if (!enabled || !consumerAvailable || startLocation == null || targetLocation == null) {
+            clearRouteInstructions();
+            return;
+        }
+
+        if (targetLocation.equals(lastQueriedTarget) && lastQueriedStart != null
+                && startLocation.getPlane() == lastQueriedStart.getPlane()
+                && startLocation.distanceTo(lastQueriedStart) < QUERY_DISTANCE) {
+            return;
+        }
+
+        if (!targetLocation.equals(lastQueriedTarget)) {
+            transportInstructions = List.of();
+        }
+        lastQueriedStart = startLocation;
+        lastQueriedTarget = targetLocation;
+        activeQueryId = new Object();
+        eventBus.post(new PluginMessage(NAMESPACE, "query", Map.of(
+            KEY_REQUEST_ID, activeQueryId, "start", toWorldPoint(startLocation),
+            KEY_TARGET, toWorldPoint(targetLocation))));
+    }
+
+    public synchronized void onPluginMessage(PluginMessage message) {
+        Map<String, Object> data = message.getData();
+        if (!NAMESPACE.equals(message.getNamespace()) || !"result".equals(message.getName())
+                || data == null || activeQueryId == null || !Objects.equals(data.get(KEY_REQUEST_ID), activeQueryId)) {
+            return;
+        }
+
+        transportInstructions = parseTransportInstructions(data.get("transports"));
+    }
+
+    private static List<String> parseTransportInstructions(Object transports) {
+        if (!(transports instanceof List<?>)) {
+            return List.of();
+        }
+
+        List<String> instructions = new ArrayList<>();
+        for (Object transport : (List<?>) transports) {
+            if (!(transport instanceof Map<?, ?>)) {
+                continue;
+            }
+            Object displayInfo = ((Map<?, ?>) transport).get("displayInfo");
+            if (!(displayInfo instanceof String) || ((String) displayInfo).isBlank()) {
+                continue;
+            }
+            String instruction = ((String) displayInfo).trim();
+            if (instructions.isEmpty() || !instruction.equals(instructions.get(instructions.size() - 1))) {
+                instructions.add(instruction);
+            }
+            if (instructions.size() == MAX_TRANSPORT_INSTRUCTIONS) {
+                break;
+            }
+        }
+        return List.copyOf(instructions);
+    }
+
+    public List<String> getTransportInstructions() {
+        return transportInstructions;
+    }
+
+    public synchronized void clearRouteInstructions() {
+        lastQueriedStart = null;
+        lastQueriedTarget = null;
+        activeQueryId = null;
+        transportInstructions = List.of();
     }
 
     private void onClearResponse(PendingClear request, WorldLocation expectedTarget, PluginMessage response) {

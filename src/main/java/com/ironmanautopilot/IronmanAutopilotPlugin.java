@@ -6,10 +6,13 @@ import com.google.inject.Provides;
 import com.ironmanautopilot.data.GuideCatalog;
 import com.ironmanautopilot.data.GuideRepository;
 import com.ironmanautopilot.engine.AutopilotEngine;
+import com.ironmanautopilot.engine.AutopilotSnapshot;
+import com.ironmanautopilot.engine.GuidancePhase;
 import com.ironmanautopilot.engine.RequirementEvaluator;
 import com.ironmanautopilot.engine.SuggestionEngine;
 import com.ironmanautopilot.overlay.BankItemOverlay;
 import com.ironmanautopilot.overlay.HintArrowController;
+import com.ironmanautopilot.overlay.LoadedSceneGuidance;
 import com.ironmanautopilot.overlay.SceneTargetTracker;
 import com.ironmanautopilot.overlay.ShortestPathBridge;
 import com.ironmanautopilot.overlay.StepHudOverlay;
@@ -69,6 +72,7 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.events.PluginChanged;
+import net.runelite.client.events.PluginMessage;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.game.SkillIconManager;
 import net.runelite.client.game.SpriteManager;
@@ -131,7 +135,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
                                 modelOutlineRenderer,
                                 started.pathfinder),
                         new BankItemOverlay(session),
-                        new StepHudOverlay(client, config, session),
+                        new StepHudOverlay(client, config, session, started.shortestPathBridge::getTransportInstructions),
                         new MinimapGuidanceOverlay(client, config, session, started.pathfinder, spriteManager),
                         new WorldMapLineOverlay(client, config, session, started.pathfinder),
                         new BankTabSummaryOverlay(client, started.bankTabController),
@@ -174,6 +178,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
             SwingUtilities.invokeLater(() -> removeSidebar(stopped));
             clientThread.invoke(
                     () -> {
+                        stopped.shortestPathBridge.clearRouteInstructions();
                         stopped.targets.clear();
                         stopped.pathfinder.clear();
                         stopped.hintArrow.clear();
@@ -214,12 +219,14 @@ public final class IronmanAutopilotPlugin extends Plugin {
                 active.syncHintArrow();
                 break;
             case LOADING:
+                active.shortestPathBridge.clearRouteInstructions();
                 active.targets.onRegionLoading();
                 active.pathfinder.clear();
                 active.hintArrow.clear();
                 break;
             case LOGIN_SCREEN:
             case HOPPING:
+                active.shortestPathBridge.clearRouteInstructions();
                 active.targets.clear();
                 active.pathfinder.clear();
                 active.session.onLoggedOut();
@@ -238,8 +245,17 @@ public final class IronmanAutopilotPlugin extends Plugin {
 
         if (active != null) {
             active.session.onGameTick();
+            active.syncRouteQuery();
             active.syncHintArrow();
             active.bankTabController.onGameTick();
+        }
+    }
+
+    @Subscribe
+    public void onPluginMessage(PluginMessage event) {
+        ActiveRuntime active = runtime;
+        if (active != null) {
+            active.shortestPathBridge.onPluginMessage(event);
         }
     }
 
@@ -553,14 +569,15 @@ public final class IronmanAutopilotPlugin extends Plugin {
                         Clock.systemUTC());
         AccountStateTracker tracker =
                 new AccountStateTracker(catalog, new RuneLiteClientStateReader(client), profile);
+        ShortestPathBridge shortestPathBridge = new ShortestPathBridge(eventBus, clientThread);
         AutopilotSession session =
                 new AutopilotSession(
                         catalog,
                         new AutopilotEngine(catalog, new RequirementEvaluator(catalog)),
                         new AutopilotSession.RuntimeCollaborators(
-                                tracker, new ShortestPathBridge(eventBus, clientThread)));
+                                tracker, shortestPathBridge));
 
-        return new ActiveRuntime(catalog, tracker, session);
+        return new ActiveRuntime(catalog, tracker, session, shortestPathBridge);
     }
 
     private final class PanelActions implements AutopilotPanelActions {
@@ -646,6 +663,7 @@ public final class IronmanAutopilotPlugin extends Plugin {
         private final GuideCatalog catalog;
         private final AccountStateTracker tracker;
         private final AutopilotSession session;
+        private final ShortestPathBridge shortestPathBridge;
         private final SceneTargetTracker targets;
         private final ScenePathfinder pathfinder;
         private final UiSpriteProvider sprites;
@@ -660,10 +678,12 @@ public final class IronmanAutopilotPlugin extends Plugin {
         private NavigationButton navigationButton;
 
         private ActiveRuntime(
-                GuideCatalog catalog, AccountStateTracker tracker, AutopilotSession session) {
+                GuideCatalog catalog, AccountStateTracker tracker, AutopilotSession session,
+                ShortestPathBridge shortestPathBridge) {
             this.catalog = catalog;
             this.tracker = tracker;
             this.session = session;
+            this.shortestPathBridge = shortestPathBridge;
             targets = new SceneTargetTracker(catalog);
             pathfinder = new ScenePathfinder();
             sprites = new RuneLiteUiSpriteProvider(itemManager, skillIconManager, spriteManager);
@@ -677,10 +697,22 @@ public final class IronmanAutopilotPlugin extends Plugin {
                     new AutopilotBankTabController(
                             client, clientThread, itemManager, bankSearch, config, session);
             guidanceListener = snapshot -> {
+                syncRouteQuery();
                 syncHintArrow();
                 syncWorldMapPin();
                 bankTabController.onStateChanged();
             };
+        }
+
+        private void syncRouteQuery() {
+            SessionViewSnapshot view = session.getViewSnapshot();
+            boolean enabled = config.enableShortestPathInterop() && !session.isGuidancePaused()
+                && client.getGameState() == GameState.LOGGED_IN
+                && LoadedSceneGuidance.resolvePhase(client, view) == GuidancePhase.TRAVEL;
+            shortestPathBridge.syncRouteQuery(
+                view.getAccountState().getPlayerLocation().orElse(null),
+                view.getAutopilotSnapshot().flatMap(AutopilotSnapshot::getNavigationTarget).orElse(null),
+                enabled);
         }
 
         private void syncHintArrow() {

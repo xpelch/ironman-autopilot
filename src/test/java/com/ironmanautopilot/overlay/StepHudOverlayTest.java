@@ -288,6 +288,36 @@ final class StepHudOverlayTest {
         return (byte) 0;
     }
 
+    @Test
+    void render_routeInstructionsChange_refreshesCachedPanel() {
+        WorldLocation target = new WorldLocation(3200, 3200, 0);
+        OverlaySessionFixture travel = new OverlaySessionFixture(task("travel")
+            .steps(List.of(StepDefinition.builder(StepType.GO_TO, "Travel").worldPoint(target).build())).build());
+        travel.publishInitialSnapshot();
+        AutopilotSession session = mock(AutopilotSession.class);
+        when(session.getViewSnapshot()).thenReturn(new SessionViewSnapshot(SessionPhase.SYNCED,
+            travel.session.getLatestSnapshot(),
+            AccountState.builder().playerLocation(new WorldLocation(3100, 3100, 0)).build()));
+        AtomicReference<List<String>> instructions = new AtomicReference<>(List.of());
+        StepHudOverlay overlay = new StepHudOverlay(null, new IronmanAutopilotConfig() {
+            @Override
+            public boolean showStepHudOverlay() {
+                return true;
+            }
+        }, session, instructions::get);
+        overlay.setPreferredSize(new Dimension(280, 0));
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+        }
+
+        instructions.set(List.of("Boat", "Gate"));
+
+        try (RecordingGraphics graphics = new RecordingGraphics()) {
+            overlay.render(graphics.graphics());
+            assertTrue(graphics.coloredText().contains(Map.entry(new java.awt.Color(125, 224, 255), "Route: Boat -> Gate")));
+        }
+    }
+
     private StepHudOverlay overlay(boolean visible) {
         return overlay(visible, fixture.session);
     }

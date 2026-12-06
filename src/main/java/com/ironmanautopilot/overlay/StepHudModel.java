@@ -19,16 +19,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Getter
 public final class StepHudModel {
     private static final int MAX_DISPLAYED_MISSING_ITEMS = 4;
     private static final int MIN_ARRIVAL_RADIUS = 2;
+    private static final int MAX_DISPLAYED_TRANSPORT_INSTRUCTIONS = 2;
 
     private final String header = "Ironman Autopilot";
     private final String taskTitle;
     private final GuidancePhase guidancePhase;
     private final String stepText;
+    private final Optional<String> routeSummaryLine;
     private final Optional<String> hintLine;
     private final Optional<String> locationHint;
     private final Optional<String> firstTip;
@@ -36,7 +39,8 @@ public final class StepHudModel {
     private final List<String> missingItemLines;
     private final boolean showBankSyncNotice;
 
-    private StepHudModel(AutopilotSnapshot snapshot, AccountState accountState, GuidancePhase guidancePhase) {
+    private StepHudModel(AutopilotSnapshot snapshot, AccountState accountState,
+            GuidancePhase guidancePhase, List<String> transportInstructions) {
         this.guidancePhase = Objects.requireNonNull(guidancePhase, "guidancePhase");
         Optional<StepDefinition> activeStep = snapshot.getActiveStep();
         boolean hasActiveTask = snapshot.getActiveTask().isPresent();
@@ -48,6 +52,7 @@ public final class StepHudModel {
                                 hasActiveTask
                                         ? "All steps done — mark complete"
                                         : "All tasks finished");
+        routeSummaryLine = formatRouteSummary(guidancePhase, transportInstructions);
         hintLine = activeStep.flatMap(step -> getHint(step, accountState, snapshot.getQuestHandoffMode()));
         locationHint = activeStep.flatMap(StepDefinition::getLocationHint);
         firstTip = activeStep.flatMap(step -> step.getTips().stream().findFirst());
@@ -64,10 +69,29 @@ public final class StepHudModel {
     }
 
     public static StepHudModel from(AutopilotSnapshot snapshot, AccountState accountState, GuidancePhase guidancePhase) {
+        return from(snapshot, accountState, guidancePhase, List.of());
+    }
+
+    public static StepHudModel from(AutopilotSnapshot snapshot, AccountState accountState,
+            GuidancePhase guidancePhase, List<String> transportInstructions) {
         return new StepHudModel(
                 Objects.requireNonNull(snapshot, "snapshot"),
                 Objects.requireNonNull(accountState, "accountState"),
-                guidancePhase);
+                guidancePhase, transportInstructions);
+    }
+
+    private static Optional<String> formatRouteSummary(GuidancePhase guidancePhase, List<String> instructions) {
+        if (guidancePhase != GuidancePhase.TRAVEL) {
+            return Optional.empty();
+        }
+
+        String summary = instructions.stream()
+            .filter(Objects::nonNull)
+            .filter(instruction -> !instruction.isBlank())
+            .map(String::trim)
+            .limit(MAX_DISPLAYED_TRANSPORT_INSTRUCTIONS)
+            .collect(Collectors.joining(" -> "));
+        return summary.isEmpty() ? Optional.empty() : Optional.of("Route: " + summary);
     }
 
     private static DistanceReadout distanceReadout(WorldLocation player, WorldLocation target, StepDefinition step) {

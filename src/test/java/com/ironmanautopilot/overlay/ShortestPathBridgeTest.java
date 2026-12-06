@@ -255,6 +255,43 @@ public final class ShortestPathBridgeTest {
         assertEquals(List.of("path", "path"), messageNames());
     }
 
+    @Test
+    void syncRouteQuery_smallMovementAndThenEightTiles_throttlesQueries() {
+        bridge.syncRouteQuery(new WorldLocation(3200, 3200, 2), TARGET, true);
+        bridge.syncRouteQuery(new WorldLocation(3207, 3200, 2), TARGET, true);
+
+        bridge.syncRouteQuery(new WorldLocation(3208, 3200, 2), TARGET, true);
+
+        assertEquals(List.of("query", "query"), messageNames());
+        assertEquals(PLAYER_START, messages.get(0).getData().get("start"));
+        assertEquals(new WorldPoint(3200, 3210, 2), messages.get(0).getData().get("target"));
+    }
+
+    @Test
+    void onPluginMessage_matchingResult_filtersAndLimitsInstructions() {
+        bridge.syncRouteQuery(new WorldLocation(3200, 3200, 2), TARGET, true);
+        Object queryId = messages.get(0).getData().get("id");
+
+        bridge.onPluginMessage(new PluginMessage("shortestpath", "result", Map.of(
+            "id", queryId, "transports", List.of("invalid", Map.of("displayInfo", 42),
+                Map.of("displayInfo", "  Boat "), Map.of("displayInfo", "Boat"),
+                Map.of("displayInfo", " "), Map.of("displayInfo", "Gate"), Map.of("displayInfo", "Portal")))));
+
+        assertEquals(List.of("Boat", "Gate"), bridge.getTransportInstructions());
+    }
+
+    @Test
+    void onPluginMessage_clearedQuery_ignoresLateResult() {
+        bridge.syncRouteQuery(new WorldLocation(3200, 3200, 2), TARGET, true);
+        Object queryId = messages.get(0).getData().get("id");
+        bridge.clearRouteInstructions();
+
+        bridge.onPluginMessage(new PluginMessage("shortestpath", "result", Map.of(
+            "id", queryId, "transports", List.of(Map.of("displayInfo", "Boat")))));
+
+        assertTrue(bridge.getTransportInstructions().isEmpty());
+    }
+
     private List<String> messageNames() {
         return messages.stream().map(PluginMessage::getName).collect(Collectors.toList());
     }
