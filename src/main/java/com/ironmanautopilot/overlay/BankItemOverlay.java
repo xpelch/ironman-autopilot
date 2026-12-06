@@ -17,7 +17,7 @@ import java.awt.Rectangle;
 public final class BankItemOverlay extends WidgetItemOverlay {
     private static final Color HIGHLIGHT_COLOR = new Color(255, 209, 102);
     private static final int LABEL_INSET = 2;
-    private static final int LABEL_BASELINE = 11;
+    private static final int LABEL_BOTTOM_INSET = 2;
     private static final int MAX_LABEL_LENGTH = 11;
 
     private final AutopilotSession session;
@@ -58,10 +58,13 @@ public final class BankItemOverlay extends WidgetItemOverlay {
     private void renderHighlight(Graphics2D graphics, Rectangle bounds, int missingQuantity) {
         int labelStart = writeQuantityLabel(missingQuantity);
         int labelLength = quantityLabel.length - labelStart;
-        int textX = bounds.x + LABEL_INSET;
-        int textY = bounds.y + LABEL_BASELINE;
 
         graphics.setFont(FontManager.getRunescapeSmallFont());
+        int labelWidth = graphics.getFontMetrics().charsWidth(quantityLabel, labelStart, labelLength);
+        // Place needed withdraw count in bottom-right so it never overlaps OSRS's top-left bank stack count.
+        int textX = Math.max(bounds.x + LABEL_INSET, bounds.x + bounds.width - labelWidth - LABEL_INSET);
+        int textY = bounds.y + bounds.height - LABEL_BOTTOM_INSET;
+
         graphics.setColor(Color.BLACK);
         graphics.drawChars(quantityLabel, labelStart, labelLength, textX + 1, textY + 1);
         graphics.setColor(HIGHLIGHT_COLOR);
