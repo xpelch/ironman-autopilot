@@ -45,7 +45,7 @@ tasks.register('run', JavaExec) {
 	classpath = sourceSets.test.runtimeClasspath
 	mainClass = pluginMainClass
 
-	jvmArgs "-ea"
+	jvmArgs "-ea", "-Xmx2G", "-Xss2m", "-Dsun.java2d.noddraw=true", "-Dsun.java2d.d3d=false"
 	args "--developer-mode", "--debug"
 }
 
@@ -53,7 +53,8 @@ tasks.register('runDebug', JavaExec) {
 	classpath = sourceSets.test.runtimeClasspath
 	mainClass = pluginMainClass
 
-	jvmArgs "-ea", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005"
+	jvmArgs "-ea", "-Xmx2G", "-Xss2m", "-Dsun.java2d.noddraw=true", "-Dsun.java2d.d3d=false",
+		"-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5005"
 	args "--developer-mode", "--debug"
 }
 
