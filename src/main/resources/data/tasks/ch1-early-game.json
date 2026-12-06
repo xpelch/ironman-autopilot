@@ -9,6 +9,11 @@
     "estimatedMinutes": 8,
     "impactWeight": 60,
     "completion": {"type": "QUEST", "quest": "COOKS_ASSISTANT", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 1944, "quantity": 1, "label": "Egg"},
+      {"itemId": 1927, "quantity": 1, "label": "Bucket of milk"},
+      {"itemId": 1933, "quantity": 1, "label": "Pot of flour"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -39,6 +44,9 @@
         {"type": "QUEST", "quest": "RUNE_MYSTERIES", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 952, "quantity": 1, "label": "Spade"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -80,6 +88,11 @@
         {"type": "QUEST", "quest": "PRIEST_IN_PERIL", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 552, "quantity": 1, "label": "Ghostspeak amulet"},
+      {"itemId": 1925, "quantity": 1, "label": "Bucket"},
+      {"itemId": 1436, "quantity": 50, "label": "Rune essence"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -115,6 +128,12 @@
     "estimatedMinutes": 25,
     "impactWeight": 90,
     "completion": {"type": "QUEST", "quest": "WATERFALL_QUEST", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 954, "quantity": 1, "label": "Rope"},
+      {"itemId": 556, "quantity": 6, "label": "Air runes"},
+      {"itemId": 555, "quantity": 6, "label": "Water runes"},
+      {"itemId": 557, "quantity": 6, "label": "Earth runes"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -145,6 +164,9 @@
         {"type": "QUEST", "quest": "FIGHT_ARENA", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 333, "quantity": 5, "label": "Trout"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -186,6 +208,9 @@
         {"type": "QUEST", "quest": "THE_GRAND_TREE", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1511, "quantity": 6, "label": "Logs"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -239,6 +264,11 @@
         {"type": "QUEST", "quest": "BIOHAZARD", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2126, "quantity": 1, "label": "Dwellberries"},
+      {"itemId": 952, "quantity": 1, "label": "Spade"},
+      {"itemId": 1929, "quantity": 4, "label": "Bucket of water"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -335,6 +365,12 @@
         {"type": "QUEST", "quest": "DADDYS_HOME", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2132, "quantity": 1, "label": "Raw beef"},
+      {"itemId": 2134, "quantity": 1, "label": "Raw rat meat"},
+      {"itemId": 2136, "quantity": 1, "label": "Raw bear meat"},
+      {"itemId": 2138, "quantity": 1, "label": "Raw chicken"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -415,6 +451,12 @@
         {"type": "QUEST", "quest": "FISHING_CONTEST", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1941, "quantity": 1, "label": "Swamp paste"},
+      {"itemId": 307, "quantity": 1, "label": "Fishing rod"},
+      {"itemId": 952, "quantity": 1, "label": "Spade"},
+      {"itemId": 1550, "quantity": 1, "label": "Garlic"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -938,6 +980,11 @@
         {"type": "QUEST", "quest": "CLIENT_OF_KOUREND", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1927, "quantity": 1, "label": "Bucket of milk"},
+      {"itemId": 327, "quantity": 1, "label": "Raw sardine"},
+      {"itemId": 995, "quantity": 100, "label": "Coins"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -987,6 +1034,9 @@
         {"type": "QUEST", "quest": "THE_DEPTHS_OF_DESPAIR", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2003, "quantity": 1, "label": "Stew"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1029,6 +1079,11 @@
         {"type": "VARP", "varpId": 3397, "minValue": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1929, "quantity": 1, "label": "Bucket of water"},
+      {"itemId": 1755, "quantity": 1, "label": "Chisel"},
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1241,6 +1296,11 @@
         {"type": "QUEST", "quest": "FAIRYTALE_I__GROWING_PAINS", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 946, "quantity": 1, "label": "Knife"},
+      {"itemId": 552, "quantity": 1, "label": "Ghostspeak amulet"},
+      {"itemId": 2961, "quantity": 1, "label": "Silver sickle"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1288,6 +1348,9 @@
     "impactWeight": 100,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_fairytale_i"},
     "completion": {"type": "VARBIT", "varbitId": 2326, "minValue": 40},
+    "recommendedItems": [
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1326,6 +1389,9 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4519, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1372,6 +1438,10 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4535, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 1444, "quantity": 1, "label": "Water talisman"},
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1420,6 +1490,10 @@
         {"type": "VARBIT", "varbitId": 2870, "minValue": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1513, "quantity": 3, "label": "Magic logs"},
+      {"itemId": 1511, "quantity": 1, "label": "Logs (Entrana return)"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1446,7 +1520,14 @@
         "locationHint": "Auguste's balloon, Entrana",
         "teleportSpells": ["FALADOR_TELEPORT"],
         "teleportItemIds": [8009],
-        "tips": ["Bring the route's required logs and leave combat gear in the bank."],
+        "items": [
+          {"itemId": 1513, "quantity": 3, "label": "Magic logs"},
+          {"itemId": 1511, "quantity": 1, "label": "Logs"}
+        ],
+        "tips": [
+          "From Entrana, bring 3 magic logs to unlock the Grand Tree route (later flights cost 1 magic log) and bank all weapons/armour first.",
+          "Other unlocks: Taverley 10 logs (in quest), Crafting Guild 10 oak, Varrock 10 willow, Castle Wars 10 yew; 1 regular log returns to Entrana."
+        ],
         "worldPoint": {"x": 2810, "y": 3356, "plane": 0},
         "npcIds": [4715],
         "completion": {"type": "VARBIT", "varbitId": 2870, "minValue": 1}
@@ -1471,6 +1552,10 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "GHOSTS_AHOY", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 552, "quantity": 1, "label": "Ghostspeak amulet"},
+      {"itemId": 4278, "quantity": 2, "label": "Ecto-tokens"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1546,6 +1631,10 @@
         }
       ]
     },
+    "recommendedItems": [
+      {"itemId": 552, "quantity": 1, "label": "Ghostspeak amulet"},
+      {"itemId": 886, "quantity": 75, "label": "Steel arrows"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1647,6 +1736,11 @@
         {"type": "QUEST", "quest": "TROLL_STRONGHOLD", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 1905, "quantity": 1, "label": "Asgarnian ale"},
+      {"itemId": 3105, "quantity": 1, "label": "Climbing boots"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1707,6 +1801,10 @@
         {"type": "QUEST", "quest": "THE_FEUD", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1823, "quantity": 1, "label": "Waterskin (4)"},
+      {"itemId": 2349, "quantity": 1, "label": "Bronze bar"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1756,6 +1854,13 @@
         {"type": "QUEST", "quest": "SHADOW_OF_THE_STORM", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1761, "quantity": 4, "label": "Soft clay"},
+      {"itemId": 970, "quantity": 1, "label": "Papyrus"},
+      {"itemId": 526, "quantity": 25, "label": "Bones"},
+      {"itemId": 995, "quantity": 1, "label": "Coins"},
+      {"itemId": 2402, "quantity": 1, "label": "Silverlight"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1816,6 +1921,11 @@
         {"type": "QUEST", "quest": "TROLL_ROMANCE", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 863, "quantity": 20, "label": "Iron knives"},
+      {"itemId": 33, "quantity": 1, "label": "Lit candle"},
+      {"itemId": 3105, "quantity": 1, "label": "Climbing boots"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1873,6 +1983,12 @@
         }
       ]
     },
+    "recommendedItems": [
+      {"itemId": 954, "quantity": 3, "label": "Rope"},
+      {"itemId": 841, "quantity": 1, "label": "Shortbow"},
+      {"itemId": 884, "quantity": 20, "label": "Iron arrows"},
+      {"itemId": 379, "quantity": 10, "label": "Lobster"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2030,6 +2146,11 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4520, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 952, "quantity": 1, "label": "Spade"},
+      {"itemId": 954, "quantity": 1, "label": "Rope"},
+      {"itemId": 11194, "quantity": 1, "label": "Digsite pendant (5)"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2161,6 +2282,9 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 7929, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -2195,6 +2319,11 @@
     "impactWeight": 74,
     "prerequisites": {"type": "QUEST", "quest": "GERTRUDES_CAT", "state": "FINISHED"},
     "completion": {"type": "QUEST", "quest": "ICTHLARINS_LITTLE_HELPER", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 1561, "quantity": 1, "label": "Cat (any adult colour)"},
+      {"itemId": 1823, "quantity": 1, "label": "Waterskin (4)"},
+      {"itemId": 590, "quantity": 1, "label": "Tinderbox"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",

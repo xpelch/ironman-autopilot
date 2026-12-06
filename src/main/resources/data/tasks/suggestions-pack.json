@@ -10,6 +10,13 @@
     "impactWeight": 75,
     "prerequisites": {"type": "SKILL", "skill": "SMITHING", "level": 15},
     "completion": {"type": "QUEST", "quest": "SLEEPING_GIANTS", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 1521, "quantity": 3, "label": "Oak logs"},
+      {"itemId": 1737, "quantity": 1, "label": "Wool"},
+      {"itemId": 1539, "quantity": 10, "label": "Steel nails"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 1755, "quantity": 1, "label": "Chisel"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -259,6 +266,9 @@
         {"type": "ITEM_OWNED", "itemId": 27509, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 24587, "quantity": 1, "label": "Rune pouch note (bank redemption)"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -546,6 +556,9 @@
         }
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1333, "quantity": 1, "label": "Rune scimitar"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -973,6 +986,10 @@
       ]
     },
     "completion": {"type": "SKILL", "skill": "RANGED", "level": 70},
+    "recommendedItems": [
+      {"itemId": 841, "quantity": 1, "label": "Shortbow"},
+      {"itemId": 884, "quantity": 500, "label": "Iron arrows"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
@@ -1079,6 +1096,9 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4539, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 995, "quantity": 105000, "label": "Coins"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1212,6 +1232,9 @@
     "estimatedMinutes": 12,
     "impactWeight": 55,
     "completion": {"type": "SKILL", "skill": "WOODCUTTING", "level": 15},
+    "recommendedItems": [
+      {"itemId": 1351, "quantity": 1, "label": "Bronze axe"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
@@ -1271,6 +1294,9 @@
     "estimatedMinutes": 10,
     "impactWeight": 54,
     "completion": {"type": "SKILL", "skill": "MINING", "level": 10},
+    "recommendedItems": [
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",

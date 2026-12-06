@@ -9,6 +9,9 @@
     "estimatedMinutes": 70,
     "impactWeight": 90,
     "completion": {"type": "QUEST", "quest": "THE_FREMENNIK_TRIALS", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 3689, "quantity": 1, "label": "Lyre"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -42,6 +45,9 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "THE_FREMENNIK_ISLES", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 10826, "quantity": 1, "label": "Neitiznot shield"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -67,6 +73,9 @@
     "impactWeight": 80,
     "prerequisites": {"type": "VARP", "varpId": 101, "minValue": 32},
     "completion": {"type": "QUEST", "quest": "DRAGON_SLAYER_I", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 1540, "quantity": 1, "label": "Anti-dragon shield"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -110,6 +119,9 @@
         {"type": "QUEST", "quest": "HEROES_QUEST", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1580, "quantity": 1, "label": "Ice gloves"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -180,6 +192,9 @@
         {"type": "QUEST", "quest": "ROYAL_TROUBLE", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 5341, "quantity": 1, "label": "Rake"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -216,6 +231,10 @@
     "impactWeight": 92,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_gnome_transport"},
     "completion": {"type": "QUEST", "quest": "MONKEY_MADNESS_I", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 4023, "quantity": 1, "label": "Monkey talisman"},
+      {"itemId": 2434, "quantity": 1, "label": "Prayer potion (4)"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -258,6 +277,9 @@
         {"type": "QUEST", "quest": "FAMILY_CREST", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 625, "quantity": 1, "label": "Wampum belt"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -324,6 +346,12 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "LEGENDS_QUEST", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 975, "quantity": 1, "label": "Machete"},
+      {"itemId": 1351, "quantity": 1, "label": "Bronze axe"},
+      {"itemId": 970, "quantity": 3, "label": "Papyrus"},
+      {"itemId": 973, "quantity": 1, "label": "Charcoal"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -486,6 +514,9 @@
         {"type": "ITEM_OWNED", "itemId": 30303, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2503, "quantity": 1, "label": "Black d'hide body"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -531,6 +562,10 @@
         {"type": "QUEST", "quest": "DEFENDER_OF_VARROCK", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 753, "quantity": 1, "label": "Cadava berries"},
+      {"itemId": 1452, "quantity": 1, "label": "Chaos talisman"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -652,6 +687,10 @@
         {"type": "QUEST", "quest": "THE_PATH_OF_GLOUPHRIE", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1521, "quantity": 1, "label": "Oak logs"},
+      {"itemId": 1436, "quantity": 1, "label": "Rune essence"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -809,6 +848,10 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "ONE_SMALL_FAVOUR", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 1755, "quantity": 1, "label": "Chisel"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -847,6 +890,11 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "SWAN_SONG", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 2353, "quantity": 5, "label": "Steel bar"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 303, "quantity": 1, "label": "Small fishing net"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -896,6 +944,10 @@
         {"type": "QUEST", "quest": "CABIN_FEVER", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1005, "quantity": 1, "label": "White apron"},
+      {"itemId": 952, "quantity": 1, "label": "Spade"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1070,6 +1122,10 @@
         {"type": "QUEST", "quest": "DARKNESS_OF_HALLOWVALE", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 960, "quantity": 1, "label": "Plank"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1127,6 +1183,9 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "A_TASTE_OF_HOPE", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 22398, "quantity": 1, "label": "Ivandis flail"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1169,6 +1228,10 @@
         {"type": "QUEST", "quest": "SINS_OF_THE_FATHER", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1549, "quantity": 1, "label": "Stake"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1432,6 +1495,10 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4537, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 9419, "quantity": 1, "label": "Mith grapple"},
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1543,6 +1610,9 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4517, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1742,6 +1812,9 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4505, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1835,6 +1908,9 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "LUNAR_DIPLOMACY", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 9083, "quantity": 1, "label": "Seal of passage"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1867,6 +1943,9 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "EADGARS_RUSE", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 3262, "quantity": 1, "label": "Troll thistle"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1899,6 +1978,11 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "DREAM_MENTOR", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 2309, "quantity": 7, "label": "Bread"},
+      {"itemId": 333, "quantity": 7, "label": "Trout"},
+      {"itemId": 361, "quantity": 6, "label": "Tuna"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1939,6 +2023,10 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "MY_ARMS_BIG_ADVENTURE", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 975, "quantity": 1, "label": "Machete"},
+      {"itemId": 1351, "quantity": 1, "label": "Bronze axe"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -1998,6 +2086,11 @@
         {"type": "QUEST", "quest": "MAKING_FRIENDS_WITH_MY_ARM", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 8792, "quantity": 1, "label": "Clockwork"},
+      {"itemId": 960, "quantity": 1, "label": "Plank"},
+      {"itemId": 2349, "quantity": 1, "label": "Bronze bar"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2047,6 +2140,10 @@
         {"type": "QUEST", "quest": "ROVING_ELVES", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 954, "quantity": 1, "label": "Rope"},
+      {"itemId": 379, "quantity": 10, "label": "Lobster"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2096,6 +2193,10 @@
         {"type": "QUEST", "quest": "MOURNINGS_END_PART_II", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 6065, "quantity": 1, "label": "Mourner top"},
+      {"itemId": 1513, "quantity": 1, "label": "Magic logs"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2258,6 +2359,9 @@
         {"type": "QUEST", "quest": "SONG_OF_THE_ELVES", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 952, "quantity": 1, "label": "Spade"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2318,6 +2422,10 @@
       ]
     },
     "completion": {"type": "VARBIT", "varbitId": 4501, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 1925, "quantity": 1, "label": "Bucket"},
+      {"itemId": 772, "quantity": 1, "label": "Dramen staff"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -2458,6 +2566,11 @@
         {"type": "QUEST", "quest": "ELEMENTAL_WORKSHOP_II", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 946, "quantity": 1, "label": "Knife"},
+      {"itemId": 2347, "quantity": 1, "label": "Hammer"},
+      {"itemId": 453, "quantity": 4, "label": "Coal"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2502,6 +2615,11 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "TAI_BWO_WANNAI_TRIO", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 303, "quantity": 1, "label": "Small fishing net"},
+      {"itemId": 233, "quantity": 1, "label": "Pestle and mortar"},
+      {"itemId": 946, "quantity": 1, "label": "Knife"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2543,6 +2661,13 @@
         {"type": "QUEST", "quest": "RATCATCHERS", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2325, "quantity": 1, "label": "Redberry pie"},
+      {"itemId": 434, "quantity": 6, "label": "Clay"},
+      {"itemId": 436, "quantity": 4, "label": "Copper ore"},
+      {"itemId": 440, "quantity": 2, "label": "Iron ore"},
+      {"itemId": 1929, "quantity": 1, "label": "Bucket of water"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2614,6 +2739,9 @@
         {"type": "QUEST", "quest": "THE_HAND_IN_THE_SAND", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1925, "quantity": 1, "label": "Bucket"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2684,6 +2812,9 @@
     "impactWeight": 52,
     "prerequisites": {"type": "SKILL", "skill": "HUNTER", "level": 27},
     "completion": {"type": "QUEST", "quest": "EAGLES_PEAK", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 954, "quantity": 1, "label": "Rope"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2727,6 +2858,9 @@
         {"type": "QUEST", "quest": "BETWEEN_A_ROCK", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 4567, "quantity": 1, "label": "Gold helmet"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2793,6 +2927,10 @@
         {"type": "QUEST", "quest": "RECIPE_FOR_DISASTER__PIRATE_PETE", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2883, "quantity": 1, "label": "Ogre bow"},
+      {"itemId": 6667, "quantity": 1, "label": "Fishbowl"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -2912,6 +3050,10 @@
         {"type": "QUEST", "quest": "HORROR_FROM_THE_DEEP", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1561, "quantity": 1, "label": "Cat (any adult colour)"},
+      {"itemId": 2003, "quantity": 1, "label": "Stew"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -3011,6 +3153,10 @@
         {"type": "QUEST", "quest": "IMP_CATCHER", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1759, "quantity": 20, "label": "Ball of wool"},
+      {"itemId": 1957, "quantity": 1, "label": "Onion"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -3087,6 +3233,12 @@
         {"type": "QUEST", "quest": "TRIBAL_TOTEM", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1937, "quantity": 1, "label": "Jug of water"},
+      {"itemId": 960, "quantity": 3, "label": "Plank"},
+      {"itemId": 1775, "quantity": 1, "label": "Molten glass"},
+      {"itemId": 2349, "quantity": 1, "label": "Bronze bar"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -3153,6 +3305,9 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "TEARS_OF_GUTHIX", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 4702, "quantity": 1, "label": "Lit sapphire lantern"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -3191,6 +3346,11 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "BARBARIAN_TRAINING", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 841, "quantity": 1, "label": "Shortbow"},
+      {"itemId": 1511, "quantity": 1, "label": "Logs"},
+      {"itemId": 314, "quantity": 1, "label": "Feathers"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",

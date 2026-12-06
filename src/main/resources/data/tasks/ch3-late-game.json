@@ -10,6 +10,9 @@
     "impactWeight": 88,
     "prerequisites": {"type": "VARBIT", "varbitId": 4068, "minValue": 400},
     "completion": {"type": "VARBIT", "varbitId": 3202, "minValue": 1},
+    "recommendedItems": [
+      {"itemId": 8921, "quantity": 1, "label": "Black mask"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -240,6 +243,10 @@
       ]
     },
     "completion": {"type": "QUEST", "quest": "MONKEY_MADNESS_II", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 1, "label": "Prayer potion (4)"},
+      {"itemId": 379, "quantity": 1, "label": "Lobster"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -370,6 +377,9 @@
         {"type": "ITEM_OWNED", "itemId": 33021, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 23962, "quantity": 100, "label": "Crystal shards"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -477,6 +487,9 @@
     "estimatedMinutes": 2200,
     "impactWeight": 95,
     "completion": {"type": "SKILL", "skill": "SLAYER", "level": 85},
+    "recommendedItems": [
+      {"itemId": 4155, "quantity": 1, "label": "Enchanted gem"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
@@ -514,6 +527,10 @@
         {"type": "ITEM_OWNED", "itemId": 26482, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 1, "label": "Prayer potion (4)"},
+      {"itemId": 379, "quantity": 1, "label": "Lobster"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -538,6 +555,9 @@
     "impactWeight": 91,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_85"},
     "completion": {"type": "SKILL", "skill": "SLAYER", "level": 87},
+    "recommendedItems": [
+      {"itemId": 4155, "quantity": 1, "label": "Enchanted gem"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
@@ -612,6 +632,10 @@
         }
       ]
     },
+    "recommendedItems": [
+      {"itemId": 560, "quantity": 1, "label": "Death runes"},
+      {"itemId": 554, "quantity": 1, "label": "Fire runes"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -634,6 +658,9 @@
     "impactWeight": 91,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "slayer_87"},
     "completion": {"type": "SKILL", "skill": "SLAYER", "level": 93},
+    "recommendedItems": [
+      {"itemId": 4155, "quantity": 1, "label": "Enchanted gem"}
+    ],
     "steps": [
       {
         "type": "SKILL_UNTIL",
@@ -666,6 +693,9 @@
         {"type": "ITEM_OWNED", "itemId": 19720, "quantity": 1}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 4164, "quantity": 1, "label": "Facemask"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -746,6 +776,13 @@
         {"type": "QUEST", "quest": "DRAGON_SLAYER_II", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 841, "quantity": 1, "label": "Shortbow"},
+      {"itemId": 1511, "quantity": 1, "label": "Logs"},
+      {"itemId": 4677, "quantity": 1, "label": "Catspeak amulet"},
+      {"itemId": 1561, "quantity": 1, "label": "Cat (any adult colour)"},
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"}
+    ],
     "steps": [
       {
         "type": "NOTE",
@@ -877,6 +914,9 @@
         {"type": "QUEST", "quest": "A_KINGDOM_DIVIDED", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 379, "quantity": 1, "label": "Lobster"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -950,6 +990,11 @@
         {"type": "QUEST", "quest": "BENEATH_CURSED_SANDS", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1823, "quantity": 1, "label": "Waterskin (4)"},
+      {"itemId": 33, "quantity": 1, "label": "Lit candle"},
+      {"itemId": 379, "quantity": 1, "label": "Lobster"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -997,6 +1042,9 @@
     "impactWeight": 91,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_beneath_cursed_sands"},
     "completion": {"type": "QUEST", "quest": "INTO_THE_TOMBS", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 1, "label": "Prayer potion (4)"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1061,6 +1109,12 @@
         {"type": "QUEST", "quest": "SECRETS_OF_THE_NORTH", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 4657, "quantity": 1, "label": "Ring of visibility"},
+      {"itemId": 552, "quantity": 1, "label": "Ghostspeak amulet"},
+      {"itemId": 1315, "quantity": 1, "label": "Mithril 2h sword"},
+      {"itemId": 5512, "quantity": 1, "label": "Large pouch"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1155,6 +1209,11 @@
         {"type": "QUEST", "quest": "DESERT_TREASURE_II__THE_FALLEN_EMPIRE", "state": "FINISHED"}
       ]
     },
+    "recommendedItems": [
+      {"itemId": 1755, "quantity": 1, "label": "Chisel"},
+      {"itemId": 1265, "quantity": 1, "label": "Bronze pickaxe"},
+      {"itemId": 1823, "quantity": 1, "label": "Waterskin (4)"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
@@ -1304,6 +1363,9 @@
     "impactWeight": 89,
     "prerequisites": {"type": "TASK_COMPLETED", "taskId": "quest_a_taste_of_hope"},
     "completion": {"type": "QUEST", "quest": "A_NIGHT_AT_THE_THEATRE", "state": "FINISHED"},
+    "recommendedItems": [
+      {"itemId": 2434, "quantity": 1, "label": "Prayer potion (4)"}
+    ],
     "steps": [
       {
         "type": "DO_QUEST",
